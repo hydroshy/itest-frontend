@@ -151,11 +151,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           <!-- Item Code / SKU: Combobox Unified Search & Select matching Device Testing LoRaWAN -->
           <div class="form-control relative" ref="itemContainerRef">
-            <label class="label py-1 flex items-center justify-between">
+            <label class="label py-1">
               <span class="label-text text-xs font-semibold text-base-content">ITEM_CODE</span>
-              <span v-if="decoderItemCodes.length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
-                {{ decoderItemCodes.length }} có sẵn
-              </span>
             </label>
             <div class="relative w-full">
               <input
@@ -163,7 +160,7 @@
                 type="text"
                 class="input-sm text-xs input input-bordered w-full font-mono uppercase bg-base-100 pr-7 transition-all"
                 :class="showItemDropdown ? 'ring-2 ring-primary/40 border-primary' : ''"
-                placeholder="Chọn hoặc tự nhập ITEM_CODE..."
+                placeholder=""
                 @focus="showItemDropdown = true"
                 @input="onItemCodeInput"
               />
@@ -193,10 +190,6 @@
                 v-if="showItemDropdown"
                 class="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 shadow-xl bg-base-100 rounded-box border border-base-300 max-h-56 overflow-y-auto space-y-1"
               >
-                <div class="text-[10px] text-base-content/50 uppercase font-bold px-2 py-1 flex items-center justify-between border-b border-base-200">
-                  <span>DECODER ITEM_CODE</span>
-                  <span class="font-normal lowercase">chọn hoặc tự gõ</span>
-                </div>
                 <ul class="menu menu-compact p-0 font-mono text-xs">
                   <li v-for="code in filteredItemCodes" :key="code">
                     <a
@@ -208,49 +201,129 @@
                     </a>
                   </li>
                   <li v-if="filteredItemCodes.length === 0" class="p-2 text-center text-xs text-base-content/50 italic">
-                    Không có mã trùng khớp. Bạn có thể tự gõ mã mới.
+                    Không có mã trùng khớp.
                   </li>
                 </ul>
               </div>
             </transition>
           </div>
 
-          <!-- REGION (LoRaWAN) with quick search -->
-          <div v-if="form.connectivity === 'LoRaWAN'" class="form-control">
+          <!-- REGION (LoRaWAN): Combobox Unified Search & Select -->
+          <div v-if="form.connectivity === 'LoRaWAN'" class="form-control relative" ref="regionContainerRef">
             <label class="label py-1">
               <span class="label-text text-xs font-semibold text-base-content">REGION</span>
             </label>
-            <div class="relative">
+            <div class="relative w-full">
               <input
-                v-model="regionSearch"
+                v-model="form.regionCode"
                 type="text"
-                placeholder="1: AS923-1..."
-                class="input input-sm input-bordered w-full font-mono text-xs bg-base-100"
+                class="input-sm text-xs input input-bordered w-full font-mono uppercase bg-base-100 pr-7 transition-all"
+                :class="showRegionDropdown ? 'ring-2 ring-primary/40 border-primary' : ''"
+                placeholder=""
                 @focus="showRegionDropdown = true"
+                @input="onRegionInput"
               />
-              <ul
-                v-if="showRegionDropdown"
-                class="menu menu-compact absolute left-0 right-0 top-full mt-1 bg-base-100 border border-base-300 rounded-xl shadow-2xl z-50 max-h-48 overflow-y-auto p-1 font-mono text-xs"
+              <button
+                type="button"
+                tabindex="-1"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
+                @click="showRegionDropdown = !showRegionDropdown"
               >
-                <li v-for="reg in filteredRegions" :key="reg.val">
-                  <a :class="{ 'active': form.selectedRegionVal === reg.val }" @click="selectRegion(reg)">
-                    {{ reg.label }}
-                  </a>
-                </li>
-              </ul>
+                <ChevronDown
+                  class="w-3.5 h-3.5 transition-transform duration-200"
+                  :class="{ 'rotate-180 text-primary': showRegionDropdown }"
+                />
+              </button>
             </div>
+
+            <!-- Dropdown Menu -->
+            <transition
+              enter-active-class="transition duration-150 ease-out"
+              enter-from-class="transform scale-95 opacity-0"
+              enter-to-class="transform scale-100 opacity-100"
+              leave-active-class="transition duration-100 ease-in"
+              leave-from-class="transform scale-100 opacity-100"
+              leave-to-class="transform scale-95 opacity-0"
+            >
+              <div
+                v-if="showRegionDropdown"
+                class="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 shadow-xl bg-base-100 rounded-box border border-base-300 max-h-56 overflow-y-auto space-y-1"
+              >
+                <ul class="menu menu-compact p-0 font-mono text-xs">
+                  <li v-for="reg in filteredRegions" :key="reg.val">
+                    <a
+                      class="py-1 px-2 flex items-center justify-between hover:bg-primary/10 rounded"
+                      :class="{ 'active font-bold': form.selectedRegionVal === reg.val }"
+                      @mousedown.prevent="selectRegion(reg)"
+                    >
+                      <span class="font-semibold text-primary">{{ reg.label }}</span>
+                    </a>
+                  </li>
+                  <li v-if="filteredRegions.length === 0" class="p-2 text-center text-xs text-base-content/50 italic">
+                    Không có Region trùng khớp.
+                  </li>
+                </ul>
+              </div>
+            </transition>
           </div>
 
-          <!-- Device Class (LoRaWAN) -->
-          <div v-if="form.connectivity === 'LoRaWAN'" class="form-control">
+          <!-- CLASS (LoRaWAN): Combobox Unified Search & Select -->
+          <div v-if="form.connectivity === 'LoRaWAN'" class="form-control relative" ref="classContainerRef">
             <label class="label py-1">
               <span class="label-text text-xs font-semibold text-base-content">CLASS</span>
             </label>
-            <select v-model.number="form.selectedClassVal" class="select select-sm select-bordered w-full font-mono text-xs bg-base-100">
-              <option v-for="cls in classOptions" :key="cls.val" :value="cls.val">
-                {{ cls.label }}
-              </option>
-            </select>
+            <div class="relative w-full">
+              <input
+                v-model="form.deviceClass"
+                type="text"
+                class="input-sm text-xs input input-bordered w-full font-mono uppercase bg-base-100 pr-7 transition-all"
+                :class="showClassDropdown ? 'ring-2 ring-primary/40 border-primary' : ''"
+                placeholder=""
+                @focus="showClassDropdown = true"
+                @input="onClassInput"
+              />
+              <button
+                type="button"
+                tabindex="-1"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
+                @click="showClassDropdown = !showClassDropdown"
+              >
+                <ChevronDown
+                  class="w-3.5 h-3.5 transition-transform duration-200"
+                  :class="{ 'rotate-180 text-primary': showClassDropdown }"
+                />
+              </button>
+            </div>
+
+            <!-- Dropdown Menu -->
+            <transition
+              enter-active-class="transition duration-150 ease-out"
+              enter-from-class="transform scale-95 opacity-0"
+              enter-to-class="transform scale-100 opacity-100"
+              leave-active-class="transition duration-100 ease-in"
+              leave-from-class="transform scale-100 opacity-100"
+              leave-to-class="transform scale-95 opacity-0"
+            >
+              <div
+                v-if="showClassDropdown"
+                class="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 shadow-xl bg-base-100 rounded-box border border-base-300 max-h-40 overflow-y-auto space-y-1"
+              >
+                <ul class="menu menu-compact p-0 font-mono text-xs">
+                  <li v-for="cls in filteredClasses" :key="cls.val">
+                    <a
+                      class="py-1 px-2 flex items-center justify-between hover:bg-primary/10 rounded"
+                      :class="{ 'active font-bold': form.selectedClassVal === cls.val }"
+                      @mousedown.prevent="selectClass(cls)"
+                    >
+                      <span class="font-semibold text-primary">{{ cls.label }}</span>
+                    </a>
+                  </li>
+                  <li v-if="filteredClasses.length === 0" class="p-2 text-center text-xs text-base-content/50 italic">
+                    Không có Class trùng khớp.
+                  </li>
+                </ul>
+              </div>
+            </transition>
           </div>
         </div>
 
@@ -1031,16 +1104,11 @@ const CLASS_OPTIONS = [
   { val: 2, label: '2: Class C' },
 ];
 
-const regionSearch = ref('');
+const regionContainerRef = ref<HTMLElement | null>(null);
 const showRegionDropdown = ref(false);
 
-const filteredRegions = computed(() => {
-  if (!regionSearch.value.trim()) return REGION_OPTIONS;
-  const kw = regionSearch.value.toLowerCase().trim();
-  return REGION_OPTIONS.filter((r) => r.label.toLowerCase().includes(kw));
-});
-
-const classOptions = CLASS_OPTIONS;
+const classContainerRef = ref<HTMLElement | null>(null);
+const showClassDropdown = ref(false);
 
 const form = reactive({
   deviceName: '',
@@ -1061,22 +1129,61 @@ const form = reactive({
   deviceClass: '0: Class A',
 });
 
-const currentRegionLabel = computed(() => {
-  const r = REGION_OPTIONS.find((item) => item.val === form.selectedRegionVal);
-  return r ? r.label : '1: AS923-1';
+const filteredRegions = computed(() => {
+  if (!form.regionCode?.trim()) return REGION_OPTIONS;
+  const kw = form.regionCode.toLowerCase().trim();
+  return REGION_OPTIONS.filter((r) => r.label.toLowerCase().includes(kw));
 });
 
-const currentClassLabel = computed(() => {
-  const c = CLASS_OPTIONS.find((item) => item.val === form.selectedClassVal);
-  return c ? c.label : '0: Class A';
-});
+const onRegionInput = () => {
+  showRegionDropdown.value = true;
+  const kw = form.regionCode?.toLowerCase().trim() || '';
+  const match = REGION_OPTIONS.find(
+    (r) => r.label.toLowerCase() === kw || String(r.val) === kw
+  );
+  if (match) {
+    form.selectedRegionVal = match.val;
+  }
+};
 
 const selectRegion = (reg: { val: number; label: string }) => {
   form.selectedRegionVal = reg.val;
   form.regionCode = reg.label;
-  regionSearch.value = reg.label;
   showRegionDropdown.value = false;
 };
+
+const filteredClasses = computed(() => {
+  if (!form.deviceClass?.trim()) return CLASS_OPTIONS;
+  const kw = form.deviceClass.toLowerCase().trim();
+  return CLASS_OPTIONS.filter((c) => c.label.toLowerCase().includes(kw));
+});
+
+const onClassInput = () => {
+  showClassDropdown.value = true;
+  const kw = form.deviceClass?.toLowerCase().trim() || '';
+  const match = CLASS_OPTIONS.find(
+    (c) => c.label.toLowerCase() === kw || String(c.val) === kw
+  );
+  if (match) {
+    form.selectedClassVal = match.val;
+  }
+};
+
+const selectClass = (cls: { val: number; label: string }) => {
+  form.selectedClassVal = cls.val;
+  form.deviceClass = cls.label;
+  showClassDropdown.value = false;
+};
+
+const currentRegionLabel = computed(() => {
+  const r = REGION_OPTIONS.find((item) => item.val === form.selectedRegionVal);
+  return r ? r.label : (form.regionCode || '1: AS923-1');
+});
+
+const currentClassLabel = computed(() => {
+  const c = CLASS_OPTIONS.find((item) => item.val === form.selectedClassVal);
+  return c ? c.label : (form.deviceClass || '0: Class A');
+});
 
 // Reject spaces in Device Name
 const handleDeviceNameKeydown = (e: KeyboardEvent) => {
@@ -1563,13 +1670,19 @@ function formatTime(ts: any) {
 }
 
 const handleClickOutside = (e: MouseEvent) => {
-  if (itemContainerRef.value && !itemContainerRef.value.contains(e.target as Node)) {
+  const target = e.target as Node;
+  if (itemContainerRef.value && !itemContainerRef.value.contains(target)) {
     showItemDropdown.value = false;
+  }
+  if (regionContainerRef.value && !regionContainerRef.value.contains(target)) {
+    showRegionDropdown.value = false;
+  }
+  if (classContainerRef.value && !classContainerRef.value.contains(target)) {
+    showClassDropdown.value = false;
   }
 };
 
 onMounted(() => {
-  regionSearch.value = REGION_OPTIONS[0].label;
   const queryTab = route.query.tab as string;
   if (queryTab === 'devices' || queryTab === 'troubleshoot' || queryTab === 'register') {
     activeTab.value = queryTab;
