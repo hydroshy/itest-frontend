@@ -149,27 +149,70 @@
 
         <!-- Parameters Grid: Item Code, Region, Class -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-          <!-- Item Code / SKU: Manual input or dropbox from DECODER -->
-          <div class="form-control">
-            <div class="flex items-center justify-between">
-              <label class="label py-1">
-                <span class="label-text text-xs font-semibold text-base-content">ITEM_CODE</span>
-              </label>
-              <select
-                v-if="decoderItemCodes.length > 0"
-                class="select select-xs select-ghost font-mono text-[10px] text-primary"
-                @change="onDecoderItemSelect"
+          <!-- Item Code / SKU: Combobox Unified Search & Select matching Device Testing LoRaWAN -->
+          <div class="form-control relative" ref="itemContainerRef">
+            <label class="label py-1 flex items-center justify-between">
+              <span class="label-text text-xs font-semibold text-base-content">ITEM_CODE</span>
+              <span v-if="decoderItemCodes.length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
+                {{ decoderItemCodes.length }} có sẵn
+              </span>
+            </label>
+            <div class="relative w-full">
+              <input
+                v-model="form.itemCode"
+                type="text"
+                class="input-sm text-xs input input-bordered w-full font-mono uppercase bg-base-100 pr-7 transition-all"
+                :class="showItemDropdown ? 'ring-2 ring-primary/40 border-primary' : ''"
+                placeholder="Chọn hoặc tự nhập ITEM_CODE..."
+                @focus="showItemDropdown = true"
+                @input="onItemCodeInput"
+              />
+              <button
+                type="button"
+                tabindex="-1"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
+                @click="showItemDropdown = !showItemDropdown"
               >
-                <option value="">-- DECODER --</option>
-                <option v-for="c in decoderItemCodes" :key="c" :value="c">{{ c }}</option>
-              </select>
+                <ChevronDown
+                  class="w-3.5 h-3.5 transition-transform duration-200"
+                  :class="{ 'rotate-180 text-primary': showItemDropdown }"
+                />
+              </button>
             </div>
-            <input
-              v-model="form.itemCode"
-              type="text"
-              placeholder=""
-              class="input input-sm input-bordered w-full font-mono text-xs bg-base-100"
-            />
+
+            <!-- Dropdown Menu -->
+            <transition
+              enter-active-class="transition duration-150 ease-out"
+              enter-from-class="transform scale-95 opacity-0"
+              enter-to-class="transform scale-100 opacity-100"
+              leave-active-class="transition duration-100 ease-in"
+              leave-from-class="transform scale-100 opacity-100"
+              leave-to-class="transform scale-95 opacity-0"
+            >
+              <div
+                v-if="showItemDropdown"
+                class="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 shadow-xl bg-base-100 rounded-box border border-base-300 max-h-56 overflow-y-auto space-y-1"
+              >
+                <div class="text-[10px] text-base-content/50 uppercase font-bold px-2 py-1 flex items-center justify-between border-b border-base-200">
+                  <span>DECODER ITEM_CODE</span>
+                  <span class="font-normal lowercase">chọn hoặc tự gõ</span>
+                </div>
+                <ul class="menu menu-compact p-0 font-mono text-xs">
+                  <li v-for="code in filteredItemCodes" :key="code">
+                    <a
+                      class="py-1 px-2 flex items-center justify-between hover:bg-primary/10 rounded"
+                      :class="{ 'active font-bold': form.itemCode?.toUpperCase() === code }"
+                      @mousedown.prevent="selectItemCode(code)"
+                    >
+                      <span class="font-semibold text-primary">{{ code }}</span>
+                    </a>
+                  </li>
+                  <li v-if="filteredItemCodes.length === 0" class="p-2 text-center text-xs text-base-content/50 italic">
+                    Không có mã trùng khớp. Bạn có thể tự gõ mã mới.
+                  </li>
+                </ul>
+              </div>
+            </transition>
           </div>
 
           <!-- REGION (LoRaWAN) with quick search -->
@@ -925,7 +968,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   Cpu,
@@ -952,6 +995,7 @@ import {
   EyeOff,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Play,
   AlertTriangle,
 } from 'lucide-vue-next';
@@ -1045,23 +1089,42 @@ const handleDeviceNameInput = () => {
   form.deviceName = form.deviceName.replace(/\s+/g, '');
 };
 
-// Decoder item codes dropdown
+// Decoder item codes combobox & search
 const decoderItemCodes = ref<string[]>([]);
+const showItemDropdown = ref(false);
+const itemContainerRef = ref<HTMLElement | null>(null);
+
+const filteredItemCodes = computed(() => {
+  if (!form.itemCode?.trim()) return decoderItemCodes.value;
+  const kw = form.itemCode.trim().toUpperCase();
+  return decoderItemCodes.value.filter((code) => code.toUpperCase().includes(kw));
+});
+
+const onItemCodeInput = () => {
+  form.itemCode = (form.itemCode || '').toUpperCase();
+  showItemDropdown.value = true;
+};
+
+const selectItemCode = (code: string) => {
+  form.itemCode = code.toUpperCase();
+  showItemDropdown.value = false;
+};
+
 const loadDecoderSkus = async () => {
   try {
     const res = await fetch('/api/plugins/decoder/skus');
     if (res.ok) {
       const result = await res.json();
       if (Array.isArray(result?.data)) {
-        decoderItemCodes.value = result.data.map((item: any) => item.itemCode || item.sku).filter(Boolean);
+        const set = new Set<string>();
+        result.data.forEach((item: any) => {
+          const c = item.itemCode || item.sku;
+          if (c) set.add(String(c).toUpperCase());
+        });
+        decoderItemCodes.value = Array.from(set).sort();
       }
     }
   } catch {}
-};
-
-const onDecoderItemSelect = (e: any) => {
-  const val = e.target.value;
-  if (val) form.itemCode = val;
 };
 
 // Modbus Serial Communication & CRC16
@@ -1499,6 +1562,12 @@ function formatTime(ts: any) {
   }
 }
 
+const handleClickOutside = (e: MouseEvent) => {
+  if (itemContainerRef.value && !itemContainerRef.value.contains(e.target as Node)) {
+    showItemDropdown.value = false;
+  }
+};
+
 onMounted(() => {
   regionSearch.value = REGION_OPTIONS[0].label;
   const queryTab = route.query.tab as string;
@@ -1511,6 +1580,11 @@ onMounted(() => {
   loadServers();
   loadDevices();
   loadDecoderSkus();
+  document.addEventListener('click', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
 });
 </script>
 
