@@ -151,6 +151,9 @@ const canAccessAdmin = computed(() => {
 function toTitleCase(str: string): string {
   if (!str) return '';
   const raw = String(str).trim();
+  if (raw.toUpperCase() === 'RD TESTING' || raw.toLowerCase() === 'rd testing') {
+    return 'RD Testing';
+  }
   const hasMultipleUpper = (raw.match(/[A-Z]/g) || []).length > 3;
   if (!hasMultipleUpper) {
     return raw.charAt(0).toUpperCase() + raw.slice(1);
@@ -222,6 +225,35 @@ const filteredPluginMenus = computed(() => {
         },
       ],
     });
+  }
+
+  // Đảm bảo RD Testing và Device Payload hiển thị với nhãn chuẩn
+  const hasRdMenu = list.some((m: any) => m.id === 'rd-testing:main' || m.path === '/plugins/rd-testing');
+  if (!hasRdMenu) {
+    list.push({
+      id: 'rd-testing:main',
+      title: 'RD Testing',
+      icon: 'microchip',
+      path: '/plugins/rd-testing',
+      order: 17,
+    });
+  } else {
+    const rd = list.find((m: any) => m.id === 'rd-testing:main' || m.path === '/plugins/rd-testing');
+    if (rd) rd.title = 'RD Testing';
+  }
+
+  const hasPayloadMenu = list.some((m: any) => m.id === 'device-payload:main' || m.path === '/plugins/device-payload');
+  if (!hasPayloadMenu) {
+    list.push({
+      id: 'device-payload:main',
+      title: 'Device Payload',
+      icon: 'desktop',
+      path: '/plugins/device-payload',
+      order: 18,
+    });
+  } else {
+    const dp = list.find((m: any) => m.id === 'device-payload:main' || m.path === '/plugins/device-payload');
+    if (dp) dp.title = 'Device Payload';
   }
 
   return list.sort((a: any, b: any) => (a.order || 100) - (b.order || 100));

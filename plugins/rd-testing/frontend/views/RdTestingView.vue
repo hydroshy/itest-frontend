@@ -100,138 +100,114 @@
           <div class="flex items-center gap-2">
             <Info class="w-5 h-5 text-primary" />
             <h3 class="font-bold text-base text-base-content">
-              Bước 1: Thiết Lập Cơ Bản &amp; Chọn Chuẩn Truyền Thông
+              Thông tin cơ bản
             </h3>
           </div>
-          <span class="badge badge-sm badge-info font-mono">BẮT BUỘC TÊN</span>
         </div>
 
         <!-- Connectivity Choice: LoRaWAN vs Sigfox -->
         <div class="form-control space-y-1">
           <label class="label py-1">
-            <span class="label-text text-xs font-semibold text-base-content">Chuẩn Kết Nối Không Dây *</span>
+            <span class="label-text text-xs font-semibold text-base-content">Connectivity</span>
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button
-              type="button"
-              class="btn btn-outline h-auto py-4 px-4 flex items-center justify-start gap-3.5 rounded-xl text-left transition-all"
-              :class="form.connectivity === 'LoRaWAN' ? 'btn-primary border-primary bg-primary/10 shadow-sm' : 'border-base-300'"
+            <div
+              class="card cursor-pointer border-2 p-4 flex flex-col items-center justify-center gap-2 rounded-xl transition-all"
+              :class="form.connectivity === 'LoRaWAN' ? 'border-primary bg-primary/10 shadow-sm' : 'border-base-300 hover:border-base-content/40 bg-base-100'"
               @click="form.connectivity = 'LoRaWAN'"
             >
-              <div class="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center text-primary shrink-0">
-                <Radio class="w-5 h-5" />
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="font-bold text-sm text-base-content">LoRaWAN</div>
-                <div class="text-[11px] text-base-content/65 leading-tight mt-0.5">
-                  OTAA / ABP, ChirpStack v4, AS923, EU868, US915
-                </div>
-              </div>
-            </button>
+              <Radio class="w-6 h-6 text-primary" />
+              <div class="font-bold text-sm text-base-content">LoRaWAN</div>
+            </div>
 
-            <button
-              type="button"
-              class="btn btn-outline h-auto py-4 px-4 flex items-center justify-start gap-3.5 rounded-xl text-left transition-all"
-              :class="form.connectivity === 'Sigfox' ? 'btn-primary border-primary bg-primary/10 shadow-sm' : 'border-base-300'"
+            <div
+              class="card cursor-pointer border-2 p-4 flex flex-col items-center justify-center gap-2 rounded-xl transition-all"
+              :class="form.connectivity === 'Sigfox' ? 'border-primary bg-primary/10 shadow-sm' : 'border-base-300 hover:border-base-content/40 bg-base-100'"
               @click="form.connectivity = 'Sigfox'"
             >
-              <div class="w-10 h-10 rounded-lg bg-secondary/15 flex items-center justify-center text-secondary shrink-0">
-                <Wifi class="w-5 h-5" />
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="font-bold text-sm text-base-content">Sigfox</div>
-                <div class="text-[11px] text-base-content/65 leading-tight mt-0.5">
-                  Sigfox Device ID &amp; PAC, Radio Zones RCZ1-RCZ4
-                </div>
-              </div>
-            </button>
+              <Wifi class="w-6 h-6 text-primary" />
+              <div class="font-bold text-sm text-base-content">Sigfox</div>
+            </div>
           </div>
         </div>
 
-        <!-- Device Name -->
+        <!-- Device Name without spaces -->
         <div class="form-control">
           <label class="label py-1">
-            <span class="label-text text-xs font-semibold text-base-content">Tên Thiết Bị R&amp;D (Device Name) *</span>
-            <span class="label-text-alt text-[11px] text-base-content/60 font-mono">Bắt buộc định danh R&amp;D</span>
+            <span class="label-text text-xs font-semibold text-base-content">Tên thiết bị</span>
           </label>
           <input
             v-model="form.deviceName"
             type="text"
-            placeholder="VD: RD-WSLRW-PROTOTYPE-01"
+            placeholder=""
             class="input input-sm input-bordered w-full font-mono text-xs bg-base-100"
+            @keydown="handleDeviceNameKeydown"
+            @input="handleDeviceNameInput"
             @keyup.enter="form.deviceName.trim() && (currentStep = 2)"
           />
         </div>
 
-        <!-- Optional Parameters Grid -->
+        <!-- Parameters Grid: Item Code, Region, Class -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-          <!-- Item Code / SKU -->
+          <!-- Item Code / SKU: Manual input or dropbox from DECODER -->
           <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold text-base-content">Item Code / Model</span>
-            </label>
+            <div class="flex items-center justify-between">
+              <label class="label py-1">
+                <span class="label-text text-xs font-semibold text-base-content">ITEM_CODE</span>
+              </label>
+              <select
+                v-if="decoderItemCodes.length > 0"
+                class="select select-xs select-ghost font-mono text-[10px] text-primary"
+                @change="onDecoderItemSelect"
+              >
+                <option value="">-- DECODER --</option>
+                <option v-for="c in decoderItemCodes" :key="c" :value="c">{{ c }}</option>
+              </select>
+            </div>
             <input
               v-model="form.itemCode"
               type="text"
-              placeholder="VD: WSLRW-TEMP-01"
+              placeholder=""
               class="input input-sm input-bordered w-full font-mono text-xs bg-base-100"
             />
           </div>
 
-          <!-- Region Code (LoRaWAN) -->
+          <!-- REGION (LoRaWAN) with quick search -->
           <div v-if="form.connectivity === 'LoRaWAN'" class="form-control">
             <label class="label py-1">
-              <span class="label-text text-xs font-semibold text-base-content">Tần Số (Region Code)</span>
+              <span class="label-text text-xs font-semibold text-base-content">REGION</span>
             </label>
-            <select v-model="form.regionCode" class="select select-sm select-bordered w-full font-mono text-xs bg-base-100">
-              <option value="AS923-1">AS923-1 (Việt Nam/ĐNA)</option>
-              <option value="AS923-2">AS923-2 (Indonesia)</option>
-              <option value="AS923-3">AS923-3</option>
-              <option value="AS923-4">AS923-4</option>
-              <option value="EU868">EU868 (Châu Âu)</option>
-              <option value="US915">US915 (Mỹ)</option>
-              <option value="AU915">AU915 (Úc/Brazil)</option>
-              <option value="IN865">IN865 (Ấn Độ)</option>
-              <option value="KR920">KR920 (Hàn Quốc)</option>
-            </select>
+            <div class="relative">
+              <input
+                v-model="regionSearch"
+                type="text"
+                placeholder="1: AS923-1..."
+                class="input input-sm input-bordered w-full font-mono text-xs bg-base-100"
+                @focus="showRegionDropdown = true"
+              />
+              <ul
+                v-if="showRegionDropdown"
+                class="menu menu-compact absolute left-0 right-0 top-full mt-1 bg-base-100 border border-base-300 rounded-xl shadow-2xl z-50 max-h-48 overflow-y-auto p-1 font-mono text-xs"
+              >
+                <li v-for="reg in filteredRegions" :key="reg.val">
+                  <a :class="{ 'active': form.selectedRegionVal === reg.val }" @click="selectRegion(reg)">
+                    {{ reg.label }}
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
           <!-- Device Class (LoRaWAN) -->
           <div v-if="form.connectivity === 'LoRaWAN'" class="form-control">
             <label class="label py-1">
-              <span class="label-text text-xs font-semibold text-base-content">Device Class</span>
+              <span class="label-text text-xs font-semibold text-base-content">CLASS</span>
             </label>
-            <select v-model="form.deviceClass" class="select select-sm select-bordered w-full font-mono text-xs bg-base-100">
-              <option value="CLASS_A">Class A (Pin tiết kiệm điện)</option>
-              <option value="CLASS_B">Class B (Đồng bộ Beacon)</option>
-              <option value="CLASS_C">Class C (Nguồn liên tục)</option>
+            <select v-model.number="form.selectedClassVal" class="select select-sm select-bordered w-full font-mono text-xs bg-base-100">
+              <option v-for="cls in classOptions" :key="cls.val" :value="cls.val">
+                {{ cls.label }}
+              </option>
             </select>
-          </div>
-
-          <!-- Sensor Type -->
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold text-base-content">Sensor Type ID</span>
-            </label>
-            <input
-              v-model="form.sensorType"
-              type="text"
-              placeholder="1"
-              class="input input-sm input-bordered w-full font-mono text-xs bg-base-100"
-            />
-          </div>
-
-          <!-- Registered By / Engineer -->
-          <div class="form-control sm:col-span-2">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold text-base-content">Kỹ Sư Phụ Trách (Registered By)</span>
-            </label>
-            <input
-              v-model="form.registeredBy"
-              type="text"
-              placeholder="rd-engineer"
-              class="input input-sm input-bordered w-full font-mono text-xs bg-base-100"
-            />
           </div>
         </div>
 
@@ -243,7 +219,7 @@
             :disabled="!form.deviceName.trim()"
             @click="currentStep = 2"
           >
-            <span>Tiếp Tục Bước 2</span>
+            <span>Tiếp tục</span>
             <ArrowRight class="w-4 h-4" />
           </button>
         </div>
@@ -282,7 +258,7 @@
               @click="connectSerial"
             >
               <Cable class="w-3.5 h-3.5 text-warning" />
-              <span>Cắm Cáp Đọc Thông Tin (Web Serial)</span>
+              <span>Chọn Cổng COM</span>
             </button>
             <button
               v-else
@@ -291,7 +267,17 @@
               @click="disconnectSerial"
             >
               <XCircle class="w-3.5 h-3.5" />
-              <span>Ngắt Kết Nối Serial</span>
+              <span>Ngắt kết nối COM</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm btn-primary gap-1.5 text-xs font-semibold"
+              :disabled="!serialConnected || isOperatingCable"
+              @click="runPreconfigAndRead"
+            >
+              <Play class="w-3.5 h-3.5" :class="{ 'animate-spin': isOperatingCable }" />
+              <span>{{ isOperatingCable ? 'Đang thực hiện...' : 'Ghi Cấu Hình & Đọc Cáp' }}</span>
             </button>
 
             <span v-if="serialPortName" class="text-xs font-mono text-success flex items-center gap-1.5">
@@ -304,20 +290,28 @@
             <button
               type="button"
               class="btn btn-xs btn-outline gap-1 font-mono text-xs"
-              @click="generateKeys()"
-            >
-              <Zap class="w-3 h-3 text-warning" />
-              Tạo Ngẫu Nhiên EUI &amp; Key
-            </button>
-            <button
-              type="button"
-              class="btn btn-xs btn-primary gap-1 font-mono text-xs"
+              :disabled="isOperatingCable"
               @click="fillSampleData"
             >
-              <RefreshCw class="w-3 h-3" />
-              Điền Dữ Liệu Cáp Giả Lập
+              <Zap class="w-3 h-3 text-warning" />
+              Dữ liệu mẫu R&D
             </button>
           </div>
+        </div>
+
+        <!-- Progress / Operation Status -->
+        <div v-if="statusMessage" class="space-y-1">
+          <div class="flex justify-between text-xs font-mono">
+            <span>{{ statusMessage }}</span>
+            <span>{{ opProgress }}%</span>
+          </div>
+          <progress class="progress progress-primary w-full" :value="opProgress" max="100"></progress>
+        </div>
+
+        <!-- Error Mismatch Warning -->
+        <div v-if="mismatchError" class="alert alert-error text-xs py-2 shadow-sm">
+          <AlertTriangle class="w-4 h-4 flex-shrink-0" />
+          <span>{{ mismatchError }}</span>
         </div>
 
         <!-- Registers Grid -->
@@ -570,8 +564,12 @@
               <span class="text-primary truncate max-w-[280px]">{{ selectedServer.apiUrl || 'http://localhost:8080' }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-base-content/70">Tần Số Đo Kiểm:</span>
-              <span class="text-warning font-bold">{{ form.regionCode }} ({{ form.deviceClass }})</span>
+              <span class="text-base-content/70">REGION:</span>
+              <span class="text-warning font-bold">{{ currentRegionLabel }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">CLASS:</span>
+              <span class="text-primary font-bold">{{ currentClassLabel }}</span>
             </div>
           </div>
         </div>
@@ -599,8 +597,8 @@
               <span class="font-bold text-base-content">{{ form.deviceName }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block text-[11px]">Chuẩn / Tần Số:</span>
-              <span class="font-bold text-primary">{{ form.connectivity }} - {{ form.regionCode }}</span>
+              <span class="text-base-content/60 block text-[11px]">REGION / CLASS:</span>
+              <span class="font-bold text-primary">{{ currentRegionLabel }} - {{ currentClassLabel }}</span>
             </div>
             <div>
               <span class="text-base-content/60 block text-[11px]">DevEUI / ID:</span>
@@ -616,7 +614,7 @@
             </div>
             <div>
               <span class="text-base-content/60 block text-[11px]">Người Đăng Ký:</span>
-              <span>{{ form.registeredBy }}</span>
+              <span>{{ authStore.user?.username || 'tester' }}</span>
             </div>
           </div>
         </div>
@@ -954,6 +952,8 @@ import {
   EyeOff,
   ChevronLeft,
   ChevronRight,
+  Play,
+  AlertTriangle,
 } from 'lucide-vue-next';
 import { httpClient } from '@/api/client';
 import { cyberToast } from '@/services/cyberToast';
@@ -967,9 +967,42 @@ const activeTab = ref<'register' | 'troubleshoot' | 'devices'>('register');
 const currentStep = ref(1);
 const showAppKey = ref(false);
 
+// Region Options (Thanh ghi 317 DEC, uint16, length 1)
+const REGION_OPTIONS = [
+  { val: 1, label: '1: AS923-1' },
+  { val: 2, label: '2: KR920' },
+  { val: 3, label: '3: AU915' },
+  { val: 4, label: '4: US915' },
+  { val: 5, label: '5: EU868' },
+  { val: 6, label: '6: IN865' },
+  { val: 7, label: '7: RU864' },
+  { val: 8, label: '8: AS923-2' },
+  { val: 9, label: '9: AS923-3' },
+  { val: 10, label: '10: AS923-1 Japan' },
+];
+
+// Class Options (Thanh ghi 306 DEC, uint16, length 1)
+const CLASS_OPTIONS = [
+  { val: 0, label: '0: Class A' },
+  { val: 2, label: '2: Class C' },
+];
+
+const regionSearch = ref('');
+const showRegionDropdown = ref(false);
+
+const filteredRegions = computed(() => {
+  if (!regionSearch.value.trim()) return REGION_OPTIONS;
+  const kw = regionSearch.value.toLowerCase().trim();
+  return REGION_OPTIONS.filter((r) => r.label.toLowerCase().includes(kw));
+});
+
+const classOptions = CLASS_OPTIONS;
+
 const form = reactive({
   deviceName: '',
   connectivity: 'LoRaWAN',
+  selectedRegionVal: 1,
+  selectedClassVal: 0,
   devEui: '',
   appEui: '',
   appKey: '',
@@ -980,11 +1013,231 @@ const form = reactive({
   itemCode: '',
   serialNumber: '',
   serverId: '',
-  regionCode: 'AS923-1',
-  deviceClass: 'CLASS_A',
-  sensorType: '1',
-  registeredBy: 'rd-engineer',
+  regionCode: '1: AS923-1',
+  deviceClass: '0: Class A',
 });
+
+const currentRegionLabel = computed(() => {
+  const r = REGION_OPTIONS.find((item) => item.val === form.selectedRegionVal);
+  return r ? r.label : '1: AS923-1';
+});
+
+const currentClassLabel = computed(() => {
+  const c = CLASS_OPTIONS.find((item) => item.val === form.selectedClassVal);
+  return c ? c.label : '0: Class A';
+});
+
+const selectRegion = (reg: { val: number; label: string }) => {
+  form.selectedRegionVal = reg.val;
+  form.regionCode = reg.label;
+  regionSearch.value = reg.label;
+  showRegionDropdown.value = false;
+};
+
+// Reject spaces in Device Name
+const handleDeviceNameKeydown = (e: KeyboardEvent) => {
+  if (e.key === ' ' || e.code === 'Space') {
+    e.preventDefault();
+  }
+};
+
+const handleDeviceNameInput = () => {
+  form.deviceName = form.deviceName.replace(/\s+/g, '');
+};
+
+// Decoder item codes dropdown
+const decoderItemCodes = ref<string[]>([]);
+const loadDecoderSkus = async () => {
+  try {
+    const res = await fetch('/api/plugins/decoder/skus');
+    if (res.ok) {
+      const result = await res.json();
+      if (Array.isArray(result?.data)) {
+        decoderItemCodes.value = result.data.map((item: any) => item.itemCode || item.sku).filter(Boolean);
+      }
+    }
+  } catch {}
+};
+
+const onDecoderItemSelect = (e: any) => {
+  const val = e.target.value;
+  if (val) form.itemCode = val;
+};
+
+// Modbus Serial Communication & CRC16
+function calcModbusCRC16(buf: number[]): number {
+  let crc = 0xffff;
+  for (let pos = 0; pos < buf.length; pos++) {
+    crc ^= buf[pos];
+    for (let i = 8; i !== 0; i--) {
+      if ((crc & 0x0001) !== 0) crc = (crc >> 1) ^ 0xa001;
+      else crc = crc >> 1;
+    }
+  }
+  return crc;
+}
+
+function bytesToString(bytes: number[]): string {
+  return String.fromCharCode(...bytes.filter((b) => b >= 32 && b <= 126)).trim();
+}
+
+function bytesToHex(bytes: number[]): string {
+  return bytes.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+const isOperatingCable = ref(false);
+const statusMessage = ref('');
+const opProgress = ref(0);
+const mismatchError = ref('');
+
+async function writeSingleRegisterFC16(slave: number, reg: number, val: number, timeoutMs = 4000): Promise<void> {
+  if (!activePort?.writable || !activePort?.readable) throw new Error('Cổng Serial chưa sẵn sàng');
+  const frame = [
+    slave & 0xff,
+    0x10,
+    (reg >> 8) & 0xff,
+    reg & 0xff,
+    0x00,
+    0x01,
+    0x02,
+    (val >> 8) & 0xff,
+    val & 0xff,
+  ];
+  const crc = calcModbusCRC16(frame);
+  frame.push(crc & 0xff, (crc >> 8) & 0xff);
+
+  const writer = activePort.writable.getWriter();
+  try {
+    await writer.write(new Uint8Array(frame));
+  } finally {
+    try { writer.releaseLock(); } catch {}
+  }
+
+  const reader = activePort.readable.getReader();
+  const rxBuffer: number[] = [];
+  const start = Date.now();
+  try {
+    while (rxBuffer.length < 8 && Date.now() - start < timeoutMs) {
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 1000));
+      const res: any = await Promise.race([reader.read(), timeoutPromise]).catch(() => null);
+      if (res?.value) rxBuffer.push(...Array.from(res.value as number[]));
+      if (rxBuffer.length >= 8) break;
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+}
+
+async function readModbusRaw(slave: number, fc: number, startReg: number, numRegs: number, timeoutMs = 2500): Promise<number[]> {
+  if (!activePort?.writable || !activePort?.readable) throw new Error('Cổng Serial chưa sẵn sàng');
+  const frame = [
+    slave & 0xff,
+    fc & 0xff,
+    (startReg >> 8) & 0xff,
+    startReg & 0xff,
+    (numRegs >> 8) & 0xff,
+    numRegs & 0xff,
+  ];
+  const crc = calcModbusCRC16(frame);
+  frame.push(crc & 0xff, (crc >> 8) & 0xff);
+
+  const writer = activePort.writable.getWriter();
+  try {
+    await writer.write(new Uint8Array(frame));
+  } finally {
+    try { writer.releaseLock(); } catch {}
+  }
+
+  const reader = activePort.readable.getReader();
+  const expectedBytes = 5 + numRegs * 2;
+  const rxBuffer: number[] = [];
+  const start = Date.now();
+  try {
+    while (rxBuffer.length < expectedBytes && Date.now() - start < timeoutMs) {
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 800));
+      const res: any = await Promise.race([reader.read(), timeoutPromise]).catch(() => null);
+      if (res?.value) rxBuffer.push(...Array.from(res.value as number[]));
+      if (rxBuffer.length >= expectedBytes) break;
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+
+  if (rxBuffer.length < 3 + numRegs * 2) {
+    throw new Error(`Đọc thanh ghi ${startReg} không đủ byte (nhận ${rxBuffer.length}/${expectedBytes})`);
+  }
+  const byteCount = rxBuffer[2];
+  return rxBuffer.slice(3, 3 + byteCount);
+}
+
+// Ghi preconfig Region + Class, sau đó đọc lại toàn bộ thanh ghi
+const runPreconfigAndRead = async () => {
+  if (!serialConnected.value) {
+    cyberToast.warning('Vui lòng kết nối cổng COM trước.');
+    return;
+  }
+  isOperatingCable.value = true;
+  mismatchError.value = '';
+  statusMessage.value = 'Bắt đầu quá trình Preconfig & Đọc thiết bị...';
+  opProgress.value = 10;
+
+  try {
+    const slave = 1;
+
+    // 1. Ghi Preconfig REGION (Reg 317, uint16, length 1)
+    statusMessage.value = `Ghi Preconfig REGION = ${form.selectedRegionVal} (Reg 317)...`;
+    opProgress.value = 25;
+    await writeSingleRegisterFC16(slave, 317, form.selectedRegionVal, 4000);
+    await new Promise((r) => setTimeout(r, 1200));
+
+    // 2. Ghi Preconfig CLASS (Reg 306, uint16, length 1)
+    statusMessage.value = `Ghi Preconfig CLASS = ${form.selectedClassVal} (Reg 306)...`;
+    opProgress.value = 45;
+    await writeSingleRegisterFC16(slave, 306, form.selectedClassVal, 4000);
+    await new Promise((r) => setTimeout(r, 1200));
+
+    // 3. Đọc xác thực lại REGION & CLASS đã ghi
+    statusMessage.value = 'Xác thực thanh ghi Region & Class sau ghi...';
+    opProgress.value = 60;
+    const readRegBytes = await readModbusRaw(slave, 3, 317, 1, 2500);
+    const readRegionVal = ((readRegBytes[0] & 0xff) << 8) | (readRegBytes[1] & 0xff);
+
+    const readClsBytes = await readModbusRaw(slave, 3, 306, 1, 2500);
+    const readClassVal = ((readClsBytes[0] & 0xff) << 8) | (readClsBytes[1] & 0xff);
+
+    if (readRegionVal !== form.selectedRegionVal || readClassVal !== form.selectedClassVal) {
+      mismatchError.value = `LỖI XÁC THỰC: Đọc lại không khớp cấu hình đã chọn (Region: ${readRegionVal} != ${form.selectedRegionVal}, Class: ${readClassVal} != ${form.selectedClassVal}). Không cho phép đăng ký!`;
+      throw new Error(mismatchError.value);
+    }
+
+    // 4. Đọc toàn bộ các trường dữ liệu thiết bị cần đăng ký
+    statusMessage.value = 'Đang đọc FW_VERSION, DevEUI, AppEUI, AppKey, Item Code, S/N...';
+    opProgress.value = 80;
+
+    const bFwVer = await readModbusRaw(slave, 3, 5, 4, 1500).catch(() => []);
+    const bDevEui = await readModbusRaw(slave, 3, 27, 4, 1500).catch(() => []);
+    const bAppEui = await readModbusRaw(slave, 3, 31, 4, 1500).catch(() => []);
+    const bAppKey = await readModbusRaw(slave, 3, 35, 8, 1500).catch(() => []);
+    const bSn = await readModbusRaw(slave, 3, 259, 9, 1500).catch(() => []);
+    const bItem = await readModbusRaw(slave, 3, 386, 14, 1500).catch(() => []);
+
+    if (bFwVer.length > 0) form.fwVersion = bytesToString(bFwVer);
+    if (bDevEui.length > 0) form.devEui = bytesToHex(bDevEui);
+    if (bAppEui.length > 0) form.appEui = bytesToHex(bAppEui);
+    if (bAppKey.length > 0) form.appKey = bytesToHex(bAppKey);
+    if (bSn.length > 0) form.serialNumber = bytesToString(bSn);
+    if (bItem.length > 0 && !form.itemCode) form.itemCode = bytesToString(bItem);
+
+    opProgress.value = 100;
+    statusMessage.value = 'Xác thực Preconfig thành công và đã nạp đầy đủ thông tin thiết bị!';
+    cyberToast.success('Preconfig & Đọc thiết bị thành công!');
+  } catch (err: any) {
+    statusMessage.value = `Lỗi: ${err.message}`;
+    cyberToast.error(err.message || 'Lỗi thao tác cáp');
+  } finally {
+    isOperatingCable.value = false;
+  }
+};
 
 function selectTab(tab: 'register' | 'troubleshoot' | 'devices') {
   activeTab.value = tab;
@@ -1117,6 +1370,10 @@ const registrationSuccess = ref(false);
 const registrationMessage = ref('');
 
 const submitRegistration = async () => {
+  if (mismatchError.value) {
+    cyberToast.error('Thông tin thiết bị không khớp với cấu hình đã đăng ký. Từ chối đăng ký!');
+    return;
+  }
   if (!form.deviceName.trim()) {
     cyberToast.warning('Vui lòng nhập tên thiết bị');
     currentStep.value = 1;
@@ -1143,10 +1400,9 @@ const submitRegistration = async () => {
       meVersion: form.meVersion.trim() || undefined,
       itemCode: form.itemCode.trim() || undefined,
       serialNumber: form.serialNumber.trim() || undefined,
-      regionCode: form.regionCode,
-      deviceClass: form.deviceClass,
-      sensorType: form.sensorType,
-      registeredBy: form.registeredBy || authStore.user?.username || 'rd-engineer',
+      regionCode: currentRegionLabel.value,
+      deviceClass: currentClassLabel.value,
+      registeredBy: authStore.user?.username || 'tester',
       serverId: form.connectivity === 'LoRaWAN' ? form.serverId : undefined,
     };
 
@@ -1244,9 +1500,7 @@ function formatTime(ts: any) {
 }
 
 onMounted(() => {
-  if (authStore.user?.username) {
-    form.registeredBy = authStore.user.username;
-  }
+  regionSearch.value = REGION_OPTIONS[0].label;
   const queryTab = route.query.tab as string;
   if (queryTab === 'devices' || queryTab === 'troubleshoot' || queryTab === 'register') {
     activeTab.value = queryTab;
@@ -1256,6 +1510,7 @@ onMounted(() => {
   }
   loadServers();
   loadDevices();
+  loadDecoderSkus();
 });
 </script>
 
