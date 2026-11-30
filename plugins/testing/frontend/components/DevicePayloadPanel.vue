@@ -417,8 +417,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import {
   Radio,
   Activity,
@@ -436,6 +436,17 @@ import { cyberToast } from '@/services/cyberToast';
 
 const loading = ref(false);
 const router = useRouter();
+const route = useRoute();
+
+watch(
+  () => route.query.devEui,
+  (newEui) => {
+    if (newEui) {
+      filters.devEui = String(newEui).trim();
+      loadPayloads(false);
+    }
+  }
+);
 
 function goToDecoderPlugin(itemCode?: string) {
   if (itemCode) {
@@ -813,6 +824,9 @@ function getSensorMetricBadgeTheme(key: string): string {
 onMounted(() => {
   if (typeof window !== 'undefined') {
     localStorage.removeItem('itest_backend_url');
+  }
+  if (route.query?.devEui) {
+    filters.devEui = String(route.query.devEui).trim();
   }
   fetchIntegrationStatus();
   loadPayloads(false);

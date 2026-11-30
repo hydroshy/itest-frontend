@@ -108,6 +108,12 @@ const currentRouteTitle = computed(() => {
   if (route.path === '/plugins/testing') {
     return 'LORAWAN TESTING';
   }
+  if (route.path === '/plugins/rd-testing') {
+    return 'RD TESTING';
+  }
+  if (route.path === '/plugins/device-payload') {
+    return 'DEVICE PAYLOAD';
+  }
   if (route.path === '/plugins/decoder') {
     return 'DECODER';
   }

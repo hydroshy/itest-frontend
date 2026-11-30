@@ -77,7 +77,15 @@
     </div>
 
     <!-- TAB: Device Payload (ChirpStack Ingestion & Dynamic Sensor Telemetry) -->
-    <div v-if="activeTab === 'device-payload'">
+    <div v-if="activeTab === 'device-payload'" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-base-200/80 border border-base-300 rounded-xl text-xs">
+        <span class="text-base-content/80">
+          Màn hình Device Payload hiện đã được phát triển thành <strong>phân hệ độc lập</strong>.
+        </span>
+        <router-link to="/plugins/device-payload" class="btn btn-xs btn-primary gap-1 font-mono">
+          <Monitor class="w-3.5 h-3.5" /> Mở Màn Hình Độc Lập (/plugins/device-payload)
+        </router-link>
+      </div>
       <DevicePayloadPanel />
     </div>
 
@@ -291,6 +299,7 @@ import {
   FolderPlus,
   Layers,
   ListFilter,
+  Monitor,
 } from 'lucide-vue-next';
 import { cyberToast } from '@/services/cyberToast';
 import { httpClient } from '@/api/client';

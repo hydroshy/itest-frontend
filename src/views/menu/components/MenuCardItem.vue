@@ -66,6 +66,8 @@ function resolveIcon(card: any): string {
   const route = (card.route || '').toLowerCase();
 
   // Ưu tiên các icon đặc thù cho từng plugin và tính năng nghiệp vụ
+  if (id.includes('rd-testing') || route.includes('rd-testing') || title.includes('rd testing')) return 'microchip';
+  if (id.includes('device-payload') || route.includes('device-payload') || title.includes('device payload')) return 'desktop';
   if (id.includes('device:manage') || route.includes('/plugins/device') || title.includes('thiết bị (devices)')) return 'microchip';
   if (id.includes('decoder') || title.includes('decoder')) return 'file-code';
   if (id.includes('dis') || route.includes('dis-manager')) return 'truck-ramp-box';

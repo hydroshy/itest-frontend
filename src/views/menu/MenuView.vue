@@ -205,8 +205,14 @@ function resolveCardGroup(c: any): MenuSectionGroup {
   // 2. Kiểm thử & Đo đạc IoT (Testing Suite)
   if (
     pluginId === 'testing' ||
+    pluginId === 'rd-testing' ||
+    pluginId === 'device-payload' ||
     id.startsWith('testing:') ||
-    route.includes('/plugins/testing')
+    id.startsWith('rd-testing:') ||
+    id.startsWith('device-payload:') ||
+    route.includes('/plugins/testing') ||
+    route.includes('/plugins/rd-testing') ||
+    route.includes('/plugins/device-payload')
   ) {
     return 'testing';
   }
@@ -331,6 +337,26 @@ const defaultStaticCards: MenuCardItemDef[] = [
     order: 10,
   },
   {
+    id: 'rd-testing:main',
+    title: 'RD Testing',
+    description: 'Kiểm thử sản phẩm R&D linh hoạt (LoRaWAN & Sigfox, cắm cáp đọc thông tin, tự động đăng ký Network Server).',
+    icon: 'microchip',
+    route: '/plugins/rd-testing',
+    pluginId: 'rd-testing',
+    category: 'plugin',
+    order: 10,
+  },
+  {
+    id: 'device-payload:main',
+    title: 'Device Payload',
+    description: 'Giám sát trực tiếp dữ liệu thô hex và payload đã giải mã từ trạm testing (phân hệ độc lập).',
+    icon: 'desktop',
+    route: '/plugins/device-payload',
+    pluginId: 'device-payload',
+    category: 'plugin',
+    order: 11,
+  },
+  {
     id: 'dis-manager:main',
     title: 'DIS Odoo Integration',
     description: 'Quản trị kết nối DIS API (Odoo), kiểm thử API Sandbox và đồng bộ Sales Orders vào iTest.',
@@ -374,13 +400,24 @@ const defaultStaticCards: MenuCardItemDef[] = [
     order: 14,
   },
   {
-    id: 'testing:device-payload',
+    id: 'rd-testing:main',
+    title: 'RD Testing',
+    description: 'Kiểm thử sản phẩm R&D linh hoạt (LoRaWAN & Sigfox, cắm cáp đọc thông tin, tự động đăng ký Network Server).',
+    icon: 'cpu',
+    route: '/plugins/rd-testing',
+    pluginId: 'rd-testing',
+    tab: 'register',
+    category: 'plugin',
+    order: 14,
+  },
+  {
+    id: 'device-payload:main',
     title: 'Device Payload',
-    description: 'Giám sát trực tiếp dữ liệu thô và payload đã giải mã từ trạm testing.',
+    description: 'Giám sát trực tiếp dữ liệu thô hex và payload đã giải mã từ trạm testing (phân hệ độc lập).',
     icon: 'chart-line',
-    route: '/plugins/testing?tab=device-payload',
-    pluginId: 'testing',
-    tab: 'device-payload',
+    route: '/plugins/device-payload',
+    pluginId: 'device-payload',
+    tab: 'live',
     category: 'plugin',
     order: 15,
   },
