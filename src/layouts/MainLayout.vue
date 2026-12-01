@@ -152,7 +152,10 @@ function toTitleCase(str: string): string {
   if (!str) return '';
   const raw = String(str).trim();
   if (raw.toUpperCase() === 'RD TESTING' || raw.toLowerCase() === 'rd testing') {
-    return 'RD Testing';
+    return 'RD TESTING';
+  }
+  if (/^RD\s/i.test(raw)) {
+    return `RD ${raw.slice(3)}`;
   }
   const hasMultipleUpper = (raw.match(/[A-Z]/g) || []).length > 3;
   if (!hasMultipleUpper) {
@@ -227,20 +230,23 @@ const filteredPluginMenus = computed(() => {
     });
   }
 
-  // Đảm bảo RD Testing và Device Payload hiển thị với nhãn chuẩn
-  const hasRdMenu = list.some((m: any) => m.id === 'rd-testing:main' || m.path === '/plugins/rd-testing');
-  if (!hasRdMenu) {
-    list.push({
-      id: 'rd-testing:main',
-      title: 'RD Testing',
-      icon: 'microchip',
-      path: '/plugins/rd-testing',
-      order: 17,
-    });
-  } else {
-    const rd = list.find((m: any) => m.id === 'rd-testing:main' || m.path === '/plugins/rd-testing');
-    if (rd) rd.title = 'RD Testing';
-  }
+  // Đảm bảo RD TESTING hiển thị cùng ba Menu View trên sidebar
+  const rdItems = list.filter((m: any) => m.pluginId === 'rd-testing' || String(m.path || '').startsWith('/plugins/rd-testing'));
+  const rdChildren = [
+    { id: 'rd-testing:register', title: 'RD Create Device', icon: 'circle-plus', path: '/plugins/rd-testing?tab=register' },
+    { id: 'rd-testing:devices', title: 'RD List Device', icon: 'list-check', path: '/plugins/rd-testing?tab=devices' },
+    { id: 'rd-testing:troubleshoot', title: 'RD Decode Uplink', icon: 'chart-line', path: '/plugins/rd-testing?tab=troubleshoot' },
+  ];
+  list = list.filter((m: any) => !(m.pluginId === 'rd-testing' || String(m.path || '').startsWith('/plugins/rd-testing')));
+  list.push({
+    ...(rdItems[0] || {}),
+    id: 'rd-testing:main',
+    title: 'RD TESTING',
+    icon: 'microchip',
+    path: '/plugins/rd-testing',
+    order: 17,
+    children: rdChildren,
+  });
 
   const hasPayloadMenu = list.some((m: any) => m.id === 'device-payload:main' || m.path === '/plugins/device-payload');
   if (!hasPayloadMenu) {

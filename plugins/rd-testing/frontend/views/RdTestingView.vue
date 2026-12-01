@@ -8,15 +8,11 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-xs font-mono font-bold text-primary uppercase tracking-wider">R&amp;D Agile Testing</span>
-            <span class="badge badge-sm badge-info font-mono font-semibold">NO SO/WA REQUIRED</span>
+            <span class="text-xs font-mono font-bold text-primary uppercase tracking-wider">RD TESTING</span>
           </div>
           <h1 class="text-xl font-bold tracking-tight text-base-content">
-            Kiểm Thử &amp; Đăng Ký R&amp;D (LoRaWAN &amp; Sigfox)
+            RD TESTING
           </h1>
-          <p class="text-xs text-base-content/70">
-            Quy trình 3 bước linh hoạt cho sản phẩm R&amp;D: cắm cáp đọc thanh ghi, tự động đăng ký Network Server &amp; tách biệt hoàn toàn dữ liệu Payload.
-          </p>
         </div>
       </div>
 
@@ -28,7 +24,7 @@
           :class="activeTab === 'register' ? 'btn-primary shadow-sm font-bold' : 'btn-ghost'"
           @click="selectTab('register')"
         >
-          <Plus class="w-4 h-4 mr-1" /> Đăng Ký Thiết Bị (3 Bước)
+          <Plus class="w-4 h-4 mr-1" /> RD Create Device
         </button>
         <button
           type="button"
@@ -36,7 +32,7 @@
           :class="activeTab === 'devices' ? 'btn-primary shadow-sm font-bold' : 'btn-ghost'"
           @click="selectTab('devices')"
         >
-          <List class="w-4 h-4 mr-1" /> Danh Sách Thiết Bị R&amp;D ({{ totalDevices }})
+          <List class="w-4 h-4 mr-1" /> RD List Device ({{ totalDevices }})
         </button>
         <button
           type="button"
@@ -44,7 +40,7 @@
           :class="activeTab === 'troubleshoot' ? 'btn-primary shadow-sm font-bold' : 'btn-ghost'"
           @click="selectTab('troubleshoot')"
         >
-          <Activity class="w-4 h-4 mr-1" /> Kiểm Tra Gói Tin Uplink
+          <Activity class="w-4 h-4 mr-1" /> RD Decode Uplink
         </button>
         <button
           type="button"
@@ -79,15 +75,15 @@
             ]"
             @click="form.deviceName.trim() && (currentStep = 2)"
           >
-            2. CẮM CÁP ĐỌC THANH GHI
+            2. CẤU HÌNH THIẾT BỊ
           </li>
           <li
             class="step font-mono font-bold"
             :class="[
               currentStep >= 3 ? 'step-primary' : '',
-              form.devEui && form.fwVersion ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
+              readCompleted && form.devEui && form.fwVersion && !mismatchError ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
             ]"
-            @click="form.devEui && form.fwVersion && (currentStep = 3)"
+            @click="readCompleted && form.devEui && form.fwVersion && !mismatchError && (currentStep = 3)"
           >
             3. ĐĂNG KÝ NETWORK SERVER
           </li>
@@ -341,27 +337,11 @@
         </div>
       </div>
 
-      <!-- STEP 2: Cable Readback & Registers -->
-      <div v-if="currentStep === 2" class="card bg-base-200/50 border border-base-300 shadow-sm p-6 max-w-4xl mx-auto space-y-5 rounded-2xl">
-        <div class="border-b border-base-content/10 pb-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <Cable class="w-5 h-5 text-primary" />
-            <h3 class="font-bold text-base text-base-content">
-              Bước 2: Cắm Cáp Đọc Thông Số &amp; Khai Báo Thanh Ghi
-            </h3>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="badge badge-sm badge-outline font-mono">{{ form.connectivity }}</span>
-            <span class="badge badge-sm badge-success font-mono">AGILE R&amp;D</span>
-          </div>
-        </div>
-
-        <!-- Agile R&D Notice -->
-        <div class="p-3 bg-info/10 border border-info/20 rounded-xl text-xs flex items-center gap-2 text-info-content">
-          <Zap class="w-4 h-4 text-info shrink-0" />
-          <span>
-            <strong>Chế độ R&amp;D linh hoạt:</strong> Không yêu cầu đơn hàng SO hay chỉ thị WA. Số Serial là tùy chọn (để trống nếu chưa khắc laser S/N).
-          </span>
+      <!-- STEP 2: Device Configuration -->
+      <div v-if="currentStep === 2" class="card bg-base-200/50 border border-base-300 shadow-sm p-6 max-w-3xl mx-auto space-y-5 rounded-2xl">
+        <div class="border-b border-base-content/10 pb-3 flex items-center gap-2">
+          <Cable class="w-5 h-5 text-primary" />
+          <h3 class="font-bold text-base text-base-content">Cấu hình thiết bị</h3>
         </div>
 
         <!-- Serial Cable Tool Bar -->
@@ -402,17 +382,6 @@
             </span>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="btn btn-xs btn-outline gap-1 font-mono text-xs"
-              :disabled="isOperatingCable"
-              @click="fillSampleData"
-            >
-              <Zap class="w-3 h-3 text-warning" />
-              Dữ liệu mẫu R&D
-            </button>
-          </div>
         </div>
 
         <!-- Progress / Operation Status -->
@@ -430,191 +399,69 @@
           <span>{{ mismatchError }}</span>
         </div>
 
-        <!-- Registers Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
-          <!-- DevEUI / Device ID -->
-          <div class="form-control">
-            <div class="flex items-center justify-between py-1">
-              <label class="label-text text-xs font-semibold">
-                {{ form.connectivity === 'LoRaWAN' ? 'DevEUI (16 Hex) *' : 'Device ID (Sigfox) *' }}
-              </label>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs text-[10px] font-mono"
-                @click="copyText(form.devEui)"
-              >
-                <Copy class="w-3 h-3 mr-0.5" /> Sao chép
-              </button>
-            </div>
-            <input
-              v-model="form.devEui"
-              type="text"
-              placeholder="VD: A840411234560001"
-              maxlength="32"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100 uppercase"
-              @input="onDevEuiInput"
-            />
-          </div>
-
-          <!-- AppEUI / JoinEUI -->
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold">
-                {{ form.connectivity === 'LoRaWAN' ? 'AppEUI / JoinEUI (16 Hex)' : 'Sigfox PAC' }}
-              </span>
-            </label>
-            <input
-              v-model="form.appEui"
-              type="text"
-              placeholder="VD: 0000000000000000"
-              maxlength="32"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100 uppercase"
-            />
-          </div>
-
-          <!-- AppKey (OTAA) -->
-          <div v-if="form.connectivity === 'LoRaWAN'" class="form-control md:col-span-2">
-            <div class="flex items-center justify-between py-1">
-              <label class="label-text text-xs font-semibold">AppKey (Root AES Key 128-bit, 32 Hex)</label>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs text-[10px] font-mono gap-1"
-                @click="showAppKey = !showAppKey"
-              >
-                <component :is="showAppKey ? EyeOff : Eye" class="w-3 h-3" />
-                {{ showAppKey ? 'Ẩn Key' : 'Hiện Key' }}
-              </button>
-            </div>
-            <input
-              v-model="form.appKey"
-              :type="showAppKey ? 'text' : 'password'"
-              placeholder="VD: 0102030405060708090A0B0C0D0E0F10"
-              maxlength="64"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100 uppercase"
-            />
-          </div>
-
-          <!-- FW Version -->
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold">FW Version (Phiên bản Firmware) *</span>
-            </label>
-            <input
-              v-model="form.fwVersion"
-              type="text"
-              placeholder="VD: V1.0.4"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100"
-            />
-          </div>
-
-          <!-- FW Code -->
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold">FW Code</span>
-            </label>
-            <input
-              v-model="form.fwCode"
-              type="text"
-              placeholder="VD: WSLRW-01"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100"
-            />
-          </div>
-
-          <!-- HW Version -->
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold">HW Version</span>
-            </label>
-            <input
-              v-model="form.hwVersion"
-              type="text"
-              placeholder="VD: 1.2"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100"
-            />
-          </div>
-
-          <!-- ME Version -->
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold">ME Version</span>
-            </label>
-            <input
-              v-model="form.meVersion"
-              type="text"
-              placeholder="VD: 1.0"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100"
-            />
-          </div>
-
-          <!-- Serial Number (Optional) -->
-          <div class="form-control md:col-span-2">
-            <div class="flex items-center justify-between py-1">
-              <label class="label-text text-xs font-semibold">
-                Serial Number <span class="badge badge-xs badge-ghost font-mono">Tùy Chọn</span>
-              </label>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs text-[10px] font-mono text-primary"
-                @click="generateSerialNumber()"
-              >
-                + Tự Sinh S/N Mẫu R&amp;D
-              </button>
-            </div>
-            <input
-              v-model="form.serialNumber"
-              type="text"
-              placeholder="Để trống nếu chưa khắc laser S/N"
-              class="input input-sm input-bordered font-mono text-xs bg-base-100"
-            />
-          </div>
+        <!-- Serial Number (Optional) -->
+        <div class="form-control">
+          <label class="label py-1">
+            <span class="label-text text-xs font-semibold">SERIAL_NUMBER</span>
+          </label>
+          <input
+            v-model="form.serialNumber"
+            type="text"
+            placeholder=""
+            class="input input-sm input-bordered font-mono text-xs bg-base-100"
+          />
         </div>
 
-        <!-- Cable Readback Raw Registers Preview -->
-        <div class="border border-base-300 rounded-xl bg-base-100 p-3.5 space-y-2">
-          <div class="flex items-center justify-between text-xs font-mono font-bold text-base-content/80">
-            <span>BẢNG THANH GHI THÔ ĐỌC QUA CÁP (RAW REGISTERS PREVIEW)</span>
-            <span class="badge badge-xs badge-success font-mono font-bold">READY</span>
-          </div>
-          <div class="overflow-x-auto max-h-36">
+        <!-- Registers Table -->
+        <div class="border border-base-300 rounded-xl bg-base-100 overflow-hidden">
+          <button
+            type="button"
+            class="w-full p-3 flex items-center justify-between text-xs font-mono font-bold text-base-content hover:bg-base-200/50 transition-colors"
+            :aria-expanded="showRegisterTable"
+            @click="showRegisterTable = !showRegisterTable"
+          >
+            <span>BẢNG THANH GHI</span>
+            <ChevronDown class="w-4 h-4 transition-transform" :class="{ 'rotate-180': showRegisterTable }" />
+          </button>
+          <div v-if="showRegisterTable" class="border-t border-base-300 overflow-x-auto max-h-48">
             <table class="table table-xs font-mono w-full">
               <thead>
                 <tr class="bg-base-200 text-base-content/70 text-[10px]">
-                  <th>Địa chỉ Hex</th>
-                  <th>Tên Thanh Ghi</th>
-                  <th>Giá Trị Đọc</th>
-                  <th>Trạng Thái</th>
+                  <th>DEC</th>
+                  <th>Tên thanh ghi</th>
+                  <th>Kiểu</th>
+                  <th>Độ dài</th>
+                  <th>Giá trị</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td class="text-primary font-bold">0x0000</td>
-                  <td>DEV_EUI</td>
-                  <td>{{ form.devEui || '—' }}</td>
-                  <td><span class="badge badge-xs badge-success font-mono">OK</span></td>
-                </tr>
-                <tr>
-                  <td class="text-primary font-bold">0x0008</td>
-                  <td>APP_EUI</td>
-                  <td>{{ form.appEui || '—' }}</td>
-                  <td><span class="badge badge-xs badge-success font-mono">OK</span></td>
-                </tr>
-                <tr v-if="form.connectivity === 'LoRaWAN'">
-                  <td class="text-primary font-bold">0x0010</td>
-                  <td>APP_KEY</td>
-                  <td class="truncate max-w-[200px]">{{ form.appKey ? '••••••••••••••••' : '—' }}</td>
-                  <td><span class="badge badge-xs badge-success font-mono">OK</span></td>
-                </tr>
-                <tr>
-                  <td class="text-primary font-bold">0x0020</td>
+                  <td class="text-primary font-bold">5</td>
                   <td>FW_VERSION</td>
+                  <td>string</td>
+                  <td>4</td>
                   <td>{{ form.fwVersion || '—' }}</td>
-                  <td><span class="badge badge-xs badge-success font-mono">OK</span></td>
                 </tr>
                 <tr>
-                  <td class="text-primary font-bold">0x0024</td>
+                  <td class="text-primary font-bold">9</td>
                   <td>HW_VERSION</td>
+                  <td>string</td>
+                  <td>2</td>
                   <td>{{ form.hwVersion || '—' }}</td>
-                  <td><span class="badge badge-xs badge-ghost font-mono">OPT</span></td>
+                </tr>
+                <tr>
+                  <td class="text-primary font-bold">306</td>
+                  <td>CLASS</td>
+                  <td>uint16</td>
+                  <td>1</td>
+                  <td>{{ currentClassLabel }}</td>
+                </tr>
+                <tr>
+                  <td class="text-primary font-bold">317</td>
+                  <td>REGION</td>
+                  <td>uint16</td>
+                  <td>1</td>
+                  <td>{{ currentRegionLabel }}</td>
                 </tr>
               </tbody>
             </table>
@@ -629,7 +476,7 @@
           <button
             type="button"
             class="btn btn-primary btn-sm gap-2 font-semibold shadow-sm"
-            :disabled="!form.devEui || !form.fwVersion"
+            :disabled="!readCompleted || !form.devEui || !form.fwVersion || !!mismatchError || isOperatingCable"
             @click="currentStep = 3"
           >
             <span>Tiếp Tục Bước 3</span>
@@ -644,10 +491,9 @@
           <div class="flex items-center gap-2">
             <Server class="w-5 h-5 text-primary" />
             <h3 class="font-bold text-base text-base-content">
-              Bước 3: Đăng Ký Network Server &amp; Xác Nhận Đo Kiểm
+              Đăng ký Network Server
             </h3>
           </div>
-          <span class="badge badge-sm badge-info font-mono">{{ form.connectivity }}</span>
         </div>
 
         <!-- LoRaWAN Network Server Selection -->
@@ -664,29 +510,12 @@
             >
               <option value="">-- Chọn máy chủ ChirpStack --</option>
               <option v-for="srv in serverList" :key="srv.id" :value="srv.id">
-                {{ srv.name }} ({{ srv.apiUrl || srv.address || 'Local' }})
+                {{ srv.name }}
               </option>
             </select>
-          </div>
-
-          <div v-if="selectedServer" class="p-3 bg-base-100 rounded-xl border border-base-300 text-xs font-mono space-y-1">
-            <div class="text-[11px] text-base-content/60 uppercase">Thông Tin Server Đích:</div>
-            <div class="flex justify-between">
-              <span class="text-base-content/70">Server ID:</span>
-              <span class="font-bold">{{ selectedServer.id }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-base-content/70">API URL:</span>
-              <span class="text-primary truncate max-w-[280px]">{{ selectedServer.apiUrl || 'http://localhost:8080' }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-base-content/70">REGION:</span>
-              <span class="text-warning font-bold">{{ currentRegionLabel }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-base-content/70">CLASS:</span>
-              <span class="text-primary font-bold">{{ currentClassLabel }}</span>
-            </div>
+            <p v-if="!loadingServers && !serverList.length" class="text-xs text-error mt-1">
+              Chưa có server hoạt động với Application Testing Unit mặc định.
+            </p>
           </div>
         </div>
 
@@ -705,19 +534,23 @@
         <!-- Summary Review Box -->
         <div class="border border-base-300 rounded-xl bg-base-100 p-4 space-y-2 text-xs">
           <div class="font-mono font-bold text-xs text-base-content/70 uppercase">
-            Tóm Tắt Cấu Hình Thiết Bị R&amp;D
+            Cấu hình thiết bị
           </div>
           <div class="grid grid-cols-2 gap-2 font-mono">
             <div>
               <span class="text-base-content/60 block text-[11px]">Tên Thiết Bị:</span>
               <span class="font-bold text-base-content">{{ form.deviceName }}</span>
             </div>
-            <div>
-              <span class="text-base-content/60 block text-[11px]">REGION / CLASS:</span>
-              <span class="font-bold text-primary">{{ currentRegionLabel }} - {{ currentClassLabel }}</span>
+            <div v-if="form.connectivity === 'LoRaWAN'">
+              <span class="text-base-content/60 block text-[11px]">REGION:</span>
+              <span class="font-bold text-primary">{{ currentRegionLabel }}</span>
+            </div>
+            <div v-if="form.connectivity === 'LoRaWAN'">
+              <span class="text-base-content/60 block text-[11px]">CLASS:</span>
+              <span class="font-bold text-primary">{{ currentClassLabel }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block text-[11px]">DevEUI / ID:</span>
+              <span class="text-base-content/60 block text-[11px]">DevEUI:</span>
               <span class="font-bold text-accent">{{ form.devEui }}</span>
             </div>
             <div>
@@ -727,10 +560,6 @@
             <div v-if="form.serialNumber">
               <span class="text-base-content/60 block text-[11px]">Serial Number:</span>
               <span class="font-bold">{{ form.serialNumber }}</span>
-            </div>
-            <div>
-              <span class="text-base-content/60 block text-[11px]">Người Đăng Ký:</span>
-              <span>{{ authStore.user?.username || 'tester' }}</span>
             </div>
           </div>
         </div>
@@ -785,7 +614,7 @@
           >
             <span v-if="registering" class="loading loading-spinner loading-xs"></span>
             <Check v-else class="w-4 h-4" />
-            <span>Xác Nhận &amp; Đăng Ký Thiết Bị R&amp;D</span>
+            <span>Đăng ký thiết bị</span>
           </button>
         </div>
       </div>
@@ -842,88 +671,45 @@
           </div>
         </div>
 
-        <!-- Devices Table -->
-        <div class="overflow-x-auto max-h-[600px]">
-          <table class="table table-xs table-zebra w-full font-sans">
-            <thead>
-              <tr class="bg-base-300 text-base-content/70 font-mono text-[11px]">
-                <th>Tên Thiết Bị</th>
-                <th>Chuẩn</th>
-                <th>DevEUI / Device ID</th>
-                <th>FW / HW</th>
-                <th>Item Code</th>
-                <th>S/N (Optional)</th>
-                <th>Người Tạo</th>
-                <th>Thời Gian</th>
-                <th class="text-right">Hành Động</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="loadingDevices">
-                <td colspan="9" class="text-center py-8">
-                  <span class="loading loading-spinner loading-md text-primary"></span>
-                  <div class="text-xs text-base-content/60 mt-1 font-mono">Đang tải danh sách thiết bị R&amp;D...</div>
-                </td>
-              </tr>
-              <tr v-else-if="devices.length === 0">
-                <td colspan="9" class="text-center py-8 text-base-content/60 font-mono">
-                  Chưa có thiết bị R&amp;D nào được đăng ký.
-                </td>
-              </tr>
-              <tr v-for="dev in devices" :key="dev.id" class="hover font-mono text-xs">
-                <td class="font-bold text-base-content font-sans">{{ dev.deviceName }}</td>
-                <td>
-                  <span
-                    class="badge badge-xs font-bold"
-                    :class="dev.connectivity === 'LoRaWAN' ? 'badge-primary' : 'badge-secondary'"
-                  >
-                    {{ dev.connectivity }}
-                  </span>
-                </td>
-                <td class="text-primary font-bold">
-                  <div class="flex items-center gap-1">
-                    <span>{{ dev.devEui || '—' }}</span>
-                    <button
-                      v-if="dev.devEui"
-                      type="button"
-                      class="btn btn-ghost btn-xs p-0.5 h-auto min-h-0 opacity-60 hover:opacity-100"
-                      @click="copyText(dev.devEui)"
-                      title="Sao chép EUI"
-                    >
-                      <Copy class="w-3 h-3" />
-                    </button>
-                  </div>
-                </td>
-                <td class="text-base-content/80">
-                  {{ dev.fwVersion || '—' }} <span v-if="dev.hwVersion" class="text-base-content/50">/ {{ dev.hwVersion }}</span>
-                </td>
-                <td class="text-base-content/70">{{ dev.itemCode || '—' }}</td>
-                <td class="text-base-content/60">{{ dev.serialNumber || '—' }}</td>
-                <td class="text-info">{{ dev.registeredBy || '—' }}</td>
-                <td class="text-base-content/60 text-[11px]">{{ formatTime(dev.registeredAt || dev.createdAt) }}</td>
-                <td class="text-right">
-                  <div class="flex items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      class="btn btn-xs btn-outline btn-accent gap-1 font-mono text-[11px]"
-                      @click="goToDevicePayload(dev.devEui)"
-                      title="Xem telemetry thô và giải mã"
-                    >
-                      <Monitor class="w-3 h-3" /> Payload
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-xs btn-outline btn-primary gap-1 font-mono text-[11px]"
-                      @click="troubleshootEui = dev.devEui; selectTab('troubleshoot'); loadUplinks()"
-                      title="Xem các gói tin uplink"
-                    >
-                      <Activity class="w-3 h-3" /> Uplinks
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Device cards -->
+        <div v-if="loadingDevices" class="py-12 text-center">
+          <span class="loading loading-spinner loading-md text-primary"></span>
+        </div>
+        <div v-else-if="devices.length === 0" class="py-12 text-center text-base-content/60 font-mono text-xs">
+          Chưa có thiết bị R&D nào được đăng ký.
+        </div>
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <article v-for="dev in devices" :key="dev.id" class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+            <div class="p-4 space-y-3">
+              <div class="font-mono font-bold text-sm text-base-content break-all min-h-10">
+                {{ dev.deviceName }}
+              </div>
+              <div class="border-t border-base-300 pt-3 space-y-1.5 font-mono text-xs">
+                <div><span class="text-base-content/60">DevEUI:</span> <span class="text-primary font-semibold break-all">{{ dev.devEui || '—' }}</span></div>
+                <div><span class="text-base-content/60">Item Code:</span> {{ dev.itemCode || '—' }}</div>
+                <div><span class="text-base-content/60">Firmware:</span> {{ dev.fwVersion || '—' }}</div>
+                <div><span class="text-base-content/60">Region:</span> {{ dev.regionCode || '—' }}</div>
+                <div><span class="text-base-content/60">Class:</span> {{ dev.deviceClass || '—' }}</div>
+              </div>
+              <div class="border-t border-base-300 pt-3 font-mono text-xs flex items-center gap-2">
+                <span class="text-base-content/60">Status:</span>
+                <span class="badge badge-xs font-mono" :class="deviceStatusClass(dev.networkStatus || dev.status)">
+                  {{ dev.networkStatus || dev.status || 'UNKNOWN' }}
+                </span>
+              </div>
+            </div>
+            <div class="border-t border-base-300 p-2 flex justify-end gap-1.5">
+              <button type="button" class="btn btn-square btn-xs btn-ghost" :disabled="refreshingDeviceId === dev.id" title="Đồng bộ trạng thái" @click="refreshDeviceStatus(dev)">
+                <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': refreshingDeviceId === dev.id }" />
+              </button>
+              <button type="button" class="btn btn-square btn-xs btn-ghost" title="Chỉnh sửa" @click="openEditDevice(dev)">
+                <Pencil class="w-3.5 h-3.5" />
+              </button>
+              <button type="button" class="btn btn-square btn-xs btn-ghost text-error" title="Xóa thiết bị" @click="openDeleteDevice(dev)">
+                <Trash2 class="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </article>
         </div>
 
         <!-- Pagination Controls -->
@@ -1037,11 +823,52 @@
         </div>
       </div>
     </div>
+    <!-- Delete confirmation -->
+    <dialog class="modal" :open="deleteDialogVisible">
+      <div class="modal-box max-w-md">
+        <h3 class="font-bold text-base">Xóa thiết bị</h3>
+        <p class="text-sm mt-2">Gõ <code class="font-mono font-bold">OK</code> để xóa thiết bị này.</p>
+        <input v-model="deleteConfirmation" class="input input-sm input-bordered w-full mt-3 font-mono" placeholder="OK" @keyup.enter="confirmDeleteDevice" />
+        <div class="modal-action">
+          <button type="button" class="btn btn-sm" @click="deleteDialogVisible = false">Hủy</button>
+          <button type="button" class="btn btn-sm btn-error" :disabled="deleteConfirmation !== 'OK' || deletingDevice" @click="confirmDeleteDevice">Xóa</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button @click="deleteDialogVisible = false">Đóng</button></form>
+    </dialog>
+
+    <!-- Edit configuration confirmation -->
+    <dialog class="modal" :open="editDialogVisible">
+      <div class="modal-box max-w-md space-y-3">
+        <h3 class="font-bold text-base">Chỉnh sửa thiết bị</h3>
+        <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Item Code</span></label><input v-model="editForm.itemCode" class="input input-sm input-bordered font-mono" /></div>
+        <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Firmware</span></label><input v-model="editForm.fwVersion" class="input input-sm input-bordered font-mono" /></div>
+        <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Region</span></label><input v-model="editForm.regionCode" class="input input-sm input-bordered font-mono" /></div>
+        <div class="form-control"><label class="label py-1"><span class="label-text text-xs">Class</span></label><input v-model="editForm.deviceClass" class="input input-sm input-bordered font-mono" /></div>
+        <div class="modal-action">
+          <button type="button" class="btn btn-sm" @click="editDialogVisible = false">Hủy</button>
+          <button type="button" class="btn btn-sm btn-primary" @click="requestApplyEdit">Apply</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button @click="editDialogVisible = false">Đóng</button></form>
+    </dialog>
+
+    <dialog class="modal" :open="editConfirmVisible">
+      <div class="modal-box max-w-md">
+        <h3 class="font-bold text-base">Xác nhận thay đổi</h3>
+        <p class="text-sm mt-2">Bạn có chắc chắn thực hiện thay đổi không?</p>
+        <div class="modal-action">
+          <button type="button" class="btn btn-sm" @click="editConfirmVisible = false">Hủy</button>
+          <button type="button" class="btn btn-sm btn-primary" :disabled="savingEdit" @click="confirmApplyEdit">Xác nhận</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button @click="editConfirmVisible = false">Đóng</button></form>
+    </dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   Cpu,
@@ -1058,14 +885,13 @@ import {
   ArrowRight,
   ArrowLeft,
   XCircle,
-  Zap,
   RefreshCw,
+  Pencil,
+  Trash2,
   Monitor,
   Search,
   Copy,
   ExternalLink,
-  Eye,
-  EyeOff,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -1082,7 +908,7 @@ const authStore = useAuthStore();
 
 const activeTab = ref<'register' | 'troubleshoot' | 'devices'>('register');
 const currentStep = ref(1);
-const showAppKey = ref(false);
+const showRegisterTable = ref(false);
 
 // Region Options (Thanh ghi 317 DEC, uint16, length 1)
 const REGION_OPTIONS = [
@@ -1119,9 +945,7 @@ const form = reactive({
   appEui: '',
   appKey: '',
   fwVersion: '',
-  fwCode: '',
   hwVersion: '',
-  meVersion: '',
   itemCode: '',
   serialNumber: '',
   serverId: '',
@@ -1259,6 +1083,7 @@ const isOperatingCable = ref(false);
 const statusMessage = ref('');
 const opProgress = ref(0);
 const mismatchError = ref('');
+const readCompleted = ref(false);
 
 async function writeSingleRegisterFC16(slave: number, reg: number, val: number, timeoutMs = 4000): Promise<void> {
   if (!activePort?.writable || !activePort?.readable) throw new Error('Cổng Serial chưa sẵn sàng');
@@ -1285,16 +1110,27 @@ async function writeSingleRegisterFC16(slave: number, reg: number, val: number, 
 
   const reader = activePort.readable.getReader();
   const rxBuffer: number[] = [];
-  const start = Date.now();
+  const timer = setTimeout(() => { void reader.cancel().catch(() => {}); }, timeoutMs);
   try {
-    while (rxBuffer.length < 8 && Date.now() - start < timeoutMs) {
-      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 1000));
-      const res: any = await Promise.race([reader.read(), timeoutPromise]).catch(() => null);
-      if (res?.value) rxBuffer.push(...Array.from(res.value as number[]));
-      if (rxBuffer.length >= 8) break;
+    while (rxBuffer.length < 8) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) rxBuffer.push(...Array.from(value as number[]));
     }
   } finally {
-    try { reader.releaseLock(); } catch {}
+    clearTimeout(timer);
+    reader.releaseLock();
+  }
+  // MCU có thể không phản hồi FC16 khi đang ghi flash; FC03 bên dưới mới là xác nhận cuối.
+  if (rxBuffer.length < 8) {
+    console.warn(`[RD Testing] Không nhận ACK FC16 tại ${reg}; sẽ đọc lại FC03 để xác thực`);
+    return;
+  }
+  if (rxBuffer[0] !== slave || rxBuffer[1] !== 0x10 ||
+      rxBuffer[2] !== (reg >> 8) || rxBuffer[3] !== (reg & 0xff) ||
+      rxBuffer[4] !== 0 || rxBuffer[5] !== 1 ||
+      calcModbusCRC16(rxBuffer.slice(0, 6)) !== (rxBuffer[6] | (rxBuffer[7] << 8))) {
+    throw new Error(`Phản hồi ghi thanh ghi ${reg} không hợp lệ`);
   }
 }
 
@@ -1321,23 +1157,26 @@ async function readModbusRaw(slave: number, fc: number, startReg: number, numReg
   const reader = activePort.readable.getReader();
   const expectedBytes = 5 + numRegs * 2;
   const rxBuffer: number[] = [];
-  const start = Date.now();
+  const timer = setTimeout(() => { void reader.cancel().catch(() => {}); }, timeoutMs);
   try {
-    while (rxBuffer.length < expectedBytes && Date.now() - start < timeoutMs) {
-      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 800));
-      const res: any = await Promise.race([reader.read(), timeoutPromise]).catch(() => null);
-      if (res?.value) rxBuffer.push(...Array.from(res.value as number[]));
-      if (rxBuffer.length >= expectedBytes) break;
+    while (rxBuffer.length < expectedBytes) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) rxBuffer.push(...Array.from(value as number[]));
+      if (rxBuffer.length >= 5 && rxBuffer[1] === (fc | 0x80)) break;
     }
   } finally {
-    try { reader.releaseLock(); } catch {}
+    clearTimeout(timer);
+    reader.releaseLock();
   }
 
-  if (rxBuffer.length < 3 + numRegs * 2) {
-    throw new Error(`Đọc thanh ghi ${startReg} không đủ byte (nhận ${rxBuffer.length}/${expectedBytes})`);
+  if (rxBuffer.length !== expectedBytes || rxBuffer[0] !== slave || rxBuffer[1] !== fc ||
+      rxBuffer[2] !== numRegs * 2 ||
+      calcModbusCRC16(rxBuffer.slice(0, -2)) !==
+        (rxBuffer[expectedBytes - 2] | (rxBuffer[expectedBytes - 1] << 8))) {
+    throw new Error(`Đọc thanh ghi ${startReg} không hợp lệ hoặc hết thời gian chờ`);
   }
-  const byteCount = rxBuffer[2];
-  return rxBuffer.slice(3, 3 + byteCount);
+  return rxBuffer.slice(3, 3 + numRegs * 2);
 }
 
 // Ghi preconfig Region + Class, sau đó đọc lại toàn bộ thanh ghi
@@ -1347,6 +1186,12 @@ const runPreconfigAndRead = async () => {
     return;
   }
   isOperatingCable.value = true;
+  readCompleted.value = false;
+  form.devEui = '';
+  form.appEui = '';
+  form.appKey = '';
+  form.fwVersion = '';
+  form.hwVersion = '';
   mismatchError.value = '';
   statusMessage.value = 'Bắt đầu quá trình Preconfig & Đọc thiết bị...';
   opProgress.value = 10;
@@ -1357,14 +1202,14 @@ const runPreconfigAndRead = async () => {
     // 1. Ghi Preconfig REGION (Reg 317, uint16, length 1)
     statusMessage.value = `Ghi Preconfig REGION = ${form.selectedRegionVal} (Reg 317)...`;
     opProgress.value = 25;
-    await writeSingleRegisterFC16(slave, 317, form.selectedRegionVal, 4000);
-    await new Promise((r) => setTimeout(r, 1200));
+    await writeSingleRegisterFC16(slave, 317, form.selectedRegionVal, 8000);
+    await new Promise((r) => setTimeout(r, 3500));
 
     // 2. Ghi Preconfig CLASS (Reg 306, uint16, length 1)
     statusMessage.value = `Ghi Preconfig CLASS = ${form.selectedClassVal} (Reg 306)...`;
     opProgress.value = 45;
-    await writeSingleRegisterFC16(slave, 306, form.selectedClassVal, 4000);
-    await new Promise((r) => setTimeout(r, 1200));
+    await writeSingleRegisterFC16(slave, 306, form.selectedClassVal, 8000);
+    await new Promise((r) => setTimeout(r, 3500));
 
     // 3. Đọc xác thực lại REGION & CLASS đã ghi
     statusMessage.value = 'Xác thực thanh ghi Region & Class sau ghi...';
@@ -1380,26 +1225,40 @@ const runPreconfigAndRead = async () => {
       throw new Error(mismatchError.value);
     }
 
-    // 4. Đọc toàn bộ các trường dữ liệu thiết bị cần đăng ký
-    statusMessage.value = 'Đang đọc FW_VERSION, DevEUI, AppEUI, AppKey, Item Code, S/N...';
+    // 4. Đọc các thanh ghi cần lưu sau khi preconfig được xác thực
+    statusMessage.value = 'Đang đọc thông số thiết bị...';
     opProgress.value = 80;
 
-    const bFwVer = await readModbusRaw(slave, 3, 5, 4, 1500).catch(() => []);
-    const bDevEui = await readModbusRaw(slave, 3, 27, 4, 1500).catch(() => []);
-    const bAppEui = await readModbusRaw(slave, 3, 31, 4, 1500).catch(() => []);
-    const bAppKey = await readModbusRaw(slave, 3, 35, 8, 1500).catch(() => []);
+    // Bắt buộc đọc đủ dữ liệu cần đăng ký; không tạo giá trị giả khi UART lỗi
+    const bFwVer = await readModbusRaw(slave, 3, 5, 4, 1500);
+    const bHwVer = await readModbusRaw(slave, 3, 9, 2, 1500);
+    const bDevEui = await readModbusRaw(slave, 3, 27, 4, 1500);
+    const bAppEui = form.connectivity === 'LoRaWAN' ? await readModbusRaw(slave, 3, 31, 4, 1500) : [];
+    const bAppKey = form.connectivity === 'LoRaWAN' ? await readModbusRaw(slave, 3, 35, 8, 1500) : [];
     const bSn = await readModbusRaw(slave, 3, 259, 9, 1500).catch(() => []);
     const bItem = await readModbusRaw(slave, 3, 386, 14, 1500).catch(() => []);
 
-    if (bFwVer.length > 0) form.fwVersion = bytesToString(bFwVer);
-    if (bDevEui.length > 0) form.devEui = bytesToHex(bDevEui);
-    if (bAppEui.length > 0) form.appEui = bytesToHex(bAppEui);
-    if (bAppKey.length > 0) form.appKey = bytesToHex(bAppKey);
+    const fwVersion = bytesToString(bFwVer);
+    const hwVersion = bytesToString(bHwVer);
+    const devEui = bytesToHex(bDevEui);
+    const appEui = bytesToHex(bAppEui);
+    const appKey = bytesToHex(bAppKey);
+    if (!fwVersion || !hwVersion || !/^[0-9A-F]{16}$/.test(devEui) ||
+        (form.connectivity === 'LoRaWAN' &&
+          (!/^[0-9A-F]{16}$/.test(appEui) || !/^[0-9A-F]{32}$/.test(appKey)))) {
+      throw new Error('Không đọc đủ thông số bắt buộc từ thiết bị.');
+    }
+    form.fwVersion = fwVersion;
+    form.hwVersion = hwVersion;
+    form.devEui = devEui;
+    form.appEui = appEui;
+    form.appKey = appKey;
     if (bSn.length > 0) form.serialNumber = bytesToString(bSn);
     if (bItem.length > 0 && !form.itemCode) form.itemCode = bytesToString(bItem);
 
+    readCompleted.value = true;
     opProgress.value = 100;
-    statusMessage.value = 'Xác thực Preconfig thành công và đã nạp đầy đủ thông tin thiết bị!';
+    statusMessage.value = '';
     cyberToast.success('Preconfig & Đọc thiết bị thành công!');
   } catch (err: any) {
     statusMessage.value = `Lỗi: ${err.message}`;
@@ -1409,12 +1268,25 @@ const runPreconfigAndRead = async () => {
   }
 };
 
-function selectTab(tab: 'register' | 'troubleshoot' | 'devices') {
-  activeTab.value = tab;
-  router.replace({ query: { ...route.query, tab } });
+const RD_TABS = ['register', 'devices', 'troubleshoot'] as const;
+type RdTab = typeof RD_TABS[number];
+
+function applyRouteTab(tab: unknown) {
+  if (typeof tab !== 'string' || !RD_TABS.includes(tab as RdTab)) return;
+  activeTab.value = tab as RdTab;
   if (tab === 'devices') loadDevices();
   if (tab === 'troubleshoot') loadUplinks();
 }
+
+function selectTab(tab: RdTab) {
+  if (route.query.tab === tab) {
+    applyRouteTab(tab);
+    return;
+  }
+  router.replace({ query: { ...route.query, tab } });
+}
+
+watch(() => route.query.tab, applyRouteTab);
 
 function goToDevicePayload(devEui?: string) {
   if (devEui) {
@@ -1424,36 +1296,10 @@ function goToDevicePayload(devEui?: string) {
   }
 }
 
-function onDevEuiInput(e: Event) {
-  const target = e.target as HTMLInputElement;
-  form.devEui = (target.value || '').replace(/[^0-9a-fA-F]/g, '').toUpperCase();
-}
-
 function copyText(val: string) {
   if (!val) return;
   navigator.clipboard?.writeText(val);
   cyberToast.info(`Đã sao chép: ${val}`);
-}
-
-function generateKeys() {
-  const randHex = (len: number) => {
-    let result = '';
-    const hexChars = '0123456789ABCDEF';
-    for (let i = 0; i < len; i++) {
-      result += hexChars[Math.floor(Math.random() * 16)];
-    }
-    return result;
-  };
-  form.devEui = `A84041${randHex(10)}`;
-  form.appEui = '0000000000000000';
-  form.appKey = randHex(32);
-  cyberToast.success('Đã tự sinh DevEUI, AppEUI và AppKey ngẫu nhiên!');
-}
-
-function generateSerialNumber() {
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  form.serialNumber = `RD-${new Date().getFullYear()}-${rand}`;
-  cyberToast.info(`Đã sinh số Serial: ${form.serialNumber}`);
 }
 
 // Serial Port Handlers
@@ -1463,8 +1309,7 @@ let activePort: any = null;
 
 const connectSerial = async () => {
   if (!('serial' in navigator)) {
-    cyberToast.warning('Trình duyệt không hỗ trợ Web Serial. Sử dụng chế độ "Điền Dữ Liệu Giả Lập"');
-    fillSampleData();
+    cyberToast.warning('Trình duyệt không hỗ trợ Web Serial.');
     return;
   }
   try {
@@ -1474,7 +1319,6 @@ const connectSerial = async () => {
     serialConnected.value = true;
     serialPortName.value = 'COM Port (Connected)';
     cyberToast.success('Đã kết nối cáp Serial thành công!');
-    fillSampleData();
   } catch (err: any) {
     if (err.name !== 'NotFoundError') {
       cyberToast.error(`Lỗi kết nối cáp Serial: ${err.message}`);
@@ -1494,41 +1338,25 @@ const disconnectSerial = async () => {
   cyberToast.info('Đã ngắt kết nối cổng Serial');
 };
 
-const fillSampleData = () => {
-  const randHex = Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0').toUpperCase();
-  form.devEui = `A84041${randHex}0001`;
-  form.appEui = '0000000000000000';
-  form.appKey = '0102030405060708090A0B0C0D0E0F10';
-  form.fwVersion = 'V1.0.4';
-  form.fwCode = 'WSLRW-01';
-  form.hwVersion = '1.2';
-  form.meVersion = '1.0';
-  if (!form.itemCode) form.itemCode = 'WSLRW-TEMP-RND-01';
-  cyberToast.info('Đã nhận thông số thanh ghi qua cáp đọc!');
-};
-
-// Network Servers
+// Network Servers with configured default Testing Unit application
 const serverList = ref<any[]>([]);
 const loadingServers = ref(false);
-const selectedServer = computed(() => {
-  return serverList.value.find((s) => s.id === form.serverId);
-});
 
 const loadServers = async () => {
   loadingServers.value = true;
   try {
     const res: any = await httpClient.get('/plugins/lorawan-chirpstack/servers');
     const raw = res?.data || res;
-    serverList.value = Array.isArray(raw) ? raw : (raw.items || []);
-    if (serverList.value.length > 0 && !form.serverId) {
-      form.serverId = serverList.value[0].id;
+    const servers = Array.isArray(raw) ? raw : (raw.items || []);
+    serverList.value = servers.filter((s: any) => s.status !== 'offline' && !!(s.applicationId || s.application_id));
+    if (!serverList.value.some((s) => s.id === form.serverId)) {
+      form.serverId = serverList.value[0]?.id || '';
     }
   } catch (err: any) {
-    console.debug('[RdTestingView] Load servers fallback:', err.message);
-    serverList.value = [
-      { id: 'default-chirpstack', name: 'Default ChirpStack Server', apiUrl: 'http://localhost:8080' },
-    ];
-    if (!form.serverId) form.serverId = 'default-chirpstack';
+    console.debug('[RdTestingView] Load servers failed:', err.message);
+    serverList.value = [];
+    form.serverId = '';
+    cyberToast.error('Không tải được danh sách Network Server');
   } finally {
     loadingServers.value = false;
   }
@@ -1549,12 +1377,16 @@ const submitRegistration = async () => {
     currentStep.value = 1;
     return;
   }
-  if (!form.devEui || !form.fwVersion) {
-    cyberToast.warning('Vui lòng khai báo DevEUI và FW Version ở bước 2');
+  if (!readCompleted.value || !form.devEui || !form.fwVersion) {
+    cyberToast.warning('Cần đọc và xác thực thiết bị qua cáp ở bước 2');
     currentStep.value = 2;
     return;
   }
 
+  if (form.connectivity === 'LoRaWAN' && !serverList.value.some((s) => s.id === form.serverId)) {
+    cyberToast.error('Chọn Network Server có Application Testing Unit mặc định');
+    return;
+  }
   registering.value = true;
   registrationSuccess.value = false;
   try {
@@ -1565,9 +1397,7 @@ const submitRegistration = async () => {
       appEui: form.appEui.trim() || undefined,
       appKey: form.appKey.trim() || undefined,
       fwVersion: form.fwVersion.trim(),
-      fwCode: form.fwCode.trim() || undefined,
       hwVersion: form.hwVersion.trim() || undefined,
-      meVersion: form.meVersion.trim() || undefined,
       itemCode: form.itemCode.trim() || undefined,
       serialNumber: form.serialNumber.trim() || undefined,
       regionCode: currentRegionLabel.value,
@@ -1592,6 +1422,10 @@ const submitRegistration = async () => {
 
 function resetForm() {
   currentStep.value = 1;
+  readCompleted.value = false;
+  statusMessage.value = '';
+  mismatchError.value = '';
+  showRegisterTable.value = false;
   registrationSuccess.value = false;
   registrationMessage.value = '';
   form.deviceName = '';
@@ -1600,6 +1434,7 @@ function resetForm() {
   form.appKey = '';
   form.serialNumber = '';
   form.fwVersion = '';
+  form.hwVersion = '';
   form.itemCode = '';
 }
 
@@ -1608,6 +1443,17 @@ const devices = ref<any[]>([]);
 const totalDevices = ref(0);
 const totalPages = ref(1);
 const loadingDevices = ref(false);
+const refreshingDeviceId = ref('');
+const deleteDialogVisible = ref(false);
+const deleteConfirmation = ref('');
+const deletingDevice = ref(false);
+const devicePendingDelete = ref<any>(null);
+const editDialogVisible = ref(false);
+const editConfirmVisible = ref(false);
+const savingEdit = ref(false);
+const devicePendingEdit = ref<any>(null);
+const editForm = reactive({ itemCode: '', fwVersion: '', regionCode: '', deviceClass: '' });
+
 const devicesFilter = reactive({
   page: 1,
   limit: 20,
@@ -1635,6 +1481,79 @@ const loadDevices = async (page = 1) => {
     console.debug('[RdTestingView] Load devices failed:', err.message);
   } finally {
     loadingDevices.value = false;
+  }
+};
+
+const deviceStatusClass = (status?: string) => {
+  const value = String(status || '').toUpperCase();
+  if (value === 'ACTIVE') return 'badge-success';
+  if (value === 'DISABLED' || value === 'NOT_FOUND') return 'badge-error';
+  return 'badge-ghost';
+};
+
+const refreshDeviceStatus = async (device: any) => {
+  refreshingDeviceId.value = device.id;
+  try {
+    const res: any = await httpClient.post(`/plugins/rd-testing/devices/${device.id}/refresh-status`);
+    const data = res?.data || res;
+    device.networkStatus = data?.data?.networkStatus || data?.networkStatus || device.status;
+    device.status = device.networkStatus;
+    cyberToast.success('Đã đồng bộ trạng thái thiết bị');
+  } catch (err: any) {
+    cyberToast.error(err.response?.data?.message || err.message || 'Không thể đồng bộ trạng thái');
+  } finally {
+    refreshingDeviceId.value = '';
+  }
+};
+
+const openDeleteDevice = (device: any) => {
+  devicePendingDelete.value = device;
+  deleteConfirmation.value = '';
+  deleteDialogVisible.value = true;
+};
+
+const confirmDeleteDevice = async () => {
+  if (deleteConfirmation.value !== 'OK' || !devicePendingDelete.value) return;
+  deletingDevice.value = true;
+  try {
+    await httpClient.delete(`/plugins/rd-testing/devices/${devicePendingDelete.value.id}`);
+    deleteDialogVisible.value = false;
+    cyberToast.success('Đã xóa thiết bị');
+    await loadDevices(devicesFilter.page);
+  } catch (err: any) {
+    cyberToast.error(err.response?.data?.message || err.message || 'Không thể xóa thiết bị');
+  } finally {
+    deletingDevice.value = false;
+  }
+};
+
+const openEditDevice = (device: any) => {
+  devicePendingEdit.value = device;
+  editForm.itemCode = device.itemCode || '';
+  editForm.fwVersion = device.fwVersion || '';
+  editForm.regionCode = device.regionCode || '';
+  editForm.deviceClass = device.deviceClass || '';
+  editDialogVisible.value = true;
+};
+
+const requestApplyEdit = () => {
+  if (!devicePendingEdit.value) return;
+  editDialogVisible.value = false;
+  editConfirmVisible.value = true;
+};
+
+const confirmApplyEdit = async () => {
+  if (!devicePendingEdit.value) return;
+  savingEdit.value = true;
+  try {
+    await httpClient.put(`/plugins/rd-testing/devices/${devicePendingEdit.value.id}`, { ...editForm });
+    editConfirmVisible.value = false;
+    cyberToast.success('Đã cập nhật thiết bị');
+    await loadDevices(devicesFilter.page);
+  } catch (err: any) {
+    cyberToast.error(err.response?.data?.message || err.message || 'Không thể cập nhật thiết bị');
+  } finally {
+    savingEdit.value = false;
   }
 };
 
@@ -1683,10 +1602,7 @@ const handleClickOutside = (e: MouseEvent) => {
 };
 
 onMounted(() => {
-  const queryTab = route.query.tab as string;
-  if (queryTab === 'devices' || queryTab === 'troubleshoot' || queryTab === 'register') {
-    activeTab.value = queryTab;
-  }
+  applyRouteTab(route.query.tab);
   if (route.query.devEui) {
     troubleshootEui.value = String(route.query.devEui);
   }

@@ -12,8 +12,8 @@ export const rdTestingPlugin: FrontendPluginDefinition = {
     features: [
       {
         id: 'rd-testing:register',
-        title: 'Đăng Ký Thiết Bị R&D (3 Bước)',
-        description: 'Quy trình 3 bước đăng ký thiết bị R&D linh hoạt (LoRaWAN & Sigfox), không phụ thuộc SO/WA',
+        title: 'RD Create Device',
+        description: 'Đăng ký thiết bị R&D',
         icon: 'Cpu',
         tab: 'register',
         route: '/plugins/rd-testing?tab=register',
@@ -21,8 +21,8 @@ export const rdTestingPlugin: FrontendPluginDefinition = {
       },
       {
         id: 'rd-testing:devices',
-        title: 'Danh Sách Thiết Bị R&D',
-        description: 'Quản lý danh sách thiết bị R&D đã đăng ký, tra cứu DevEUI, Serial, trạng thái',
+        title: 'RD List Device',
+        description: 'Danh sách thiết bị R&D đã đăng ký',
         icon: 'List',
         tab: 'devices',
         route: '/plugins/rd-testing?tab=devices',
@@ -30,8 +30,8 @@ export const rdTestingPlugin: FrontendPluginDefinition = {
       },
       {
         id: 'rd-testing:troubleshoot',
-        title: 'Kiểm Tra Gói Tin Uplink',
-        description: 'Tra cứu nhanh các gói tin uplink từ thiết bị R&D vừa đăng ký',
+        title: 'RD Decode Uplink',
+        description: 'Decode uplink của thiết bị R&D',
         icon: 'Activity',
         tab: 'troubleshoot',
         route: '/plugins/rd-testing?tab=troubleshoot',
@@ -63,19 +63,19 @@ export const rdTestingPlugin: FrontendPluginDefinition = {
       children: [
         {
           id: 'rd-testing-menu-register',
-          title: 'ĐĂNG KÝ THIẾT BỊ (3 BƯỚC)',
+          title: 'RD Create Device',
           icon: 'circle-plus',
           path: '/plugins/rd-testing?tab=register',
         },
         {
           id: 'rd-testing-menu-devices',
-          title: 'DANH SÁCH THIẾT BỊ R&D',
+          title: 'RD List Device',
           icon: 'list-check',
           path: '/plugins/rd-testing?tab=devices',
         },
         {
           id: 'rd-testing-menu-troubleshoot',
-          title: 'KIỂM TRA UPLINK',
+          title: 'RD Decode Uplink',
           icon: 'chart-line',
           path: '/plugins/rd-testing?tab=troubleshoot',
         },
