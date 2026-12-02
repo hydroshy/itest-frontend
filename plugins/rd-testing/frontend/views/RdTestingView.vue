@@ -1709,10 +1709,10 @@ const loadDevices = async (page = 1) => {
     if (devicesFilter.q.trim()) params.q = devicesFilter.q.trim();
 
     const res: any = await httpClient.get('/plugins/rd-testing/devices', { params });
-    const result = res?.data || res;
-    devices.value = Array.isArray(result.data) ? result.data : [];
-    totalDevices.value = result.total || devices.value.length;
-    totalPages.value = result.totalPages || Math.ceil(totalDevices.value / devicesFilter.limit) || 1;
+    const result = res && typeof res === 'object' && 'success' in res ? res : (res?.data || res);
+    devices.value = Array.isArray(result?.data) ? result.data : (Array.isArray(result) ? result : []);
+    totalDevices.value = result?.total ?? devices.value.length;
+    totalPages.value = result?.totalPages || Math.ceil(totalDevices.value / devicesFilter.limit) || 1;
   } catch (err: any) {
     console.debug('[RdTestingView] Load devices failed:', err.message);
   } finally {
@@ -1723,8 +1723,8 @@ const loadDevices = async (page = 1) => {
 const loadSelectorDevices = async () => {
   try {
     const res: any = await httpClient.get('/plugins/rd-testing/devices', { params: { page: 1, limit: 100 } });
-    const result = res?.data || res;
-    selectorDevices.value = Array.isArray(result.data) ? result.data : [];
+    const result = res && typeof res === 'object' && 'success' in res ? res : (res?.data || res);
+    selectorDevices.value = Array.isArray(result?.data) ? result.data : (Array.isArray(result) ? result : []);
   } catch (err: any) {
     console.debug('[RdTestingView] Load selector devices failed:', err.message);
   }
@@ -2079,11 +2079,11 @@ const loadUplinks = async (page = 1) => {
     if (start) params.startTime = start.toISOString();
     if (end) params.endTime = end.toISOString();
     const res: any = await httpClient.get('/plugins/rd-testing/troubleshoot/uplinks', { params });
-    const result = res?.data || res;
-    uplinks.value = Array.isArray(result.data) ? result.data : [];
-    uplinkTotal.value = result.total || 0;
-    uplinkTotalPages.value = result.totalPages || 1;
-    uplinkPage.value = result.page || page;
+    const result = res && typeof res === 'object' && 'success' in res ? res : (res?.data || res);
+    uplinks.value = Array.isArray(result?.data) ? result.data : (Array.isArray(result) ? result : []);
+    uplinkTotal.value = result?.total ?? uplinks.value.length;
+    uplinkTotalPages.value = result?.totalPages || 1;
+    uplinkPage.value = result?.page || page;
     const keys = [...new Set(uplinks.value.flatMap((pkt) => Object.keys(pkt.decodedPayload || {})))];
     const columns: ColumnDefinition[] = [
       ...getBaseUplinkColumns(),
