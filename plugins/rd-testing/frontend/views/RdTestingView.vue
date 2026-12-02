@@ -599,26 +599,26 @@
     <!-- TAB 2: REGISTERED R&D DEVICES LIST                                        -->
     <!-- ========================================================================= -->
     <div v-else-if="activeTab === 'devices'" class="space-y-4">
-      <div class="card bg-base-200/50 border border-base-300 shadow-sm p-4 space-y-3 rounded-2xl">
+      <div class="card bg-base-200/50 border border-base-300 shadow-sm p-5 space-y-4 rounded-2xl">
         <!-- Filter Bar -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-base-content/10 pb-3">
-          <div class="flex items-center gap-2">
-            <List class="w-4 h-4 text-primary" />
-            <h3 class="font-bold text-sm text-base-content">
+          <div class="flex items-center gap-2.5">
+            <List class="w-5 h-5 text-primary" />
+            <h3 class="font-bold text-base text-base-content">
               Danh Sách Thiết Bị R&amp;D Đã Khởi Tạo
             </h3>
-            <span class="badge badge-sm badge-ghost font-mono font-bold">{{ totalDevices }} thiết bị</span>
+            <span class="badge badge-md badge-ghost font-mono font-bold">{{ totalDevices }} thiết bị</span>
           </div>
 
-          <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-2.5 flex-wrap">
             <!-- Search Query -->
             <div class="relative">
-              <Search class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
               <input
                 v-model="devicesFilter.q"
                 type="text"
                 placeholder="Tìm tên, DevEUI, Item Code..."
-                class="input input-xs input-bordered pl-8 font-mono w-48 bg-base-100"
+                class="input input-sm input-bordered pl-9 font-mono text-sm w-64 bg-base-100"
                 @keyup.enter="loadDevices(1)"
               />
             </div>
@@ -626,7 +626,7 @@
             <!-- Connectivity Filter -->
             <select
               v-model="devicesFilter.connectivity"
-              class="select select-xs select-bordered font-mono bg-base-100"
+              class="select select-sm select-bordered font-mono text-sm bg-base-100"
               @change="loadDevices(1)"
             >
               <option value="">-- Tất cả chuẩn --</option>
@@ -636,11 +636,11 @@
 
             <button
               type="button"
-              class="btn btn-xs btn-primary gap-1"
+              class="btn btn-sm btn-primary gap-1.5 text-sm"
               :disabled="loadingDevices"
               @click="loadDevices(devicesFilter.page)"
             >
-              <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': loadingDevices }" />
+              <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loadingDevices }" />
               <span>Tải Lại</span>
             </button>
           </div>
@@ -650,64 +650,110 @@
         <div v-if="loadingDevices" class="py-12 text-center">
           <span class="loading loading-spinner loading-md text-primary"></span>
         </div>
-        <div v-else-if="devices.length === 0" class="py-12 text-center text-base-content/60 font-mono text-xs">
-          Chưa có thiết bị R&D nào được đăng ký.
+        <div v-else-if="devices.length === 0" class="py-12 text-center text-base-content/60 font-mono text-sm">
+          Chưa có thiết bị R&amp;D nào được đăng ký.
         </div>
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          <article v-for="dev in devices" :key="dev.id" class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
-            <div class="p-4 space-y-3">
-              <div class="font-mono font-bold text-sm text-base-content break-all min-h-10">
-                {{ dev.deviceName }}
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <article v-for="dev in devices" :key="dev.id" class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-hidden flex flex-col justify-between">
+            <div class="p-5 space-y-4">
+              <!-- Card Header: Name + Status + Connectivity -->
+              <div class="flex items-start justify-between gap-3">
+                <h4 class="font-mono font-bold text-base sm:text-lg text-base-content break-all leading-snug">
+                  {{ dev.deviceName }}
+                </h4>
+                <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                  <span class="badge badge-sm font-mono font-semibold" :class="deviceStatusClass(dev.networkStatus || dev.status)">
+                    {{ dev.networkStatus || dev.status || 'UNKNOWN' }}
+                  </span>
+                  <span class="badge badge-sm badge-outline font-mono">
+                    {{ dev.connectivity || 'LoRaWAN' }}
+                  </span>
+                </div>
               </div>
-              <div class="border-t border-base-300 pt-3 space-y-1.5 font-mono text-xs">
-                <div><span class="text-base-content/60">DevEUI:</span> <span class="text-primary font-semibold break-all">{{ dev.devEui || '—' }}</span></div>
-                <div><span class="text-base-content/60">Item Code:</span> {{ dev.itemCode || '—' }}</div>
-                <div><span class="text-base-content/60">Firmware:</span> {{ dev.fwVersion || '—' }}</div>
-                <div><span class="text-base-content/60">Region:</span> {{ dev.regionCode || '—' }}</div>
-                <div><span class="text-base-content/60">Class:</span> {{ dev.deviceClass || '—' }}</div>
+
+              <!-- DevEUI -->
+              <div class="border-t border-base-300 pt-3 font-mono text-sm">
+                <div class="text-xs text-base-content/60">DevEUI</div>
+                <div class="text-primary font-semibold break-all">{{ dev.devEui || '—' }}</div>
               </div>
-              <div class="border-t border-base-300 pt-3 font-mono text-xs flex items-center gap-2">
-                <span class="text-base-content/60">Status:</span>
-                <span class="badge badge-xs font-mono" :class="deviceStatusClass(dev.networkStatus || dev.status)">
-                  {{ dev.networkStatus || dev.status || 'UNKNOWN' }}
-                </span>
+
+              <!-- 2-column overview grid -->
+              <div class="border-t border-base-300 pt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+                <div>
+                  <div class="text-xs text-base-content/60">Item Code</div>
+                  <div class="font-mono font-medium text-base-content break-all">{{ dev.itemCode || '—' }}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-base-content/60">Firmware</div>
+                  <div class="font-mono font-medium text-base-content break-all">{{ dev.fwVersion || '—' }}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-base-content/60">Network Server</div>
+                  <div class="font-mono font-medium text-base-content break-all">{{ resolveNetworkServerLabel(dev) }}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-base-content/60">Region</div>
+                  <div class="font-mono font-medium text-base-content">{{ dev.regionCode || '—' }}</div>
+                </div>
+                <div class="col-span-2">
+                  <div class="text-xs text-base-content/60">Class</div>
+                  <div class="font-mono font-medium text-base-content">{{ dev.deviceClass || '—' }}</div>
+                </div>
               </div>
             </div>
-            <div class="border-t border-base-300 p-2 flex justify-end gap-1.5">
-              <button type="button" class="btn btn-square btn-xs btn-ghost" :disabled="refreshingDeviceId === dev.id" title="Đồng bộ trạng thái" @click="refreshDeviceStatus(dev)">
-                <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': refreshingDeviceId === dev.id }" />
+
+            <!-- Action Buttons -->
+            <div class="border-t border-base-300 bg-base-200/30 px-4 py-3 flex items-center justify-end gap-2 flex-wrap">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline gap-1.5"
+                :disabled="refreshingDeviceId === dev.id"
+                @click="refreshDeviceStatus(dev)"
+              >
+                <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': refreshingDeviceId === dev.id }" />
+                <span>Đồng bộ</span>
               </button>
-              <button type="button" class="btn btn-square btn-xs btn-ghost" title="Chỉnh sửa" @click="openEditDevice(dev)">
-                <Pencil class="w-3.5 h-3.5" />
+              <button
+                type="button"
+                class="btn btn-sm btn-outline gap-1.5"
+                @click="openEditDevice(dev)"
+              >
+                <Pencil class="w-4 h-4" />
+                <span>Sửa</span>
               </button>
-              <button type="button" class="btn btn-square btn-xs btn-ghost text-error" title="Xóa thiết bị" @click="openDeleteDevice(dev)">
-                <Trash2 class="w-3.5 h-3.5" />
+              <button
+                type="button"
+                class="btn btn-sm btn-outline btn-error gap-1.5"
+                @click="openDeleteDevice(dev)"
+              >
+                <Trash2 class="w-4 h-4" />
+                <span>Xóa</span>
               </button>
             </div>
           </article>
         </div>
 
         <!-- Pagination Controls -->
-        <div v-if="totalPages > 1" class="flex items-center justify-between pt-2 border-t border-base-content/10 text-xs font-mono">
-          <span class="text-base-content/60">
+        <div v-if="totalPages > 1" class="flex items-center justify-between pt-3 border-t border-base-content/10 text-sm font-mono">
+          <span class="text-base-content/70">
             Trang {{ devicesFilter.page }} / {{ totalPages }} (Tổng {{ totalDevices }} bản ghi)
           </span>
           <div class="join">
             <button
               type="button"
-              class="join-item btn btn-xs"
+              class="join-item btn btn-sm gap-1"
               :disabled="devicesFilter.page <= 1"
               @click="loadDevices(devicesFilter.page - 1)"
             >
-              <ChevronLeft class="w-3.5 h-3.5" /> Trước
+              <ChevronLeft class="w-4 h-4" /> Trước
             </button>
             <button
               type="button"
-              class="join-item btn btn-xs"
+              class="join-item btn btn-sm gap-1"
               :disabled="devicesFilter.page >= totalPages"
               @click="loadDevices(devicesFilter.page + 1)"
             >
-              Sau <ChevronRight class="w-3.5 h-3.5" />
+              Sau <ChevronRight class="w-4 h-4" />
             </button>
           </div>
         </div>
