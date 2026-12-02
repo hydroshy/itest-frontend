@@ -476,11 +476,12 @@
           <button
             type="button"
             class="btn btn-primary btn-sm gap-2 font-semibold shadow-sm"
-            :disabled="!readCompleted || !form.devEui || !form.fwVersion || !!mismatchError || isOperatingCable"
-            @click="currentStep = 3"
+            :disabled="!readCompleted || !form.devEui || !form.fwVersion || !!mismatchError || isOperatingCable || registering"
+            @click="submitRegistration"
           >
-            <span>Tiếp Tục Bước 3</span>
-            <ArrowRight class="w-4 h-4" />
+            <span v-if="registering" class="loading loading-spinner loading-xs"></span>
+            <Check v-else class="w-4 h-4" />
+            <span>Đăng ký thiết bị</span>
           </button>
         </div>
       </div>
@@ -493,74 +494,6 @@
             <h3 class="font-bold text-base text-base-content">
               Đăng ký Network Server
             </h3>
-          </div>
-        </div>
-
-        <!-- LoRaWAN Network Server Selection -->
-        <div v-if="form.connectivity === 'LoRaWAN'" class="space-y-4">
-          <div class="form-control">
-            <label class="label py-1">
-              <span class="label-text text-xs font-semibold">Network Server (ChirpStack v4) *</span>
-              <span v-if="loadingServers" class="loading loading-spinner loading-xs text-primary"></span>
-            </label>
-            <select
-              v-model="form.serverId"
-              class="select select-sm select-bordered w-full font-mono text-xs bg-base-100"
-              :disabled="loadingServers"
-            >
-              <option value="">-- Chọn máy chủ ChirpStack --</option>
-              <option v-for="srv in serverList" :key="srv.id" :value="srv.id">
-                {{ srv.name }}
-              </option>
-            </select>
-            <p v-if="!loadingServers && !serverList.length" class="text-xs text-error mt-1">
-              Chưa có server hoạt động với Application Testing Unit mặc định.
-            </p>
-          </div>
-        </div>
-
-        <!-- Sigfox Network Info -->
-        <div v-else class="p-4 bg-base-100 rounded-xl border border-base-300 text-xs space-y-2">
-          <p class="font-bold text-secondary flex items-center gap-1.5">
-            <Wifi class="w-4 h-4" /> Đăng Ký Giao Thức Sigfox
-          </p>
-          <p class="text-base-content/80 leading-relaxed">
-            Thiết bị Sigfox sẽ được tạo trong hệ thống iTest với Device ID:
-            <strong class="font-mono text-primary">{{ form.devEui }}</strong>.
-            Hệ thống tự động sẵn sàng tiếp nhận callback gói tin thô và trích xuất thuộc tính cảm biến.
-          </p>
-        </div>
-
-        <!-- Summary Review Box -->
-        <div class="border border-base-300 rounded-xl bg-base-100 p-4 space-y-2 text-xs">
-          <div class="font-mono font-bold text-xs text-base-content/70 uppercase">
-            Cấu hình thiết bị
-          </div>
-          <div class="grid grid-cols-2 gap-2 font-mono">
-            <div>
-              <span class="text-base-content/60 block text-[11px]">Tên Thiết Bị:</span>
-              <span class="font-bold text-base-content">{{ form.deviceName }}</span>
-            </div>
-            <div v-if="form.connectivity === 'LoRaWAN'">
-              <span class="text-base-content/60 block text-[11px]">REGION:</span>
-              <span class="font-bold text-primary">{{ currentRegionLabel }}</span>
-            </div>
-            <div v-if="form.connectivity === 'LoRaWAN'">
-              <span class="text-base-content/60 block text-[11px]">CLASS:</span>
-              <span class="font-bold text-primary">{{ currentClassLabel }}</span>
-            </div>
-            <div>
-              <span class="text-base-content/60 block text-[11px]">DevEUI:</span>
-              <span class="font-bold text-accent">{{ form.devEui }}</span>
-            </div>
-            <div>
-              <span class="text-base-content/60 block text-[11px]">FW Version:</span>
-              <span class="font-bold text-base-content">{{ form.fwVersion }}</span>
-            </div>
-            <div v-if="form.serialNumber">
-              <span class="text-base-content/60 block text-[11px]">Serial Number:</span>
-              <span class="font-bold">{{ form.serialNumber }}</span>
-            </div>
           </div>
         </div>
 
@@ -593,6 +526,39 @@
             >
               + Đăng Ký Thiết Bị Khác
             </button>
+          </div>
+        </div>
+
+        <!-- Summary Review Box -->
+        <div class="border border-base-300 rounded-xl bg-base-100 p-4 space-y-2 text-xs">
+          <div class="font-mono font-bold text-xs text-base-content/70 uppercase">
+            Cấu hình thiết bị
+          </div>
+          <div class="grid grid-cols-2 gap-2 font-mono">
+            <div>
+              <span class="text-base-content/60 block text-[11px]">Tên Thiết Bị:</span>
+              <span class="font-bold text-base-content">{{ form.deviceName }}</span>
+            </div>
+            <div v-if="form.connectivity === 'LoRaWAN'">
+              <span class="text-base-content/60 block text-[11px]">REGION:</span>
+              <span class="font-bold text-primary">{{ currentRegionLabel }}</span>
+            </div>
+            <div v-if="form.connectivity === 'LoRaWAN'">
+              <span class="text-base-content/60 block text-[11px]">CLASS:</span>
+              <span class="font-bold text-primary">{{ currentClassLabel }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60 block text-[11px]">DevEUI:</span>
+              <span class="font-bold text-accent">{{ form.devEui }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60 block text-[11px]">FW Version:</span>
+              <span class="font-bold text-base-content">{{ form.fwVersion }}</span>
+            </div>
+            <div v-if="form.serialNumber">
+              <span class="text-base-content/60 block text-[11px]">Serial Number:</span>
+              <span class="font-bold">{{ form.serialNumber }}</span>
+            </div>
           </div>
         </div>
 
@@ -1410,8 +1376,10 @@ const submitRegistration = async () => {
     const data = res?.data || res;
 
     registrationSuccess.value = true;
-    registrationMessage.value = `Thiết bị R&D "${form.deviceName}" đã được đăng ký thành công!`;
+    registrationMessage.value = 'Thiết bị đã được đăng ký thành công!';
+    currentStep.value = 3;
     cyberToast.success('Đăng ký thiết bị R&D thành công!');
+    await loadDevices(1);
   } catch (err: any) {
     const msg = err.response?.data?.message || err.message || 'Lỗi khi đăng ký thiết bị R&D';
     cyberToast.error(`Lỗi đăng ký: ${msg}`);
