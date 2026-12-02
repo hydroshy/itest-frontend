@@ -529,6 +529,17 @@
           </div>
         </div>
 
+        <!-- Registration Failure Result Banner -->
+        <div v-else-if="registrationError" role="alert" class="alert alert-error text-xs py-3 shadow-md rounded-xl space-y-2">
+          <div class="flex items-center gap-2">
+            <XCircle class="w-5 h-5 shrink-0" />
+            <div>
+              <div class="font-bold text-sm">Đăng ký thiết bị thất bại</div>
+              <div class="mt-0.5">{{ registrationError }}</div>
+            </div>
+          </div>
+        </div>
+
         <!-- Summary Review Box -->
         <div class="border border-base-300 rounded-xl bg-base-100 p-4 space-y-2 text-xs">
           <div class="font-mono font-bold text-xs text-base-content/70 uppercase">
@@ -574,13 +585,11 @@
           </button>
           <button
             type="button"
-            class="btn btn-primary btn-sm gap-2 font-bold shadow-md"
-            :disabled="registering || (form.connectivity === 'LoRaWAN' && !form.serverId)"
-            @click="submitRegistration"
+            class="btn btn-sm btn-outline font-mono gap-1"
+            :disabled="registering"
+            @click="resetForm()"
           >
-            <span v-if="registering" class="loading loading-spinner loading-xs"></span>
-            <Check v-else class="w-4 h-4" />
-            <span>Đăng ký thiết bị</span>
+            + Đăng Ký Thiết Bị Khác
           </button>
         </div>
       </div>
@@ -1657,10 +1666,14 @@ const loadServers = async () => {
 const registering = ref(false);
 const registrationSuccess = ref(false);
 const registrationMessage = ref('');
+const registrationError = ref('');
 
 const submitRegistration = async () => {
   if (mismatchError.value) {
-    cyberToast.error('Thông tin thiết bị không khớp với cấu hình đã đăng ký. Từ chối đăng ký!');
+    registrationSuccess.value = false;
+    registrationError.value = 'Thông tin thiết bị không khớp với cấu hình đã đăng ký. Từ chối đăng ký!';
+    currentStep.value = 3;
+    cyberToast.error(registrationError.value);
     return;
   }
   if (!form.deviceName.trim()) {
@@ -1675,11 +1688,15 @@ const submitRegistration = async () => {
   }
 
   if (form.connectivity === 'LoRaWAN' && !serverList.value.some((s) => s.id === form.serverId)) {
-    cyberToast.error('Chọn Network Server có Application Testing Unit mặc định');
+    registrationSuccess.value = false;
+    registrationError.value = 'Chọn Network Server có Application Testing Unit mặc định';
+    currentStep.value = 3;
+    cyberToast.error(registrationError.value);
     return;
   }
   registering.value = true;
   registrationSuccess.value = false;
+  registrationError.value = '';
   try {
     const payload = {
       deviceName: form.deviceName.trim(),
@@ -1697,16 +1714,19 @@ const submitRegistration = async () => {
       serverId: form.connectivity === 'LoRaWAN' ? form.serverId : undefined,
     };
 
-    const res: any = await httpClient.post('/plugins/rd-testing/register-device-flow', payload);
-    const data = res?.data || res;
+    await httpClient.post('/plugins/rd-testing/register-device-flow', payload);
 
     registrationSuccess.value = true;
+    registrationError.value = '';
     registrationMessage.value = 'Thiết bị đã được đăng ký thành công!';
     currentStep.value = 3;
     cyberToast.success('Đăng ký thiết bị R&D thành công!');
     await Promise.all([loadDevices(1), loadSelectorDevices()]);
   } catch (err: any) {
     const msg = err.response?.data?.message || err.message || 'Lỗi khi đăng ký thiết bị R&D';
+    registrationSuccess.value = false;
+    registrationError.value = msg;
+    currentStep.value = 3;
     cyberToast.error(`Lỗi đăng ký: ${msg}`);
   } finally {
     registering.value = false;
@@ -1721,6 +1741,7 @@ function resetForm() {
   showRegisterTable.value = false;
   registrationSuccess.value = false;
   registrationMessage.value = '';
+  registrationError.value = '';
   form.deviceName = '';
   form.devEui = '';
   form.appEui = '';
