@@ -806,7 +806,7 @@
         </div>
 
         <!-- 2 ô chọn timestamp -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
           <!-- Start time -->
           <div ref="startPickerRef" class="form-control relative">
             <label class="label py-1">
@@ -2001,7 +2001,8 @@ function getBaseUplinkColumns(): ColumnDefinition[] {
     {
       title: 'Timestamp',
       field: 'createdAt',
-      minWidth: 180,
+      width: 190,
+      minWidth: 170,
       frozen: true,
       formatter: (cell) => formatTime(cell.getValue()),
     },
@@ -2020,7 +2021,7 @@ function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(),
     uplinkTable = new Tabulator(uplinkTableEl.value, {
       data: rows,
       columns,
-      layout: 'fitDataStretch',
+      layout: 'fitDataFill',
       height: '500px',
       placeholder: 'Chưa có dữ liệu. Vui lòng chọn thiết bị và nhấn Show Data.',
     });
