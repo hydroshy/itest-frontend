@@ -1052,13 +1052,20 @@
               class="absolute right-0 top-full mt-1 z-50 w-64 rounded-xl bg-base-100 border border-base-300 shadow-2xl p-2 space-y-2"
               @click.stop
             >
+              <input
+                v-model="fieldSearchQuery"
+                type="text"
+                placeholder="Tìm field..."
+                class="input input-xs input-bordered w-full font-mono bg-base-100"
+                @keydown.escape="showFieldDropdown = false"
+              />
               <div class="flex items-center justify-between border-b border-base-content/10 pb-1.5 text-[11px]">
                 <button type="button" class="link link-primary no-underline hover:underline" @click="selectAllUplinkFields">Chọn tất cả</button>
                 <button type="button" class="link link-hover text-base-content/70 no-underline hover:underline" @click="clearAllUplinkFields">Bỏ chọn</button>
               </div>
               <div class="max-h-60 overflow-y-auto space-y-1 pr-1">
                 <label
-                  v-for="field in allUplinkFieldKeys"
+                  v-for="field in filteredUplinkFieldKeys"
                   :key="field"
                   class="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-base-200 cursor-pointer font-mono text-xs"
                 >
@@ -1070,9 +1077,21 @@
                   />
                   <span class="truncate">{{ field }}</span>
                 </label>
+                <div v-if="filteredUplinkFieldKeys.length === 0" class="py-2 text-center text-xs text-base-content/50 italic">
+                  Không có field phù hợp.
+                </div>
               </div>
             </div>
           </div>
+        </div>
+        <!-- Thanh cuộn ngang phía trên đồng bộ với Tabulator -->
+        <div
+          v-show="topScrollWidth > 0"
+          ref="topScrollBarRef"
+          class="w-full overflow-x-auto overflow-y-hidden h-3.5"
+          @scroll="onTopScrollBarScroll"
+        >
+          <div :style="{ width: topScrollWidth + 'px', height: '1px' }" />
         </div>
         <div class="w-full overflow-x-auto max-h-[550px]">
           <div ref="uplinkTableEl" class="w-full" />
@@ -1862,8 +1881,12 @@ const loadingMoreUplinks = ref(false);
 const hasQueriedUplinks = ref(false);
 const activeQueryEndIso = ref<string | null>(null);
 const showFieldDropdown = ref(false);
+const fieldSearchQuery = ref('');
 const fieldPickerRef = ref<HTMLElement | null>(null);
 const deselectedUplinkFields = ref<Set<string>>(new Set());
+const topScrollBarRef = ref<HTMLElement | null>(null);
+const topScrollWidth = ref(0);
+let syncingHorizontalScroll = false;
 let uplinkTable: Tabulator | null = null;
 
 const RF_UPLINK_FIELDS = ['FCNT', 'RSSI', 'SNR', 'FREQ'] as const;
@@ -1891,6 +1914,12 @@ const visibleUplinkFieldKeys = computed(() =>
   allUplinkFieldKeys.value.filter((f) => !deselectedUplinkFields.value.has(f))
 );
 
+const filteredUplinkFieldKeys = computed(() => {
+  const kw = fieldSearchQuery.value.trim().toLowerCase();
+  if (!kw) return allUplinkFieldKeys.value;
+  return allUplinkFieldKeys.value.filter((f) => f.toLowerCase().includes(kw));
+});
+
 function isUplinkFieldSelected(field: string) {
   return !deselectedUplinkFields.value.has(field);
 }
@@ -1904,12 +1933,20 @@ function toggleUplinkField(field: string) {
 }
 
 function selectAllUplinkFields() {
-  deselectedUplinkFields.value = new Set();
+  const next = new Set(deselectedUplinkFields.value);
+  for (const f of filteredUplinkFieldKeys.value) {
+    next.delete(f);
+  }
+  deselectedUplinkFields.value = next;
   refreshUplinkColumnsOnly();
 }
 
 function clearAllUplinkFields() {
-  deselectedUplinkFields.value = new Set(allUplinkFieldKeys.value);
+  const next = new Set(deselectedUplinkFields.value);
+  for (const f of filteredUplinkFieldKeys.value) {
+    next.add(f);
+  }
+  deselectedUplinkFields.value = next;
   refreshUplinkColumnsOnly();
 }
 
@@ -2155,25 +2192,58 @@ function mapUplinksToRows(packets: any[]) {
   });
 }
 
+function syncTopScrollWidth() {
+  const holder = uplinkTableEl.value?.querySelector('.tabulator-tableholder') as HTMLElement | null;
+  if (!holder) {
+    topScrollWidth.value = 0;
+    return;
+  }
+  topScrollWidth.value = holder.scrollWidth > holder.clientWidth + 1 ? holder.scrollWidth : 0;
+  if (topScrollBarRef.value && topScrollBarRef.value.scrollLeft !== holder.scrollLeft) {
+    syncingHorizontalScroll = true;
+    topScrollBarRef.value.scrollLeft = holder.scrollLeft;
+    syncingHorizontalScroll = false;
+  }
+}
+
+function onTopScrollBarScroll() {
+  if (syncingHorizontalScroll) return;
+  const holder = uplinkTableEl.value?.querySelector('.tabulator-tableholder') as HTMLElement | null;
+  if (!holder || !topScrollBarRef.value) return;
+  syncingHorizontalScroll = true;
+  holder.scrollLeft = topScrollBarRef.value.scrollLeft;
+  syncingHorizontalScroll = false;
+}
+
 function refreshUplinkColumnsOnly() {
   if (!uplinkTable) return;
   uplinkTable.setColumns(buildUplinkColumns());
   nextTick(() => {
     uplinkTable?.redraw(true);
+    syncTopScrollWidth();
   });
 }
 
 function bindUplinkScrollListener() {
   const holder = uplinkTableEl.value?.querySelector('.tabulator-tableholder') as HTMLElement | null;
-  if (!holder || holder.dataset.scrollBound) return;
+  if (!holder || holder.dataset.scrollBound) {
+    syncTopScrollWidth();
+    return;
+  }
   holder.dataset.scrollBound = '1';
   holder.addEventListener('scroll', () => {
+    if (!syncingHorizontalScroll && topScrollBarRef.value && topScrollBarRef.value.scrollLeft !== holder.scrollLeft) {
+      syncingHorizontalScroll = true;
+      topScrollBarRef.value.scrollLeft = holder.scrollLeft;
+      syncingHorizontalScroll = false;
+    }
     if (loadingUplinks.value || loadingMoreUplinks.value) return;
     if (uplinkPage.value >= uplinkTotalPages.value) return;
     if (holder.scrollTop + holder.clientHeight >= holder.scrollHeight - 80) {
       loadUplinks(uplinkPage.value + 1, true);
     }
   });
+  syncTopScrollWidth();
 }
 
 function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(), rows: any[] = []) {
@@ -2233,7 +2303,9 @@ const clearUplinkData = () => {
   activeDatePicker.value = null;
   activeQueryEndIso.value = null;
   showFieldDropdown.value = false;
+  fieldSearchQuery.value = '';
   deselectedUplinkFields.value = new Set();
+  topScrollWidth.value = 0;
   ensureUplinkTable(getBaseUplinkColumns(), []);
 };
 
