@@ -808,7 +808,7 @@
         <!-- 2 ô chọn timestamp -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
           <!-- Start time -->
-          <div ref="startPickerRef" class="form-control relative">
+          <div ref="startPickerRef" class="form-control relative min-w-0">
             <label class="label py-1">
               <span class="label-text text-xs font-semibold text-base-content">Start time (DD-MM-YYYY HH:mm:ss)</span>
             </label>
@@ -875,7 +875,7 @@
           </div>
 
           <!-- End time -->
-          <div ref="endPickerRef" class="form-control relative">
+          <div ref="endPickerRef" class="form-control relative min-w-0">
             <label class="label py-1">
               <span class="label-text text-xs font-semibold text-base-content">End time (DD-MM-YYYY HH:mm:ss)</span>
             </label>
@@ -1035,7 +1035,11 @@
             <button type="button" class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage >= uplinkTotalPages" @click="loadUplinks(uplinkPage + 1)">Sau</button>
           </div>
         </div>
-        <div ref="uplinkTableEl" class="overflow-x-auto max-h-[550px]" />
+        <div
+          ref="uplinkTableEl"
+          class="overflow-x-auto max-h-[550px]"
+          :class="uplinks.length === 0 ? 'w-fit max-w-full' : 'w-full'"
+        />
       </section>
     </div>
     <!-- Delete confirmation -->
@@ -2017,6 +2021,9 @@ function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(),
   if (uplinkTable) {
     uplinkTable.setColumns(columns);
     uplinkTable.setData(rows);
+    nextTick(() => {
+      uplinkTable?.redraw(true);
+    });
   } else if (uplinkTableEl.value) {
     uplinkTable = new Tabulator(uplinkTableEl.value, {
       data: rows,
@@ -2024,6 +2031,9 @@ function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(),
       layout: 'fitDataFill',
       height: '500px',
       placeholder: 'Chưa có dữ liệu. Vui lòng chọn thiết bị và nhấn Show Data.',
+    });
+    nextTick(() => {
+      uplinkTable?.redraw(true);
     });
   }
 }
