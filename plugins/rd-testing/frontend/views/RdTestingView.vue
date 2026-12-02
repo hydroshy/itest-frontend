@@ -1820,10 +1820,16 @@ const confirmDeleteDevice = async () => {
   if (deleteConfirmation.value !== 'OK' || !devicePendingDelete.value) return;
   deletingDevice.value = true;
   try {
-    await httpClient.delete(`/plugins/rd-testing/devices/${devicePendingDelete.value.id}`);
+    const deletedDevEui = devicePendingDelete.value.devEui || devicePendingDelete.value.dev_eui;
+    const selectedDeletedDevice = deletedDevEui && troubleshootEui.value.toLowerCase() === String(deletedDevEui).toLowerCase();
+    const res: any = await httpClient.delete(`/plugins/rd-testing/devices/${devicePendingDelete.value.id}`);
+    const result = res && typeof res === 'object' && 'success' in res ? res : (res?.data || res);
     deleteDialogVisible.value = false;
-    cyberToast.success('Đã xóa thiết bị');
-    await loadDevices(devicesFilter.page);
+    cyberToast.success(result?.message || 'Đã xóa thiết bị');
+    if (selectedDeletedDevice) {
+      clearUplinkData();
+    }
+    await Promise.all([loadDevices(devicesFilter.page), loadSelectorDevices()]);
   } catch (err: any) {
     cyberToast.error(err.response?.data?.message || err.message || 'Không thể xóa thiết bị');
   } finally {
