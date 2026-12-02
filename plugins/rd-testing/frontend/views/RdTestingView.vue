@@ -1036,10 +1036,7 @@
           </div>
         </div>
         <div class="w-full overflow-x-auto max-h-[550px]">
-          <div
-            ref="uplinkTableEl"
-            :class="uplinks.length === 0 ? 'w-[192px] max-w-full' : 'w-full'"
-          />
+          <div ref="uplinkTableEl" class="w-full" />
         </div>
       </section>
     </div>
