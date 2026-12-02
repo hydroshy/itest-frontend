@@ -986,9 +986,6 @@
           </div>
         </div>
         <div ref="uplinkTableEl" class="overflow-x-auto max-h-[550px]" />
-        <div v-if="!loadingUplinks && !uplinkError && uplinks.length === 0" class="py-6 text-center text-sm text-base-content/60">
-          {{ hasQueriedUplinks ? 'Chưa có packet phù hợp trong khoảng thời gian đã chọn.' : 'Chưa có dữ liệu. Vui lòng chọn thiết bị và nhấn Show Data.' }}
-        </div>
       </section>
     </div>
     <!-- Delete confirmation -->
@@ -1036,7 +1033,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   Cpu,
@@ -1453,9 +1450,12 @@ function applyRouteTab(tab: unknown) {
   if (tab === 'devices') loadDevices();
   if (tab === 'troubleshoot') {
     if (selectorDevices.value.length === 0) loadSelectorDevices();
-    if (troubleshootEui.value.trim()) {
-      loadUplinks();
-    }
+    nextTick().then(() => {
+      ensureUplinkTable();
+      if (troubleshootEui.value.trim()) {
+        loadUplinks();
+      }
+    });
   }
 }
 
@@ -1923,6 +1923,37 @@ function applyPickerTime() {
   commitPickerValue(day);
 }
 
+function getBaseUplinkColumns(): ColumnDefinition[] {
+  return [
+    {
+      title: 'Timestamp',
+      field: 'createdAt',
+      minWidth: 180,
+      frozen: true,
+      formatter: (cell) => formatTime(cell.getValue()),
+    },
+  ];
+}
+
+function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(), rows: any[] = []) {
+  if (uplinkTable && uplinkTable.element !== uplinkTableEl.value) {
+    uplinkTable.destroy();
+    uplinkTable = null;
+  }
+  if (uplinkTable) {
+    uplinkTable.setColumns(columns);
+    uplinkTable.setData(rows);
+  } else if (uplinkTableEl.value) {
+    uplinkTable = new Tabulator(uplinkTableEl.value, {
+      data: rows,
+      columns,
+      layout: 'fitDataStretch',
+      height: '500px',
+      placeholder: 'Chưa có dữ liệu. Vui lòng chọn thiết bị và nhấn Show Data.',
+    });
+  }
+}
+
 const clearUplinkData = () => {
   troubleshootEui.value = '';
   deviceSearchQuery.value = '';
@@ -1938,10 +1969,7 @@ const clearUplinkData = () => {
   uplinkDateError.value = '';
   hasQueriedUplinks.value = false;
   activeDatePicker.value = null;
-  if (uplinkTable) {
-    uplinkTable.setColumns([]);
-    uplinkTable.setData([]);
-  }
+  ensureUplinkTable(getBaseUplinkColumns(), []);
 };
 
 const loadUplinks = async (page = 1) => {
@@ -1976,7 +2004,7 @@ const loadUplinks = async (page = 1) => {
     uplinkPage.value = result.page || page;
     const keys = [...new Set(uplinks.value.flatMap((pkt) => Object.keys(pkt.decodedPayload || {})))];
     const columns: ColumnDefinition[] = [
-      { title: 'Timestamp', field: 'createdAt', formatter: (cell) => formatTime(cell.getValue()) },
+      ...getBaseUplinkColumns(),
       ...keys.map((key, idx) => ({
         title: key.toUpperCase(),
         field: `decoded_${idx}`,
@@ -1986,7 +2014,9 @@ const loadUplinks = async (page = 1) => {
           return typeof val === 'object' ? JSON.stringify(val) : String(val);
         },
       })),
-      { title: 'Decode error', field: 'decodeError', formatter: (cell: any) => cell.getValue() || '' },
+      ...(uplinks.value.length > 0
+        ? [{ title: 'Decode error', field: 'decodeError', formatter: (cell: any) => cell.getValue() || '' }]
+        : []),
     ];
     const rows = uplinks.value.map((pkt) => {
       const row: Record<string, any> = {
@@ -1998,20 +2028,11 @@ const loadUplinks = async (page = 1) => {
       });
       return row;
     });
-    if (uplinkTable && uplinkTable.element !== uplinkTableEl.value) {
-      uplinkTable.destroy();
-      uplinkTable = null;
-    }
-    if (uplinkTable) {
-      uplinkTable.setColumns(columns);
-      uplinkTable.setData(rows);
-    } else if (uplinkTableEl.value) {
-      uplinkTable = new Tabulator(uplinkTableEl.value, { data: rows, columns, layout: 'fitDataStretch', height: '500px' });
-    }
+    ensureUplinkTable(columns, rows);
   } catch (err: any) {
     uplinkError.value = err.response?.data?.message || err.message || 'Không tải được uplinks.';
     uplinks.value = [];
-    uplinkTable?.setData([]);
+    ensureUplinkTable(getBaseUplinkColumns(), []);
   } finally {
     loadingUplinks.value = false;
   }
