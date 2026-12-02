@@ -718,18 +718,17 @@
             </h3>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <input
-              v-model="troubleshootEui"
-              type="text"
-              placeholder="Lọc theo DevEUI..."
-              class="input input-xs input-bordered font-mono w-48 bg-base-100 uppercase"
-              @keyup.enter="loadUplinks"
-            />
+              <select v-model="troubleshootEui" class="select select-xs select-bordered font-mono bg-base-100" aria-label="Chọn thiết bị">
+                <option value="">Chọn thiết bị RD</option>
+                <option v-for="device in selectorDevices" :key="device.id" :value="device.devEui">{{ device.deviceName || device.name }} · {{ device.devEui }}</option>
+              </select>
+              <label class="text-xs">Start time <input v-model="uplinkStart" type="datetime-local" class="input input-xs input-bordered" /></label>
+              <label class="text-xs">End time <input v-model="uplinkEnd" type="datetime-local" class="input input-xs input-bordered" /></label>
             <button
               type="button"
               class="btn btn-xs btn-primary gap-1"
               :disabled="loadingUplinks"
-              @click="loadUplinks"
+              @click="() => loadUplinks()"
             >
               <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': loadingUplinks }" />
               <span>Làm Mới</span>
@@ -745,48 +744,13 @@
           </div>
         </div>
 
-        <!-- Uplink List Table -->
-        <div class="overflow-x-auto max-h-[550px]">
-          <table class="table table-xs table-zebra w-full font-mono">
-            <thead>
-              <tr class="bg-base-300 text-base-content/70 text-[11px]">
-                <th>Thời Gian</th>
-                <th>DevEUI</th>
-                <th>FPort</th>
-                <th>FCnt</th>
-                <th>RSSI / SNR</th>
-                <th>Raw Payload (Hex)</th>
-                <th>Decoded JSONB</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="loadingUplinks">
-                <td colspan="7" class="text-center py-8">
-                  <span class="loading loading-spinner loading-md text-primary"></span>
-                  <div class="text-xs text-base-content/60 mt-1 font-mono">Đang truy vấn các gói tin uplink...</div>
-                </td>
-              </tr>
-              <tr v-else-if="uplinks.length === 0">
-                <td colspan="7" class="text-center py-8 text-base-content/60 font-mono">
-                  Chưa có gói tin Uplink nào được nhận từ thiết bị này.
-                </td>
-              </tr>
-              <tr v-for="pkt in uplinks" :key="pkt.id" class="hover text-xs">
-                <td class="text-[11px] text-base-content/60">{{ formatTime(pkt.createdAt) }}</td>
-                <td class="font-bold text-primary">{{ pkt.devEui }}</td>
-                <td>{{ pkt.fPort ?? '—' }}</td>
-                <td>{{ pkt.fCnt ?? '—' }}</td>
-                <td>{{ pkt.rssi != null ? pkt.rssi + ' dBm' : '—' }} / {{ pkt.snr != null ? pkt.snr + ' dB' : '—' }}</td>
-                <td class="max-w-[200px] truncate text-warning font-bold" :title="pkt.rawPayload">
-                  {{ pkt.rawPayload || '—' }}
-                </td>
-                <td class="max-w-[280px] truncate text-success font-mono text-[11px]" :title="JSON.stringify(pkt.decodedPayload)">
-                  {{ pkt.decodedPayload ? JSON.stringify(pkt.decodedPayload) : 'Chưa giải mã' }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-if="uplinkError || uplinkDateError" role="alert" class="text-error text-sm">{{ uplinkDateError || uplinkError }}</div>
+        <div class="flex items-center justify-between text-xs">
+          <span>{{ loadingUplinks ? 'Đang tải uplinks...' : uplinks.length ? `Trang ${uplinkPage} / ${uplinkTotalPages} · ${uplinkTotal} packets` : 'Không có uplink trong khoảng thời gian này.' }}</span>
+          <div class="join"><button class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage <= 1" @click="loadUplinks(uplinkPage - 1)">Trước</button><button class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage >= uplinkTotalPages" @click="loadUplinks(uplinkPage + 1)">Sau</button></div>
         </div>
+        <div ref="uplinkTableEl" class="overflow-x-auto max-h-[550px]" />
+        <div v-if="!loadingUplinks && !uplinkError && uplinks.length === 0" class="py-4 text-center text-base-content/60">Chưa có packet phù hợp.</div>
       </div>
     </div>
     <!-- Delete confirmation -->
@@ -865,6 +829,8 @@ import {
   AlertTriangle,
 } from 'lucide-vue-next';
 import { httpClient } from '@/api/client';
+import { TabulatorFull as Tabulator } from 'tabulator-tables';
+import type { ColumnDefinition } from 'tabulator-tables';
 import { cyberToast } from '@/services/cyberToast';
 import { useAuthStore } from '@/stores/auth';
 
@@ -1239,9 +1205,16 @@ type RdTab = typeof RD_TABS[number];
 
 function applyRouteTab(tab: unknown) {
   if (typeof tab !== 'string' || !RD_TABS.includes(tab as RdTab)) return;
+  if (tab !== 'troubleshoot' && uplinkTable) {
+    uplinkTable.destroy();
+    uplinkTable = null;
+  }
   activeTab.value = tab as RdTab;
   if (tab === 'devices') loadDevices();
-  if (tab === 'troubleshoot') loadUplinks();
+  if (tab === 'troubleshoot') {
+    if (selectorDevices.value.length === 0) loadSelectorDevices();
+    loadUplinks();
+  }
 }
 
 function selectTab(tab: RdTab) {
@@ -1379,7 +1352,7 @@ const submitRegistration = async () => {
     registrationMessage.value = 'Thiết bị đã được đăng ký thành công!';
     currentStep.value = 3;
     cyberToast.success('Đăng ký thiết bị R&D thành công!');
-    await loadDevices(1);
+    await Promise.all([loadDevices(1), loadSelectorDevices()]);
   } catch (err: any) {
     const msg = err.response?.data?.message || err.message || 'Lỗi khi đăng ký thiết bị R&D';
     cyberToast.error(`Lỗi đăng ký: ${msg}`);
@@ -1408,6 +1381,7 @@ function resetForm() {
 
 // Devices List
 const devices = ref<any[]>([]);
+const selectorDevices = ref<any[]>([]);
 const totalDevices = ref(0);
 const totalPages = ref(1);
 const loadingDevices = ref(false);
@@ -1449,6 +1423,16 @@ const loadDevices = async (page = 1) => {
     console.debug('[RdTestingView] Load devices failed:', err.message);
   } finally {
     loadingDevices.value = false;
+  }
+};
+
+const loadSelectorDevices = async () => {
+  try {
+    const res: any = await httpClient.get('/plugins/rd-testing/devices', { params: { page: 1, limit: 100 } });
+    const result = res?.data || res;
+    selectorDevices.value = Array.isArray(result.data) ? result.data : [];
+  } catch (err: any) {
+    console.debug('[RdTestingView] Load selector devices failed:', err.message);
   }
 };
 
@@ -1528,20 +1512,76 @@ const confirmApplyEdit = async () => {
 // Troubleshoot Uplinks
 const uplinks = ref<any[]>([]);
 const troubleshootEui = ref('');
+const uplinkStart = ref('');
+const uplinkEnd = ref('');
+const uplinkPage = ref(1);
+const uplinkTotal = ref(0);
+const uplinkTotalPages = ref(1);
+const uplinkError = ref('');
+const uplinkDateError = ref('');
+const uplinkTableEl = ref<HTMLElement | null>(null);
 const loadingUplinks = ref(false);
+let uplinkTable: Tabulator | null = null;
 
-const loadUplinks = async () => {
+const loadUplinks = async (page = 1) => {
+  const start = uplinkStart.value ? new Date(uplinkStart.value) : null;
+  const end = uplinkEnd.value ? new Date(uplinkEnd.value) : null;
+  uplinkDateError.value = '';
+  if (start && end && start > end) {
+    uplinkDateError.value = 'Start time must be earlier than or equal to End time.';
+    return;
+  }
   loadingUplinks.value = true;
+  uplinkError.value = '';
   try {
-    const params: any = { limit: 40 };
-    if (troubleshootEui.value.trim()) {
-      params.devEui = troubleshootEui.value.trim();
-    }
+    const params: any = { limit: 40, page };
+    if (troubleshootEui.value) params.devEui = troubleshootEui.value;
+    if (start) params.startTime = start.toISOString();
+    if (end) params.endTime = end.toISOString();
     const res: any = await httpClient.get('/plugins/rd-testing/troubleshoot/uplinks', { params });
     const result = res?.data || res;
     uplinks.value = Array.isArray(result.data) ? result.data : [];
+    uplinkTotal.value = result.total || 0;
+    uplinkTotalPages.value = result.totalPages || 1;
+    uplinkPage.value = result.page || page;
+    const keys = [...new Set(uplinks.value.flatMap((pkt) => Object.keys(pkt.decodedPayload || {})))];
+    const columns: ColumnDefinition[] = [
+      { title: 'Timestamp', field: 'createdAt', formatter: (cell) => formatTime(cell.getValue()) },
+      ...keys.map((key, idx) => ({
+        title: key.toUpperCase(),
+        field: `decoded_${idx}`,
+        formatter: (cell: any) => {
+          const val = cell.getValue();
+          if (val == null || val === '') return '';
+          return typeof val === 'object' ? JSON.stringify(val) : String(val);
+        },
+      })),
+      { title: 'Decode error', field: 'decodeError', formatter: (cell: any) => cell.getValue() || '' },
+    ];
+    const rows = uplinks.value.map((pkt) => {
+      const row: Record<string, any> = {
+        createdAt: pkt.createdAt,
+        decodeError: pkt.decodeError || '',
+      };
+      keys.forEach((key, idx) => {
+        row[`decoded_${idx}`] = pkt.decodedPayload?.[key] ?? '';
+      });
+      return row;
+    });
+    if (uplinkTable && uplinkTable.element !== uplinkTableEl.value) {
+      uplinkTable.destroy();
+      uplinkTable = null;
+    }
+    if (uplinkTable) {
+      uplinkTable.setColumns(columns);
+      uplinkTable.setData(rows);
+    } else if (uplinkTableEl.value) {
+      uplinkTable = new Tabulator(uplinkTableEl.value, { data: rows, columns, layout: 'fitDataStretch', height: '500px' });
+    }
   } catch (err: any) {
-    console.debug('[RdTestingView] Load uplinks failed:', err.message);
+    uplinkError.value = err.response?.data?.message || err.message || 'Không tải được uplinks.';
+    uplinks.value = [];
+    uplinkTable?.setData([]);
   } finally {
     loadingUplinks.value = false;
   }
@@ -1576,12 +1616,15 @@ onMounted(() => {
   }
   loadServers();
   loadDevices();
+  loadSelectorDevices();
   loadDecoderSkus();
   document.addEventListener('click', handleClickOutside);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleClickOutside);
+  uplinkTable?.destroy();
+  uplinkTable = null;
 });
 </script>
 
