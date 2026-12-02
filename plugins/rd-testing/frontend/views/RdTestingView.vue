@@ -722,8 +722,8 @@
                 <option value="">Chọn thiết bị RD</option>
                 <option v-for="device in selectorDevices" :key="device.id" :value="device.devEui">{{ device.deviceName || device.name }} · {{ device.devEui }}</option>
               </select>
-              <label class="text-xs">Start time <input v-model="uplinkStart" type="datetime-local" class="input input-xs input-bordered" /></label>
-              <label class="text-xs">End time <input v-model="uplinkEnd" type="datetime-local" class="input input-xs input-bordered" /></label>
+              <label class="text-xs">Start time <input v-model="uplinkStart" type="text" placeholder="DD-MM-YYYY HH:mm:ss" class="input input-xs input-bordered font-mono" /></label>
+              <label class="text-xs">End time <input v-model="uplinkEnd" type="text" placeholder="DD-MM-YYYY HH:mm:ss" class="input input-xs input-bordered font-mono" /></label>
             <button
               type="button"
               class="btn btn-xs btn-primary gap-1"
@@ -1524,9 +1524,13 @@ const loadingUplinks = ref(false);
 let uplinkTable: Tabulator | null = null;
 
 const loadUplinks = async (page = 1) => {
-  const start = uplinkStart.value ? new Date(uplinkStart.value) : null;
-  const end = uplinkEnd.value ? new Date(uplinkEnd.value) : null;
+  const start = parseDisplayDateTime(uplinkStart.value);
+  const end = parseDisplayDateTime(uplinkEnd.value);
   uplinkDateError.value = '';
+  if ((uplinkStart.value.trim() && !start) || (uplinkEnd.value.trim() && !end)) {
+    uplinkDateError.value = 'Use format DD-MM-YYYY HH:mm:ss.';
+    return;
+  }
   if (start && end && start > end) {
     uplinkDateError.value = 'Start time must be earlier than or equal to End time.';
     return;
@@ -1587,10 +1591,23 @@ const loadUplinks = async (page = 1) => {
   }
 };
 
+function parseDisplayDateTime(value: string): Date | null {
+  if (!value.trim()) return null;
+  const match = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const [, day, month, year, hour, minute, second] = match;
+  const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+  if (date.getFullYear() !== Number(year) || date.getMonth() !== Number(month) - 1 || date.getDate() !== Number(day) || date.getHours() !== Number(hour) || date.getMinutes() !== Number(minute) || date.getSeconds() !== Number(second)) return null;
+  return date;
+}
+
 function formatTime(ts: any) {
   if (!ts) return '—';
   try {
-    return new Date(ts).toLocaleString('vi-VN');
+    const date = new Date(ts);
+    if (Number.isNaN(date.getTime())) return String(ts);
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   } catch {
     return String(ts);
   }
