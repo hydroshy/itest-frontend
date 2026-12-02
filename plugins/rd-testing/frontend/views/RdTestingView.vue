@@ -515,7 +515,7 @@
             <button
               type="button"
               class="btn btn-xs btn-outline btn-neutral text-xs font-mono gap-1"
-              @click="troubleshootEui = form.devEui; selectTab('troubleshoot'); loadUplinks()"
+              @click="troubleshootEui = form.devEui; deviceSearchQuery = form.deviceName ? `${form.deviceName} · ${form.devEui}` : form.devEui; selectTab('troubleshoot'); loadUplinks()"
             >
               <Activity class="w-3.5 h-3.5" /> Kiểm Tra Gói Tin Uplink Ngay
             </button>
@@ -709,49 +709,287 @@
     <!-- TAB 3: TROUBLESHOOT UPLINKS & DECODER                                     -->
     <!-- ========================================================================= -->
     <div v-else-if="activeTab === 'troubleshoot'" class="space-y-4">
-      <div class="card bg-base-200/50 border border-base-300 shadow-sm p-4 space-y-3 rounded-2xl">
+      <!-- Phân mục 1: Chọn thiết bị & Khoảng thời gian -->
+      <section class="card bg-base-200/50 border border-base-300 shadow-sm p-4 space-y-4 rounded-2xl">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-base-content/10 pb-3">
           <div class="flex items-center gap-2">
             <Activity class="w-4 h-4 text-warning" />
             <h3 class="font-bold text-sm text-base-content">
-              Troubleshoot Uplink Stream &amp; Raw Payload Decoder
+              Decode Uplink Payload — Bộ Lọc Thiết Bị &amp; Thời Gian
             </h3>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-              <select v-model="troubleshootEui" class="select select-xs select-bordered font-mono bg-base-100" aria-label="Chọn thiết bị">
-                <option value="">Chọn thiết bị RD</option>
-                <option v-for="device in selectorDevices" :key="device.id" :value="device.devEui">{{ device.deviceName || device.name }} · {{ device.devEui }}</option>
-              </select>
-              <label class="text-xs">Start time <input v-model="uplinkStart" type="text" placeholder="DD-MM-YYYY HH:mm:ss" class="input input-xs input-bordered font-mono" /></label>
-              <label class="text-xs">End time <input v-model="uplinkEnd" type="text" placeholder="DD-MM-YYYY HH:mm:ss" class="input input-xs input-bordered font-mono" /></label>
+          <button
+            v-if="troubleshootEui"
+            type="button"
+            class="btn btn-xs btn-outline btn-accent gap-1"
+            @click="goToDevicePayload(troubleshootEui)"
+          >
+            <Monitor class="w-3 h-3" /> Mở Trong Device Payload
+          </button>
+        </div>
+
+        <!-- Chọn thiết bị (Searchable Combobox giống Create Device) -->
+        <div ref="devicePickerRef" class="form-control relative max-w-xl">
+          <label class="label py-1">
+            <span class="label-text text-xs font-semibold text-base-content">Thiết bị (RD List Device)</span>
+          </label>
+          <div class="relative w-full">
+            <input
+              v-model="deviceSearchQuery"
+              type="text"
+              class="input input-sm input-bordered w-full font-mono bg-base-100 pr-8 transition-all"
+              :class="showDeviceDropdown ? 'ring-2 ring-primary/40 border-primary' : ''"
+              placeholder="Tìm theo tên thiết bị hoặc DevEUI..."
+              aria-label="Chọn thiết bị"
+              role="combobox"
+              :aria-expanded="showDeviceDropdown"
+              @focus="openDeviceDropdown"
+              @input="onDeviceSearchInput"
+              @keydown.down.prevent="moveDeviceHighlight(1)"
+              @keydown.up.prevent="moveDeviceHighlight(-1)"
+              @keydown.enter.prevent="selectHighlightedDevice"
+              @keydown.escape="showDeviceDropdown = false"
+              @keydown.tab="showDeviceDropdown = false"
+            />
             <button
               type="button"
-              class="btn btn-xs btn-primary gap-1"
-              :disabled="loadingUplinks"
-              @click="() => loadUplinks()"
+              tabindex="-1"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
+              aria-label="Mở danh sách thiết bị"
+              @click="showDeviceDropdown = !showDeviceDropdown"
             >
-              <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': loadingUplinks }" />
-              <span>Làm Mới</span>
+              <ChevronDown
+                class="w-4 h-4 transition-transform duration-200"
+                :class="{ 'rotate-180 text-primary': showDeviceDropdown }"
+              />
             </button>
-            <button
-              v-if="troubleshootEui"
-              type="button"
-              class="btn btn-xs btn-outline btn-accent gap-1"
-              @click="goToDevicePayload(troubleshootEui)"
+          </div>
+
+          <transition
+            enter-active-class="transition duration-150 ease-out"
+            enter-from-class="transform scale-95 opacity-0"
+            enter-to-class="transform scale-100 opacity-100"
+            leave-active-class="transition duration-100 ease-in"
+            leave-from-class="transform scale-100 opacity-100"
+            leave-to-class="transform scale-95 opacity-0"
+          >
+            <div
+              v-if="showDeviceDropdown"
+              class="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 shadow-xl bg-base-100 rounded-box border border-base-300 max-h-60 overflow-y-auto space-y-1"
             >
-              <Monitor class="w-3 h-3" /> Mở Trong Device Payload
-            </button>
+              <ul class="menu menu-compact p-0 font-mono text-xs">
+                <li v-for="(device, idx) in filteredSelectorDevices" :key="device.id || device.devEui">
+                  <a
+                    class="py-1.5 px-2.5 flex items-center justify-between gap-2 hover:bg-primary/10 rounded"
+                    :class="{
+                      'active font-bold': troubleshootEui === device.devEui,
+                      'bg-primary/15': highlightedDeviceIndex === idx && troubleshootEui !== device.devEui,
+                    }"
+                    @mousedown.prevent="selectTroubleshootDevice(device)"
+                  >
+                    <span class="font-semibold text-base-content truncate">{{ device.deviceName || device.name || 'Unnamed' }}</span>
+                    <span class="flex items-center gap-2 shrink-0">
+                      <span v-if="device.itemCode" class="badge badge-ghost badge-xs font-mono">{{ device.itemCode }}</span>
+                      <span class="text-primary text-[11px]">{{ device.devEui }}</span>
+                    </span>
+                  </a>
+                </li>
+                <li v-if="filteredSelectorDevices.length === 0" class="p-2 text-center text-xs text-base-content/50 italic">
+                  Không có thiết bị trùng khớp.
+                </li>
+              </ul>
+            </div>
+          </transition>
+        </div>
+
+        <!-- 2 ô chọn timestamp -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
+          <!-- Start time -->
+          <div ref="startPickerRef" class="form-control relative">
+            <label class="label py-1">
+              <span class="label-text text-xs font-semibold text-base-content">Start time (DD-MM-YYYY HH:mm:ss)</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                v-model="uplinkStart"
+                type="text"
+                placeholder="DD-MM-YYYY HH:mm:ss"
+                class="input input-sm input-bordered font-mono bg-base-100 w-full pr-9"
+                @click="openDatePicker('start')"
+                @focus="openDatePicker('start')"
+              />
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square absolute right-1"
+                aria-label="Mở lịch Start time"
+                @click.stop="toggleDatePicker('start')"
+              >
+                <Calendar class="w-3.5 h-3.5 text-primary" />
+              </button>
+            </div>
+            <!-- Calendar Popover -->
+            <div
+              v-if="activeDatePicker === 'start'"
+              class="absolute left-0 top-full mt-1 z-50 w-72 rounded-xl bg-base-100 border border-base-300 shadow-2xl p-3 space-y-2.5"
+              @click.stop
+            >
+              <div class="flex items-center justify-between">
+                <button type="button" class="btn btn-xs btn-ghost btn-square" @click="shiftPickerMonth(-1)">
+                  <ChevronLeft class="w-3.5 h-3.5" />
+                </button>
+                <span class="text-xs font-semibold font-mono">Tháng {{ String(pickerMonth + 1).padStart(2, '0') }} / {{ pickerYear }}</span>
+                <button type="button" class="btn btn-xs btn-ghost btn-square" @click="shiftPickerMonth(1)">
+                  <ChevronRight class="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-base-content/60">
+                <span v-for="d in ['T2','T3','T4','T5','T6','T7','CN']" :key="d">{{ d }}</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center">
+                <span v-for="blank in pickerLeadingBlanks" :key="'b-' + blank" />
+                <button
+                  v-for="day in pickerDaysInMonth"
+                  :key="day"
+                  type="button"
+                  class="btn btn-xs h-7 min-h-0 px-0 font-mono"
+                  :class="pickerSelectedDay === day ? 'btn-primary' : 'btn-ghost'"
+                  @click="selectPickerDay(day)"
+                >
+                  {{ day }}
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-base-content/10">
+                <div class="flex items-center gap-1 font-mono text-xs">
+                  <input v-model="pickerHour" type="number" min="0" max="23" class="input input-xs input-bordered w-12 text-center px-1" @change="applyPickerTime" />
+                  <span>:</span>
+                  <input v-model="pickerMinute" type="number" min="0" max="59" class="input input-xs input-bordered w-12 text-center px-1" @change="applyPickerTime" />
+                  <span>:</span>
+                  <input v-model="pickerSecond" type="number" min="0" max="59" class="input input-xs input-bordered w-12 text-center px-1" @change="applyPickerTime" />
+                </div>
+                <button type="button" class="btn btn-xs btn-primary" @click="activeDatePicker = null">Xong</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- End time -->
+          <div ref="endPickerRef" class="form-control relative">
+            <label class="label py-1">
+              <span class="label-text text-xs font-semibold text-base-content">End time (DD-MM-YYYY HH:mm:ss)</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                v-model="uplinkEnd"
+                type="text"
+                placeholder="DD-MM-YYYY HH:mm:ss"
+                class="input input-sm input-bordered font-mono bg-base-100 w-full pr-9"
+                @click="openDatePicker('end')"
+                @focus="openDatePicker('end')"
+              />
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square absolute right-1"
+                aria-label="Mở lịch End time"
+                @click.stop="toggleDatePicker('end')"
+              >
+                <Calendar class="w-3.5 h-3.5 text-primary" />
+              </button>
+            </div>
+            <!-- Calendar Popover -->
+            <div
+              v-if="activeDatePicker === 'end'"
+              class="absolute left-0 top-full mt-1 z-50 w-72 rounded-xl bg-base-100 border border-base-300 shadow-2xl p-3 space-y-2.5"
+              @click.stop
+            >
+              <div class="flex items-center justify-between">
+                <button type="button" class="btn btn-xs btn-ghost btn-square" @click="shiftPickerMonth(-1)">
+                  <ChevronLeft class="w-3.5 h-3.5" />
+                </button>
+                <span class="text-xs font-semibold font-mono">Tháng {{ String(pickerMonth + 1).padStart(2, '0') }} / {{ pickerYear }}</span>
+                <button type="button" class="btn btn-xs btn-ghost btn-square" @click="shiftPickerMonth(1)">
+                  <ChevronRight class="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-base-content/60">
+                <span v-for="d in ['T2','T3','T4','T5','T6','T7','CN']" :key="d">{{ d }}</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center">
+                <span v-for="blank in pickerLeadingBlanks" :key="'b-' + blank" />
+                <button
+                  v-for="day in pickerDaysInMonth"
+                  :key="day"
+                  type="button"
+                  class="btn btn-xs h-7 min-h-0 px-0 font-mono"
+                  :class="pickerSelectedDay === day ? 'btn-primary' : 'btn-ghost'"
+                  @click="selectPickerDay(day)"
+                >
+                  {{ day }}
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-base-content/10">
+                <div class="flex items-center gap-1 font-mono text-xs">
+                  <input v-model="pickerHour" type="number" min="0" max="23" class="input input-xs input-bordered w-12 text-center px-1" @change="applyPickerTime" />
+                  <span>:</span>
+                  <input v-model="pickerMinute" type="number" min="0" max="59" class="input input-xs input-bordered w-12 text-center px-1" @change="applyPickerTime" />
+                  <span>:</span>
+                  <input v-model="pickerSecond" type="number" min="0" max="59" class="input input-xs input-bordered w-12 text-center px-1" @change="applyPickerTime" />
+                </div>
+                <button type="button" class="btn btn-xs btn-primary" @click="activeDatePicker = null">Xong</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div v-if="uplinkError || uplinkDateError" role="alert" class="text-error text-sm">{{ uplinkDateError || uplinkError }}</div>
-        <div class="flex items-center justify-between text-xs">
-          <span>{{ loadingUplinks ? 'Đang tải uplinks...' : uplinks.length ? `Trang ${uplinkPage} / ${uplinkTotalPages} · ${uplinkTotal} packets` : 'Không có uplink trong khoảng thời gian này.' }}</span>
-          <div class="join"><button class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage <= 1" @click="loadUplinks(uplinkPage - 1)">Trước</button><button class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage >= uplinkTotalPages" @click="loadUplinks(uplinkPage + 1)">Sau</button></div>
+        <!-- Nút Show Data & Clear Data -->
+        <div class="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            class="btn btn-sm btn-primary gap-1.5"
+            :disabled="loadingUplinks"
+            @click="loadUplinks(1)"
+          >
+            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loadingUplinks }" />
+            <span>Show Data</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline gap-1.5"
+            :disabled="loadingUplinks"
+            @click="clearUplinkData"
+          >
+            <RotateCcw class="w-3.5 h-3.5" />
+            <span>Clear Data</span>
+          </button>
+        </div>
+
+        <div v-if="uplinkError || uplinkDateError" role="alert" class="text-error text-sm font-medium">
+          {{ uplinkDateError || uplinkError }}
+        </div>
+      </section>
+
+      <!-- Phân mục 2: Tabulator hiển thị field data theo timestamp -->
+      <section class="card bg-base-200/50 border border-base-300 shadow-sm p-4 space-y-3 rounded-2xl">
+        <div class="flex items-center justify-between text-xs border-b border-base-content/10 pb-2">
+          <span class="font-medium text-base-content/80">
+            {{
+              loadingUplinks
+                ? 'Đang tải uplinks...'
+                : uplinks.length
+                  ? `Trang ${uplinkPage} / ${uplinkTotalPages} · ${uplinkTotal} packets`
+                  : hasQueriedUplinks
+                    ? 'Không có uplink trong khoảng thời gian này.'
+                    : 'Chọn thiết bị và nhấn Show Data để hiển thị dữ liệu.'
+            }}
+          </span>
+          <div class="join">
+            <button type="button" class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage <= 1" @click="loadUplinks(uplinkPage - 1)">Trước</button>
+            <button type="button" class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage >= uplinkTotalPages" @click="loadUplinks(uplinkPage + 1)">Sau</button>
+          </div>
         </div>
         <div ref="uplinkTableEl" class="overflow-x-auto max-h-[550px]" />
-        <div v-if="!loadingUplinks && !uplinkError && uplinks.length === 0" class="py-4 text-center text-base-content/60">Chưa có packet phù hợp.</div>
-      </div>
+        <div v-if="!loadingUplinks && !uplinkError && uplinks.length === 0" class="py-6 text-center text-sm text-base-content/60">
+          {{ hasQueriedUplinks ? 'Chưa có packet phù hợp trong khoảng thời gian đã chọn.' : 'Chưa có dữ liệu. Vui lòng chọn thiết bị và nhấn Show Data.' }}
+        </div>
+      </section>
     </div>
     <!-- Delete confirmation -->
     <dialog class="modal" :open="deleteDialogVisible">
@@ -827,6 +1065,8 @@ import {
   ChevronDown,
   Play,
   AlertTriangle,
+  Calendar,
+  RotateCcw,
 } from 'lucide-vue-next';
 import { httpClient } from '@/api/client';
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
@@ -1213,7 +1453,9 @@ function applyRouteTab(tab: unknown) {
   if (tab === 'devices') loadDevices();
   if (tab === 'troubleshoot') {
     if (selectorDevices.value.length === 0) loadSelectorDevices();
-    loadUplinks();
+    if (troubleshootEui.value.trim()) {
+      loadUplinks();
+    }
   }
 }
 
@@ -1512,6 +1754,10 @@ const confirmApplyEdit = async () => {
 // Troubleshoot Uplinks
 const uplinks = ref<any[]>([]);
 const troubleshootEui = ref('');
+const deviceSearchQuery = ref('');
+const showDeviceDropdown = ref(false);
+const devicePickerRef = ref<HTMLElement | null>(null);
+const highlightedDeviceIndex = ref(-1);
 const uplinkStart = ref('');
 const uplinkEnd = ref('');
 const uplinkPage = ref(1);
@@ -1521,12 +1767,194 @@ const uplinkError = ref('');
 const uplinkDateError = ref('');
 const uplinkTableEl = ref<HTMLElement | null>(null);
 const loadingUplinks = ref(false);
+const hasQueriedUplinks = ref(false);
 let uplinkTable: Tabulator | null = null;
 
+const filteredSelectorDevices = computed(() => {
+  const kw = deviceSearchQuery.value.trim().toLowerCase();
+  if (!kw) return selectorDevices.value;
+  return selectorDevices.value.filter((device) => {
+    const name = String(device.deviceName || device.name || '').toLowerCase();
+    const eui = String(device.devEui || '').toLowerCase();
+    const item = String(device.itemCode || '').toLowerCase();
+    return name.includes(kw) || eui.includes(kw) || item.includes(kw) || `${name} · ${eui}`.includes(kw);
+  });
+});
+});
+
+function formatDeviceLabel(device: any) {
+  const name = device.deviceName || device.name || '';
+  return name ? `${name} · ${device.devEui}` : String(device.devEui || '');
+}
+
+function openDeviceDropdown() {
+  showDeviceDropdown.value = true;
+  highlightedDeviceIndex.value = -1;
+}
+
+function onDeviceSearchInput() {
+  showDeviceDropdown.value = true;
+  highlightedDeviceIndex.value = -1;
+  const kw = deviceSearchQuery.value.trim().toLowerCase();
+  if (!kw) {
+    troubleshootEui.value = '';
+    return;
+  }
+  const exact = selectorDevices.value.find(
+    (d) => String(d.devEui || '').toLowerCase() === kw || formatDeviceLabel(d).toLowerCase() === kw
+  );
+  troubleshootEui.value = exact ? exact.devEui : '';
+}
+
+function selectTroubleshootDevice(device: any) {
+  troubleshootEui.value = device.devEui;
+  deviceSearchQuery.value = formatDeviceLabel(device);
+  showDeviceDropdown.value = false;
+  highlightedDeviceIndex.value = -1;
+  uplinkError.value = '';
+}
+
+function moveDeviceHighlight(delta: number) {
+  if (!showDeviceDropdown.value) {
+    showDeviceDropdown.value = true;
+  }
+  const len = filteredSelectorDevices.value.length;
+  if (len === 0) {
+    highlightedDeviceIndex.value = -1;
+    return;
+  }
+  const next = highlightedDeviceIndex.value + delta;
+  if (next < 0) highlightedDeviceIndex.value = len - 1;
+  else if (next >= len) highlightedDeviceIndex.value = 0;
+  else highlightedDeviceIndex.value = next;
+}
+
+function selectHighlightedDevice() {
+  if (!showDeviceDropdown.value) return;
+  const list = filteredSelectorDevices.value;
+  if (highlightedDeviceIndex.value >= 0 && highlightedDeviceIndex.value < list.length) {
+    selectTroubleshootDevice(list[highlightedDeviceIndex.value]);
+  } else if (list.length === 1) {
+    selectTroubleshootDevice(list[0]);
+  }
+}
+
+// Calendar + Time Picker state
+const activeDatePicker = ref<'start' | 'end' | null>(null);
+const startPickerRef = ref<HTMLElement | null>(null);
+const endPickerRef = ref<HTMLElement | null>(null);
+const pickerYear = ref(new Date().getFullYear());
+const pickerMonth = ref(new Date().getMonth());
+const pickerSelectedDay = ref<number | null>(null);
+const pickerHour = ref<number>(0);
+const pickerMinute = ref<number>(0);
+const pickerSecond = ref<number>(0);
+
+const pickerLeadingBlanks = computed(() => {
+  const firstDay = new Date(pickerYear.value, pickerMonth.value, 1).getDay();
+  return firstDay === 0 ? 6 : firstDay - 1;
+});
+
+const pickerDaysInMonth = computed(() => {
+  return new Date(pickerYear.value, pickerMonth.value + 1, 0).getDate();
+});
+
+function openDatePicker(target: 'start' | 'end') {
+  activeDatePicker.value = target;
+  const raw = target === 'start' ? uplinkStart.value : uplinkEnd.value;
+  const parsed = parseDisplayDateTime(raw);
+  const base = parsed || new Date();
+  pickerYear.value = base.getFullYear();
+  pickerMonth.value = base.getMonth();
+  pickerSelectedDay.value = parsed ? base.getDate() : base.getDate();
+  if (parsed) {
+    pickerHour.value = base.getHours();
+    pickerMinute.value = base.getMinutes();
+    pickerSecond.value = base.getSeconds();
+  } else if (target === 'start') {
+    pickerHour.value = 0;
+    pickerMinute.value = 0;
+    pickerSecond.value = 0;
+  } else {
+    pickerHour.value = 23;
+    pickerMinute.value = 59;
+    pickerSecond.value = 59;
+  }
+}
+
+function toggleDatePicker(target: 'start' | 'end') {
+  if (activeDatePicker.value === target) {
+    activeDatePicker.value = null;
+  } else {
+    openDatePicker(target);
+  }
+}
+
+function shiftPickerMonth(delta: number) {
+  const next = new Date(pickerYear.value, pickerMonth.value + delta, 1);
+  pickerYear.value = next.getFullYear();
+  pickerMonth.value = next.getMonth();
+  pickerSelectedDay.value = null;
+}
+
+function commitPickerValue(day: number) {
+  const pad = (v: number) => String(v).padStart(2, '0');
+  const h = Math.min(23, Math.max(0, Number(pickerHour.value) || 0));
+  const m = Math.min(59, Math.max(0, Number(pickerMinute.value) || 0));
+  const s = Math.min(59, Math.max(0, Number(pickerSecond.value) || 0));
+  pickerHour.value = h;
+  pickerMinute.value = m;
+  pickerSecond.value = s;
+  const formatted = `${pad(day)}-${pad(pickerMonth.value + 1)}-${pickerYear.value} ${pad(h)}:${pad(m)}:${pad(s)}`;
+  if (activeDatePicker.value === 'start') {
+    uplinkStart.value = formatted;
+  } else if (activeDatePicker.value === 'end') {
+    uplinkEnd.value = formatted;
+  }
+}
+
+function selectPickerDay(day: number) {
+  pickerSelectedDay.value = day;
+  commitPickerValue(day);
+}
+
+function applyPickerTime() {
+  const day = pickerSelectedDay.value || new Date().getDate();
+  pickerSelectedDay.value = day;
+  commitPickerValue(day);
+}
+
+const clearUplinkData = () => {
+  troubleshootEui.value = '';
+  deviceSearchQuery.value = '';
+  showDeviceDropdown.value = false;
+  highlightedDeviceIndex.value = -1;
+  uplinkStart.value = '';
+  uplinkEnd.value = '';
+  uplinks.value = [];
+  uplinkTotal.value = 0;
+  uplinkTotalPages.value = 1;
+  uplinkPage.value = 1;
+  uplinkError.value = '';
+  uplinkDateError.value = '';
+  hasQueriedUplinks.value = false;
+  activeDatePicker.value = null;
+  if (uplinkTable) {
+    uplinkTable.setColumns([]);
+    uplinkTable.setData([]);
+  }
+};
+
 const loadUplinks = async (page = 1) => {
+  activeDatePicker.value = null;
+  uplinkError.value = '';
+  uplinkDateError.value = '';
+  if (!troubleshootEui.value.trim()) {
+    uplinkError.value = 'Vui lòng chọn thiết bị trước khi xem dữ liệu.';
+    return;
+  }
   const start = parseDisplayDateTime(uplinkStart.value);
   const end = parseDisplayDateTime(uplinkEnd.value);
-  uplinkDateError.value = '';
   if ((uplinkStart.value.trim() && !start) || (uplinkEnd.value.trim() && !end)) {
     uplinkDateError.value = 'Use format DD-MM-YYYY HH:mm:ss.';
     return;
@@ -1535,11 +1963,10 @@ const loadUplinks = async (page = 1) => {
     uplinkDateError.value = 'Start time must be earlier than or equal to End time.';
     return;
   }
+  hasQueriedUplinks.value = true;
   loadingUplinks.value = true;
-  uplinkError.value = '';
   try {
-    const params: any = { limit: 40, page };
-    if (troubleshootEui.value) params.devEui = troubleshootEui.value;
+    const params: any = { limit: 40, page, devEui: troubleshootEui.value.trim() };
     if (start) params.startTime = start.toISOString();
     if (end) params.endTime = end.toISOString();
     const res: any = await httpClient.get('/plugins/rd-testing/troubleshoot/uplinks', { params });
@@ -1624,13 +2051,22 @@ const handleClickOutside = (e: MouseEvent) => {
   if (classContainerRef.value && !classContainerRef.value.contains(target)) {
     showClassDropdown.value = false;
   }
+  const inStartPicker = startPickerRef.value && startPickerRef.value.contains(target);
+  const inEndPicker = endPickerRef.value && endPickerRef.value.contains(target);
+  if (!inStartPicker && !inEndPicker) {
+    activeDatePicker.value = null;
+  }
+  if (devicePickerRef.value && !devicePickerRef.value.contains(target)) {
+    showDeviceDropdown.value = false;
+  }
 };
 
 onMounted(() => {
-  applyRouteTab(route.query.tab);
   if (route.query.devEui) {
     troubleshootEui.value = String(route.query.devEui);
+    deviceSearchQuery.value = String(route.query.devEui);
   }
+  applyRouteTab(route.query.tab);
   loadServers();
   loadDevices();
   loadSelectorDevices();
