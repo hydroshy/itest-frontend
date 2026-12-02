@@ -1035,11 +1035,12 @@
             <button type="button" class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage >= uplinkTotalPages" @click="loadUplinks(uplinkPage + 1)">Sau</button>
           </div>
         </div>
-        <div
-          ref="uplinkTableEl"
-          class="overflow-x-auto max-h-[550px]"
-          :class="uplinks.length === 0 ? 'w-fit max-w-full' : 'w-full'"
-        />
+        <div class="w-full overflow-x-auto max-h-[550px]">
+          <div
+            ref="uplinkTableEl"
+            :class="uplinks.length === 0 ? 'w-[192px] max-w-full' : 'w-full'"
+          />
+        </div>
       </section>
     </div>
     <!-- Delete confirmation -->
@@ -2028,7 +2029,7 @@ function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(),
     uplinkTable = new Tabulator(uplinkTableEl.value, {
       data: rows,
       columns,
-      layout: 'fitDataFill',
+      layout: 'fitData',
       height: '500px',
       placeholder: 'Chưa có dữ liệu. Vui lòng chọn thiết bị và nhấn Show Data.',
     });
