@@ -1018,21 +1018,60 @@
 
       <!-- Phân mục 2: Tabulator hiển thị field data theo timestamp -->
       <section class="card bg-base-200/50 border border-base-300 shadow-sm p-4 space-y-3 rounded-2xl">
-        <div class="flex items-center justify-between text-xs border-b border-base-content/10 pb-2">
-          <span class="font-medium text-base-content/80">
-            {{
-              loadingUplinks
-                ? 'Đang tải uplinks...'
-                : uplinks.length
-                  ? `Trang ${uplinkPage} / ${uplinkTotalPages} · ${uplinkTotal} packets`
-                  : hasQueriedUplinks
-                    ? 'Không có uplink trong khoảng thời gian này.'
-                    : 'Chọn thiết bị và nhấn Show Data để hiển thị dữ liệu.'
-            }}
-          </span>
-          <div class="join">
-            <button type="button" class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage <= 1" @click="loadUplinks(uplinkPage - 1)">Trước</button>
-            <button type="button" class="join-item btn btn-xs" :disabled="loadingUplinks || uplinkPage >= uplinkTotalPages" @click="loadUplinks(uplinkPage + 1)">Sau</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-base-content/10 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-base-content/80">
+              {{
+                loadingUplinks
+                  ? 'Đang tải uplinks...'
+                  : uplinks.length
+                    ? `Đang hiển thị ${uplinks.length} / ${uplinkTotal} packets (cuộn xuống để tải thêm)`
+                    : hasQueriedUplinks
+                      ? 'Không có uplink trong khoảng thời gian này.'
+                      : 'Chọn thiết bị và nhấn Show Data để hiển thị dữ liệu.'
+              }}
+            </span>
+            <span v-if="loadingMoreUplinks" class="inline-flex items-center gap-1 text-primary font-mono">
+              <RefreshCw class="w-3 h-3 animate-spin" /> Đang tải thêm...
+            </span>
+          </div>
+
+          <!-- Dropdown chọn field hiển thị trên Tabulator -->
+          <div ref="fieldPickerRef" class="relative">
+            <button
+              type="button"
+              class="btn btn-xs btn-outline gap-1.5 font-mono"
+              :disabled="allUplinkFieldKeys.length === 0"
+              @click="showFieldDropdown = !showFieldDropdown"
+            >
+              <span>Fields ({{ visibleUplinkFieldKeys.length }}/{{ allUplinkFieldKeys.length }})</span>
+              <ChevronDown class="w-3.5 h-3.5 transition-transform duration-150" :class="{ 'rotate-180': showFieldDropdown }" />
+            </button>
+            <div
+              v-if="showFieldDropdown"
+              class="absolute right-0 top-full mt-1 z-50 w-64 rounded-xl bg-base-100 border border-base-300 shadow-2xl p-2 space-y-2"
+              @click.stop
+            >
+              <div class="flex items-center justify-between border-b border-base-content/10 pb-1.5 text-[11px]">
+                <button type="button" class="link link-primary no-underline hover:underline" @click="selectAllUplinkFields">Chọn tất cả</button>
+                <button type="button" class="link link-hover text-base-content/70 no-underline hover:underline" @click="clearAllUplinkFields">Bỏ chọn</button>
+              </div>
+              <div class="max-h-60 overflow-y-auto space-y-1 pr-1">
+                <label
+                  v-for="field in allUplinkFieldKeys"
+                  :key="field"
+                  class="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-base-200 cursor-pointer font-mono text-xs"
+                >
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-xs checkbox-primary"
+                    :checked="isUplinkFieldSelected(field)"
+                    @change="toggleUplinkField(field)"
+                  />
+                  <span class="truncate">{{ field }}</span>
+                </label>
+              </div>
+            </div>
           </div>
         </div>
         <div class="w-full overflow-x-auto max-h-[550px]">
@@ -1819,8 +1858,60 @@ const uplinkError = ref('');
 const uplinkDateError = ref('');
 const uplinkTableEl = ref<HTMLElement | null>(null);
 const loadingUplinks = ref(false);
+const loadingMoreUplinks = ref(false);
 const hasQueriedUplinks = ref(false);
+const activeQueryEndIso = ref<string | null>(null);
+const showFieldDropdown = ref(false);
+const fieldPickerRef = ref<HTMLElement | null>(null);
+const deselectedUplinkFields = ref<Set<string>>(new Set());
 let uplinkTable: Tabulator | null = null;
+
+const RF_UPLINK_FIELDS = ['FCNT', 'RSSI', 'SNR', 'FREQ'] as const;
+
+const decodedUplinkKeys = computed(() => {
+  const rfSet = new Set<string>(RF_UPLINK_FIELDS);
+  const seen = new Set<string>();
+  for (const pkt of uplinks.value) {
+    for (const key of Object.keys(pkt.decodedPayload || {})) {
+      const upper = key.toUpperCase();
+      if (!rfSet.has(upper)) {
+        seen.add(key);
+      }
+    }
+  }
+  return Array.from(seen);
+});
+
+const allUplinkFieldKeys = computed(() => {
+  if (uplinks.value.length === 0) return [];
+  return [...RF_UPLINK_FIELDS, ...decodedUplinkKeys.value.map((k) => k.toUpperCase())];
+});
+
+const visibleUplinkFieldKeys = computed(() =>
+  allUplinkFieldKeys.value.filter((f) => !deselectedUplinkFields.value.has(f))
+);
+
+function isUplinkFieldSelected(field: string) {
+  return !deselectedUplinkFields.value.has(field);
+}
+
+function toggleUplinkField(field: string) {
+  const next = new Set(deselectedUplinkFields.value);
+  if (next.has(field)) next.delete(field);
+  else next.add(field);
+  deselectedUplinkFields.value = next;
+  refreshUplinkColumnsOnly();
+}
+
+function selectAllUplinkFields() {
+  deselectedUplinkFields.value = new Set();
+  refreshUplinkColumnsOnly();
+}
+
+function clearAllUplinkFields() {
+  deselectedUplinkFields.value = new Set(allUplinkFieldKeys.value);
+  refreshUplinkColumnsOnly();
+}
 
 const filteredSelectorDevices = computed(() => {
   const kw = deviceSearchQuery.value.trim().toLowerCase();
@@ -2003,12 +2094,86 @@ function getBaseUplinkColumns(): ColumnDefinition[] {
     {
       title: 'Timestamp',
       field: 'createdAt',
-      width: 190,
-      minWidth: 170,
+      width: 210,
+      minWidth: 180,
       frozen: true,
-      formatter: (cell) => formatTime(cell.getValue()),
+      formatter: (cell: any) => {
+        const ts = formatTime(cell.getValue());
+        const err = cell.getRow()?.getData()?.decodeError;
+        if (!err) return ts;
+        return `<span class="inline-flex items-center gap-1.5 font-mono text-error font-semibold">${ts} <span class="badge badge-error badge-xs">DECODE ERROR</span></span>`;
+      },
     },
   ];
+}
+
+function buildUplinkColumns(): ColumnDefinition[] {
+  const cols: ColumnDefinition[] = [...getBaseUplinkColumns()];
+  for (const rfKey of RF_UPLINK_FIELDS) {
+    if (deselectedUplinkFields.value.has(rfKey)) continue;
+    cols.push({
+      title: rfKey,
+      field: `rf_${rfKey}`,
+      minWidth: 90,
+      formatter: (cell: any) => {
+        const val = cell.getValue();
+        return val == null || val === '' ? '' : String(val);
+      },
+    });
+  }
+  decodedUplinkKeys.value.forEach((rawKey, idx) => {
+    const upper = rawKey.toUpperCase();
+    if (deselectedUplinkFields.value.has(upper)) return;
+    cols.push({
+      title: upper,
+      field: `decoded_${idx}`,
+      minWidth: 110,
+      formatter: (cell: any) => {
+        const val = cell.getValue();
+        if (val == null || val === '') return '';
+        return typeof val === 'object' ? JSON.stringify(val) : String(val);
+      },
+    });
+  });
+  return cols;
+}
+
+function mapUplinksToRows(packets: any[]) {
+  return packets.map((pkt) => {
+    const row: Record<string, any> = {
+      createdAt: pkt.createdAt,
+      decodeError: pkt.decodeError || '',
+      rf_FCNT: pkt.fCnt ?? '',
+      rf_RSSI: pkt.rssi ?? '',
+      rf_SNR: pkt.snr ?? '',
+      rf_FREQ: pkt.frequency ?? '',
+    };
+    decodedUplinkKeys.value.forEach((key, idx) => {
+      row[`decoded_${idx}`] = pkt.decodedPayload?.[key] ?? '';
+    });
+    return row;
+  });
+}
+
+function refreshUplinkColumnsOnly() {
+  if (!uplinkTable) return;
+  uplinkTable.setColumns(buildUplinkColumns());
+  nextTick(() => {
+    uplinkTable?.redraw(true);
+  });
+}
+
+function bindUplinkScrollListener() {
+  const holder = uplinkTableEl.value?.querySelector('.tabulator-tableholder') as HTMLElement | null;
+  if (!holder || holder.dataset.scrollBound) return;
+  holder.dataset.scrollBound = '1';
+  holder.addEventListener('scroll', () => {
+    if (loadingUplinks.value || loadingMoreUplinks.value) return;
+    if (uplinkPage.value >= uplinkTotalPages.value) return;
+    if (holder.scrollTop + holder.clientHeight >= holder.scrollHeight - 80) {
+      loadUplinks(uplinkPage.value + 1, true);
+    }
+  });
 }
 
 function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(), rows: any[] = []) {
@@ -2021,6 +2186,7 @@ function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(),
     uplinkTable.setData(rows);
     nextTick(() => {
       uplinkTable?.redraw(true);
+      bindUplinkScrollListener();
     });
   } else if (uplinkTableEl.value) {
     uplinkTable = new Tabulator(uplinkTableEl.value, {
@@ -2029,9 +2195,23 @@ function ensureUplinkTable(columns: ColumnDefinition[] = getBaseUplinkColumns(),
       layout: 'fitData',
       height: '500px',
       placeholder: 'Chưa có dữ liệu. Vui lòng chọn thiết bị và nhấn Show Data.',
+      rowFormatter: (row: any) => {
+        const data = row.getData();
+        const el = row.getElement();
+        if (data?.decodeError) {
+          el.style.backgroundColor = 'rgba(239, 68, 68, 0.16)';
+          el.classList.add('text-error');
+          el.setAttribute('title', `Decode Error: ${data.decodeError}`);
+        } else {
+          el.style.backgroundColor = '';
+          el.classList.remove('text-error');
+          el.removeAttribute('title');
+        }
+      },
     });
     nextTick(() => {
       uplinkTable?.redraw(true);
+      bindUplinkScrollListener();
     });
   }
 }
@@ -2051,13 +2231,19 @@ const clearUplinkData = () => {
   uplinkDateError.value = '';
   hasQueriedUplinks.value = false;
   activeDatePicker.value = null;
+  activeQueryEndIso.value = null;
+  showFieldDropdown.value = false;
+  deselectedUplinkFields.value = new Set();
   ensureUplinkTable(getBaseUplinkColumns(), []);
 };
 
-const loadUplinks = async (page = 1) => {
+const loadUplinks = async (page = 1, append = false) => {
   activeDatePicker.value = null;
-  uplinkError.value = '';
-  uplinkDateError.value = '';
+  if (!append) {
+    uplinkError.value = '';
+    uplinkDateError.value = '';
+    showFieldDropdown.value = false;
+  }
   if (!troubleshootEui.value.trim()) {
     uplinkError.value = 'Vui lòng chọn thiết bị trước khi xem dữ liệu.';
     return;
@@ -2072,51 +2258,52 @@ const loadUplinks = async (page = 1) => {
     uplinkDateError.value = 'Start time must be earlier than or equal to End time.';
     return;
   }
-  hasQueriedUplinks.value = true;
-  loadingUplinks.value = true;
+  if (!append) {
+    activeQueryEndIso.value = end ? end.toISOString() : new Date().toISOString();
+    hasQueriedUplinks.value = true;
+    loadingUplinks.value = true;
+  } else {
+    loadingMoreUplinks.value = true;
+  }
   try {
-    const params: any = { limit: 40, page, devEui: troubleshootEui.value.trim() };
+    const params: any = { limit: 100, page, devEui: troubleshootEui.value.trim() };
     if (start) params.startTime = start.toISOString();
     if (end) params.endTime = end.toISOString();
+    else if (activeQueryEndIso.value) params.endTime = activeQueryEndIso.value;
     const res: any = await httpClient.get('/plugins/rd-testing/troubleshoot/uplinks', { params });
     const result = res && typeof res === 'object' && 'success' in res ? res : (res?.data || res);
-    uplinks.value = Array.isArray(result?.data) ? result.data : (Array.isArray(result) ? result : []);
-    uplinkTotal.value = result?.total ?? uplinks.value.length;
+    const batch = Array.isArray(result?.data) ? result.data : (Array.isArray(result) ? result : []);
+    uplinkTotal.value = result?.total ?? (append ? uplinks.value.length + batch.length : batch.length);
     uplinkTotalPages.value = result?.totalPages || 1;
     uplinkPage.value = result?.page || page;
-    const keys = [...new Set(uplinks.value.flatMap((pkt) => Object.keys(pkt.decodedPayload || {})))];
-    const columns: ColumnDefinition[] = [
-      ...getBaseUplinkColumns(),
-      ...keys.map((key, idx) => ({
-        title: key.toUpperCase(),
-        field: `decoded_${idx}`,
-        formatter: (cell: any) => {
-          const val = cell.getValue();
-          if (val == null || val === '') return '';
-          return typeof val === 'object' ? JSON.stringify(val) : String(val);
-        },
-      })),
-      ...(uplinks.value.length > 0
-        ? [{ title: 'Decode error', field: 'decodeError', formatter: (cell: any) => cell.getValue() || '' }]
-        : []),
-    ];
-    const rows = uplinks.value.map((pkt) => {
-      const row: Record<string, any> = {
-        createdAt: pkt.createdAt,
-        decodeError: pkt.decodeError || '',
-      };
-      keys.forEach((key, idx) => {
-        row[`decoded_${idx}`] = pkt.decodedPayload?.[key] ?? '';
-      });
-      return row;
-    });
-    ensureUplinkTable(columns, rows);
+
+    if (append) {
+      uplinks.value = [...uplinks.value, ...batch];
+      const allRows = mapUplinksToRows(uplinks.value);
+      if (uplinkTable) {
+        const holder = uplinkTableEl.value?.querySelector('.tabulator-tableholder') as HTMLElement | null;
+        const prevTop = holder?.scrollTop || 0;
+        uplinkTable.setColumns(buildUplinkColumns());
+        await uplinkTable.replaceData(allRows);
+        if (holder) holder.scrollTop = prevTop;
+      } else {
+        ensureUplinkTable(buildUplinkColumns(), allRows);
+      }
+    } else {
+      uplinks.value = batch;
+      const columns = uplinks.value.length > 0 ? buildUplinkColumns() : getBaseUplinkColumns();
+      const rows = mapUplinksToRows(uplinks.value);
+      ensureUplinkTable(columns, rows);
+    }
   } catch (err: any) {
-    uplinkError.value = err.response?.data?.message || err.message || 'Không tải được uplinks.';
-    uplinks.value = [];
-    ensureUplinkTable(getBaseUplinkColumns(), []);
+    if (!append) {
+      uplinkError.value = err.response?.data?.message || err.message || 'Không tải được uplinks.';
+      uplinks.value = [];
+      ensureUplinkTable(getBaseUplinkColumns(), []);
+    }
   } finally {
     loadingUplinks.value = false;
+    loadingMoreUplinks.value = false;
   }
 };
 
@@ -2160,6 +2347,9 @@ const handleClickOutside = (e: MouseEvent) => {
   }
   if (devicePickerRef.value && !devicePickerRef.value.contains(target)) {
     showDeviceDropdown.value = false;
+  }
+  if (fieldPickerRef.value && !fieldPickerRef.value.contains(target)) {
+    showFieldDropdown.value = false;
   }
 };
 
