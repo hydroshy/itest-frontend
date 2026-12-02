@@ -1776,10 +1776,9 @@ const filteredSelectorDevices = computed(() => {
   return selectorDevices.value.filter((device) => {
     const name = String(device.deviceName || device.name || '').toLowerCase();
     const eui = String(device.devEui || '').toLowerCase();
-    const item = String(device.itemCode || '').toLowerCase();
-    return name.includes(kw) || eui.includes(kw) || item.includes(kw) || `${name} · ${eui}`.includes(kw);
+    const itemCode = String(device.itemCode || device.item_code || '').toLowerCase();
+    return name.includes(kw) || eui.includes(kw) || itemCode.includes(kw) || `${name} · ${eui}`.includes(kw);
   });
-});
 });
 
 function formatDeviceLabel(device: any) {
