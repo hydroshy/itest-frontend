@@ -715,7 +715,7 @@
           <div class="flex items-center gap-2">
             <Activity class="w-4 h-4 text-warning" />
             <h3 class="font-bold text-sm text-base-content">
-              Decode Uplink Payload — Bộ Lọc Thiết Bị &amp; Thời Gian
+              Decode Uplink Payload
             </h3>
           </div>
           <button
@@ -728,8 +728,11 @@
           </button>
         </div>
 
-        <!-- Chọn thiết bị (Searchable Combobox giống Create Device) -->
-        <div ref="devicePickerRef" class="form-control relative max-w-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <!-- Cột trái: Bộ lọc thiết bị, thời gian & nút thao tác -->
+          <div class="space-y-4">
+            <!-- Chọn thiết bị (Searchable Combobox giống Create Device) -->
+            <div ref="devicePickerRef" class="form-control relative">
           <label class="label py-1">
             <span class="label-text text-xs font-semibold text-base-content">Thiết bị (RD List Device)</span>
           </label>
@@ -963,6 +966,53 @@
 
         <div v-if="uplinkError || uplinkDateError" role="alert" class="text-error text-sm font-medium">
           {{ uplinkDateError || uplinkError }}
+        </div>
+          </div>
+
+          <!-- Cột phải: Thông tin thiết bị đã chọn -->
+          <div class="card bg-base-100 border border-base-300 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-base-content/10 pb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-base-content/70">Thông tin thiết bị</span>
+              <span v-if="selectedTroubleshootDevice" class="font-mono text-xs text-primary">{{ selectedTroubleshootDevice.devEui }}</span>
+            </div>
+            <div v-if="selectedTroubleshootDevice" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+              <div>
+                <div class="text-base-content/60">Name</div>
+                <div class="font-mono font-semibold text-base-content break-all">{{ selectedTroubleshootDevice.deviceName || selectedTroubleshootDevice.name || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-base-content/60">Status</div>
+                <div>
+                  <span class="badge badge-xs font-mono" :class="deviceStatusClass(selectedTroubleshootDevice.networkStatus || selectedTroubleshootDevice.status)">
+                    {{ selectedTroubleshootDevice.networkStatus || selectedTroubleshootDevice.status || '—' }}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <div class="text-base-content/60">Item Code</div>
+                <div class="font-mono text-base-content">{{ selectedTroubleshootDevice.itemCode || selectedTroubleshootDevice.item_code || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-base-content/60">Firmware</div>
+                <div class="font-mono text-base-content">{{ selectedTroubleshootDevice.fwVersion || selectedTroubleshootDevice.fwCode || selectedTroubleshootDevice.firmware || selectedTroubleshootDevice.fw_version || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-base-content/60">Network Server</div>
+                <div class="font-mono text-base-content">{{ resolveNetworkServerLabel(selectedTroubleshootDevice) }}</div>
+              </div>
+              <div>
+                <div class="text-base-content/60">Region</div>
+                <div class="font-mono text-base-content">{{ selectedTroubleshootDevice.regionCode || selectedTroubleshootDevice.region || selectedTroubleshootDevice.region_code || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-base-content/60">Class</div>
+                <div class="font-mono text-base-content">{{ selectedTroubleshootDevice.deviceClass || selectedTroubleshootDevice.class || selectedTroubleshootDevice.device_class || '—' }}</div>
+              </div>
+            </div>
+            <div v-else class="py-6 text-center text-xs text-base-content/60">
+              Chọn thiết bị ở bên trái để hiển thị thông tin chi tiết.
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1780,6 +1830,29 @@ const filteredSelectorDevices = computed(() => {
     return name.includes(kw) || eui.includes(kw) || itemCode.includes(kw) || `${name} · ${eui}`.includes(kw);
   });
 });
+
+const selectedTroubleshootDevice = computed(() => {
+  const target = troubleshootEui.value.trim().toLowerCase();
+  if (!target) return null;
+  return selectorDevices.value.find((d) => String(d.devEui || '').toLowerCase() === target) || null;
+});
+
+function resolveNetworkServerLabel(device: any): string {
+  if (!device) return '—';
+  const direct =
+    device.serverName ||
+    device.networkServerName ||
+    device.networkServer ||
+    (typeof device.server === 'string' ? device.server : device.server?.name || device.server?.serverName);
+  if (direct) return direct;
+  const sid = device.serverId ?? (typeof device.server === 'object' ? device.server?.id : undefined);
+  if (sid) {
+    const srv = serverList.value.find((s) => s.id === sid);
+    if (srv) return srv.name || srv.serverName || srv.id;
+    return String(sid);
+  }
+  return device.connectivity || '—';
+}
 
 function formatDeviceLabel(device: any) {
   const name = device.deviceName || device.name || '';
