@@ -50,6 +50,7 @@ function toTitleCase(str: string): string {
 
 const formattedTitle = computed(() => {
   const raw = props.card?.title || '';
+  if (/^rd\s/i.test(raw)) return `RD ${raw.slice(3)}`;
   // Check if string is predominantly uppercase or needs capitalization normalization
   const hasMultipleUpper = (raw.match(/[A-Z]/g) || []).length > 3;
   if (hasMultipleUpper) {
@@ -65,6 +66,10 @@ function resolveIcon(card: any): string {
   const title = (card.title || '').toLowerCase();
   const route = (card.route || '').toLowerCase();
 
+  // Dùng icon theo hành động của từng view RD, không gom về icon plugin.
+  if (id === 'rd-testing:register' || route.includes('rd-testing?tab=register')) return 'circle-plus';
+  if (id === 'rd-testing:devices' || route.includes('rd-testing?tab=devices')) return 'list-check';
+  if (id === 'rd-testing:troubleshoot' || route.includes('rd-testing?tab=troubleshoot')) return 'chart-line';
   // Ưu tiên các icon đặc thù cho từng plugin và tính năng nghiệp vụ
   if (id.includes('rd-testing') || route.includes('rd-testing') || title.includes('rd testing')) return 'microchip';
   if (id.includes('device-payload') || route.includes('device-payload') || title.includes('device payload')) return 'desktop';
