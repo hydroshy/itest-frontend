@@ -13,7 +13,7 @@
               <span class="text-xs font-mono font-bold text-primary tracking-wider uppercase">LoRaWAN Test Batch</span>
               <span
                 class="badge badge-xs font-mono font-bold"
-                :class="isTesting ? 'badge-warning animate-pulse' : testFinished ? (batchVerdict === 'PASS' ? 'badge-success' : 'badge-error') : 'badge-ghost'"
+                :class="isTesting ? 'badge-warning animate-pulse' : testFinished ? 'badge-success' : 'badge-ghost'"
               >
                 {{ isTesting ? 'TESTING IN PROGRESS' : testFinished ? `COMPLETED (${batchVerdict || 'DONE'})` : 'IDLE / READY' }}
               </span>
@@ -46,7 +46,7 @@
           <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
             <div
               class="flex items-center gap-1.5 font-bold"
-              :class="isTesting ? 'text-warning' : testFinished ? (batchVerdict === 'PASS' ? 'text-success' : 'text-error') : 'text-base-content/70'"
+              :class="isTesting ? 'text-warning' : testFinished ? 'text-success' : 'text-base-content/70'"
             >
               <Timer class="w-4 h-4" :class="{ 'animate-spin': isTesting }" />
               <span>{{ isTesting ? 'ĐANG CHẠY TEST' : testFinished ? `KẾT QUẢ: ${batchVerdict || 'XONG'}` : 'SẴN SÀNG' }}</span>
@@ -101,7 +101,7 @@
         <!-- Thanh progress luôn hiển thị trực quan phía trên SO_NUMBER -->
         <progress
           class="progress w-full h-2"
-          :class="testFinished ? (batchVerdict === 'PASS' ? 'progress-success' : 'progress-error') : isTesting ? 'progress-primary' : 'progress-ghost'"
+          :class="testFinished ? 'progress-success' : isTesting ? 'progress-primary' : 'progress-ghost'"
           :value="isTesting || testFinished ? elapsedSeconds : 0"
           :max="Math.max(1, totalDurationSeconds)"
         ></progress>
@@ -408,6 +408,14 @@
                     <span v-if="item.avgRssi != null">RSSI: {{ item.avgRssi }}</span>
                     <span v-if="item.avgSnr != null">SNR: {{ item.avgSnr }}</span>
                   </div>
+                  <ul
+                    v-if="Array.isArray(item.comparisonResult?.failed_rules) && item.comparisonResult.failed_rules.length"
+                    class="text-[10px] text-error/80 mt-1 space-y-0.5"
+                  >
+                    <li v-for="(rule, i) in item.comparisonResult.failed_rules" :key="i" class="truncate">
+                      {{ rule.rule || rule.functionName || rule.parameter }}: expected {{ rule.expected ?? '—' }}, actual {{ rule.actual ?? '—' }}
+                    </li>
+                  </ul>
                 </div>
               </div>
             </div>
@@ -515,6 +523,54 @@
       </div>
       <div class="modal-backdrop bg-black/60" @click="closeCompleteModal"></div>
     </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL LÝ DO FAIL THEO RULE (failed_rules từ comparisonResult)            -->
+    <!-- ========================================================================= -->
+    <div class="modal" :class="{ 'modal-open': showFailReasonModal }">
+      <div class="modal-box max-w-2xl bg-base-200 border border-base-300 p-5">
+        <div class="flex items-center justify-between border-b border-base-300 pb-3 mb-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-error uppercase">Lý Do FAIL Theo Rule</h3>
+            <p class="text-xs text-base-content/60 font-mono truncate mt-0.5">
+              {{ failReasonDevice.serialNumber || failReasonDevice.devEui || 'N/A' }}
+              <span v-if="failReasonDevice.itemCode"> · {{ failReasonDevice.itemCode }}</span>
+            </p>
+          </div>
+          <button class="btn btn-sm btn-ghost btn-circle" @click="closeFailReasonModal">✕</button>
+        </div>
+
+        <div v-if="failReasonRules.length === 0" class="text-xs text-base-content/60 py-4">
+          Không có failed_rules từ API cho thiết bị này.
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="table table-xs table-zebra">
+            <thead>
+              <tr class="text-[11px] uppercase">
+                <th>Thông số</th>
+                <th>Expected</th>
+                <th>Actual</th>
+                <th>Rule</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono text-xs">
+              <tr v-for="(rule, idx) in failReasonRules" :key="idx">
+                <td class="font-bold">{{ formatRuleValue(rule.parameter || rule.rule || rule.functionName) }}</td>
+                <td class="text-success">{{ formatRuleValue(rule.expected) }}</td>
+                <td class="text-error">{{ formatRuleValue(rule.actual) }}</td>
+                <td class="text-base-content/60">{{ formatRuleValue(rule.rule || rule.functionName) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-action mt-3 pt-2 border-t border-base-300">
+          <button class="btn btn-sm btn-ghost" @click="closeFailReasonModal">Đóng</button>
+        </div>
+      </div>
+      <div class="modal-backdrop bg-black/60" @click="closeFailReasonModal"></div>
+    </div>
   </div>
 </template>
 
@@ -597,6 +653,35 @@ const elapsedSeconds = ref(0);
 const batchStartedAt = ref('');
 const batchFinishedAt = ref('');
 const batchVerdict = ref('');
+
+// FAIL reason modal (failed_rules từ comparisonResult của API)
+const showFailReasonModal = ref(false);
+const failReasonDevice = ref<any>({});
+const failReasonRules = computed<any[]>(() => {
+  const rules = failReasonDevice.value?.comparisonResult?.failed_rules;
+  return Array.isArray(rules) ? rules : [];
+});
+
+function formatRuleValue(value: any): string {
+  if (value == null || value === '') return '—';
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
+}
+
+function openFailReasonModal(row: any) {
+  failReasonDevice.value = row || {};
+  showFailReasonModal.value = true;
+}
+
+function closeFailReasonModal() {
+  showFailReasonModal.value = false;
+}
+
+function onFailReasonKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && showFailReasonModal.value) closeFailReasonModal();
+}
+
+onMounted(() => document.addEventListener('keydown', onFailReasonKeydown));
+onBeforeUnmount(() => document.removeEventListener('keydown', onFailReasonKeydown));
 
 let timerInterval: any = null;
 let simulationInterval: any = null;
@@ -1258,6 +1343,47 @@ function initBatchTabulator() {
         formatter: (cell) => `<span class="font-mono text-xs text-base-content/80">${cell.getValue() || '—'}</span>`,
       },
       {
+        title: 'KẾT QUẢ',
+        field: 'verdict',
+        minWidth: 150,
+        formatter: (cell) => {
+          const row = cell.getRow().getData();
+          const comparison = row.comparisonResult || {};
+          const verdict = row.verdict;
+          const label = verdict === 'PASS' && comparison.autocheck_reason === 'NO_RULES_CONFIGURED'
+            ? 'DONE (NO RULES)' : (verdict || (testFinished.value ? 'DONE' : '—'));
+          const failedRules = Array.isArray(comparison.failed_rules) ? comparison.failed_rules : [];
+          const format = (value: any) => value == null ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+          const ruleLines = failedRules.map(
+            (rule: any) => `${format(rule.parameter || rule.rule || rule.functionName)}: expected ${format(rule.expected)}, actual ${format(rule.actual)}`
+          );
+
+          const container = document.createElement('div');
+          container.className = 'flex items-center gap-1.5';
+
+          const badge = document.createElement('span');
+          badge.className = `badge badge-sm ${label === 'PASS' ? 'badge-success' : label === 'FAIL' ? 'badge-error' : 'badge-ghost'}`;
+          badge.textContent = label;
+          if (ruleLines.length) badge.title = ruleLines.join('\n');
+          container.appendChild(badge);
+
+          if (verdict === 'FAIL' && ruleLines.length) {
+            const link = document.createElement('button');
+            link.type = 'button';
+            link.className = 'link link-error text-xs font-bold whitespace-nowrap';
+            link.textContent = `Lý do (${ruleLines.length})`;
+            link.title = ruleLines.join('\n');
+            link.onclick = (event) => {
+              event.stopPropagation();
+              openFailReasonModal(row);
+            };
+            container.appendChild(link);
+          }
+
+          return container;
+        },
+      },
+      {
         title: 'PACKETS',
         field: 'packetsCount',
         width: 50,
@@ -1632,6 +1758,8 @@ async function startBatchTest() {
   selectedDevices.value.forEach((d) => {
     d.status = 'RUNNING';
     d.packetsCount = 0;
+    d.verdict = null;
+    d.comparisonResult = null;
   });
   updateTabulatorData();
 
@@ -1730,7 +1858,9 @@ async function pollBatchStatus() {
           (s) => s.serialNumber === dev.serialNumber || s.devEui === dev.devEui
         );
         if (item) {
-          item.status = dev.verdict || dev.status || item.status;
+          item.verdict = dev.verdict ?? dev.comparisonResult?.autocheck_verdict ?? null;
+          item.comparisonResult = dev.comparisonResult ?? dev.comparison_result ?? null;
+          item.status = dev.status || item.status;
           item.packetsCount = dev.packetsReceived ?? dev.packets_received ?? (Array.isArray(dev.dutPackets) ? dev.dutPackets.length : item.packetsCount);
           if (dev.avgCycle != null) item.avgCycle = dev.avgCycle;
           else if (dev.comparisonResult?.avg_cycle != null) item.avgCycle = dev.comparisonResult.avg_cycle;
@@ -1757,11 +1887,8 @@ function finishBatchTest(statusData?: any) {
   isTesting.value = false;
   testFinished.value = true;
   batchFinishedAt.value = statusData?.finishedAt || new Date().toISOString();
-  batchVerdict.value = statusData?.verdict || 'PASS';
-
-  selectedDevices.value.forEach((d) => {
-    if (d.status === 'RUNNING') d.status = batchVerdict.value;
-  });
+  // Batch-level is a completion marker only; per-device PASS/FAIL lives on the item rows.
+  batchVerdict.value = statusData?.status === 'STOPPED' ? 'STOPPED' : 'DONE';
   updateTabulatorData();
   loadRunningBatches();
   cyberToast.success(`Test Batch hoàn thành! Kết quả: ${batchVerdict.value}`);
@@ -1782,21 +1909,16 @@ function openCompleteModal() {
     return;
   }
 
+  if (selectedDevices.value.some((d) => d.verdict !== 'PASS' && d.verdict !== 'FAIL')) {
+    cyberToast.warning('Chưa có kết quả từ API cho tất cả thiết bị. Vui lòng đợi hoặc kiểm tra lại.');
+    return;
+  }
+
   const failList: any[] = [];
   const passList: any[] = [];
 
   selectedDevices.value.forEach((d) => {
-    const isExplicitPass = d.status === 'PASS' || d.verdict === 'PASS';
-    const isExplicitFail = d.status === 'FAIL' || d.verdict === 'FAIL';
-
-    let isPass = false;
-    if (isExplicitPass) {
-      isPass = true;
-    } else if (isExplicitFail) {
-      isPass = false;
-    } else {
-      isPass = (d.packetsCount || 0) > 0 && d.comparisonResult?.tolerance_pass !== false;
-    }
+    const isPass = d.verdict === 'PASS';
 
     const itemCopy = {
       ...d,
@@ -1896,13 +2018,12 @@ async function confirmCompleteBatch() {
       if (d.devEui) classifications[d.devEui] = 'FAIL';
     });
 
-    const res: any = await httpClient.post(`/plugins/testing/test-batches/${id}/complete`, {
+    await httpClient.post(`/plugins/testing/test-batches/${id}/complete`, {
       classifications,
       passDeviceIds,
       failDeviceIds,
     });
 
-    const finalVerdict = res?.data?.verdict || (failClassifiedDevices.value.length === 0 ? 'PASS' : 'FAIL');
     cyberToast.success('Đã thực hiện confirm test batch.');
 
     showCompleteModal.value = false;
@@ -2024,7 +2145,9 @@ async function onSelectRunningBatch(id: string) {
         itemCode: d.itemCode || filterItemCode.value || '',
         fwVersion: d.fwVersion || filterFwVersion.value || '',
         device: d,
-        status: d.verdict || d.status || 'RUNNING',
+        status: d.status || 'RUNNING',
+        verdict: d.verdict ?? d.comparisonResult?.autocheck_verdict ?? null,
+        comparisonResult: d.comparisonResult ?? d.comparison_result ?? null,
         packetsCount: d.packetsReceived ?? 0,
         avgCycle: d.avgCycle ?? d.comparisonResult?.avg_cycle ?? null,
         avgRssi: d.avgRssi ?? d.comparisonResult?.avg_rssi ?? null,
@@ -2061,7 +2184,7 @@ async function onSelectRunningBatch(id: string) {
     } else if (statusData.status === 'COMPLETED') {
       isTesting.value = false;
       testFinished.value = true;
-      batchVerdict.value = statusData.verdict || 'PASS';
+      batchVerdict.value = 'DONE';
     }
 
     updateTabulatorData();
