@@ -541,7 +541,7 @@
         </div>
 
         <div v-if="failReasonRules.length === 0" class="text-xs text-base-content/60 py-4">
-          Không có failed_rules từ API cho thiết bị này.
+          Thiết bị FAIL nhưng API không trả rule chi tiết (không có failed_rules hoặc rule_results lỗi).
         </div>
 
         <div v-else class="overflow-x-auto">
@@ -658,8 +658,11 @@ const batchVerdict = ref('');
 const showFailReasonModal = ref(false);
 const failReasonDevice = ref<any>({});
 const failReasonRules = computed<any[]>(() => {
-  const rules = failReasonDevice.value?.comparisonResult?.failed_rules;
-  return Array.isArray(rules) ? rules : [];
+  const comp = failReasonDevice.value?.comparisonResult || {};
+  const failed = Array.isArray(comp.failed_rules) ? comp.failed_rules : [];
+  if (failed.length) return failed;
+  const all = Array.isArray(comp.rule_results) ? comp.rule_results : [];
+  return all.filter((r: any) => r && r.passed === false);
 });
 
 function formatRuleValue(value: any): string {
@@ -1351,11 +1354,14 @@ function initBatchTabulator() {
           const comparison = row.comparisonResult || {};
           const verdict = row.verdict;
           const label = verdict === 'PASS' && comparison.autocheck_reason === 'NO_RULES_CONFIGURED'
-            ? 'DONE (NO RULES)' : (verdict || (testFinished.value ? 'DONE' : '—'));
+            ? 'No Autocheck' : (verdict || (testFinished.value ? 'DONE' : '—'));
           const failedRules = Array.isArray(comparison.failed_rules) ? comparison.failed_rules : [];
+          const allRuleResults = Array.isArray(comparison.rule_results) ? comparison.rule_results : [];
+          const failingResults = allRuleResults.filter((r: any) => r && r.passed === false);
+          const detailRules = failedRules.length ? failedRules : failingResults;
           const format = (value: any) => value == null ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value);
-          const ruleLines = failedRules.map(
-            (rule: any) => `${format(rule.parameter || rule.rule || rule.functionName)}: expected ${format(rule.expected)}, actual ${format(rule.actual)}`
+          const ruleLines = detailRules.map(
+            (rule: any) => `${format(rule.parameter || rule.rule || rule.functionName || rule.parameter_name)}: expected ${format(rule.expected)}, actual ${format(rule.actual)}`
           );
 
           const container = document.createElement('div');
@@ -1367,12 +1373,12 @@ function initBatchTabulator() {
           if (ruleLines.length) badge.title = ruleLines.join('\n');
           container.appendChild(badge);
 
-          if (verdict === 'FAIL' && ruleLines.length) {
+          if (verdict === 'FAIL') {
             const link = document.createElement('button');
             link.type = 'button';
             link.className = 'link link-error text-xs font-bold whitespace-nowrap';
-            link.textContent = `Lý do (${ruleLines.length})`;
-            link.title = ruleLines.join('\n');
+            link.textContent = ruleLines.length ? `Lý do (${ruleLines.length})` : 'Chi tiết';
+            if (ruleLines.length) link.title = ruleLines.join('\n');
             link.onclick = (event) => {
               event.stopPropagation();
               openFailReasonModal(row);
