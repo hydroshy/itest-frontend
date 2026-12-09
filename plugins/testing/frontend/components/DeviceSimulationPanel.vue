@@ -1329,7 +1329,7 @@ function cancelLeave() {
   pendingAction.value = null;
 }
 
-function resetForm() {
+function resetForm(notify = true) {
   saved.value = false;
   profileForm.name = '';
   profileForm.sensorConnectivity = 'LoRaWAN';
@@ -1341,7 +1341,7 @@ function resetForm() {
   flowBlocks.value = [];
   dutRules.value = [];
   comparisons.value = [];
-  cyberToast.info('Đã làm mới form');
+  if (notify) cyberToast.info('Đã làm mới form');
 }
 
 function cancelEditMode() {
@@ -1497,6 +1497,7 @@ async function saveSimulationProfile() {
     cyberToast.success(editingFlowId.value ? 'Đã cập nhật kịch bản Simulation Flow thành công!' : 'Đã lưu kịch bản Unified Simulation & Auto Check thành công!');
     editingFlowId.value = '';
     emit('clear-edit-flow');
+    resetForm(false);
     emit('switch-tab', 'list-flow-simulation');
   } catch (err: any) {
     const msg = err?.response?.data?.message || err?.message || 'Lỗi khi lưu kịch bản';
