@@ -493,8 +493,7 @@
                     ⭐ {{ refName }}
                   </option>
                 </optgroup>
-                <optgroup v-else label="Thiết Bị Tham Chiếu / Mô Phỏng">
-                  <option value="REF">⭐ REF (Thiết Bị Chuẩn)</option>
+                <optgroup v-else label="Thiết Bị Mô Phỏng">
                   <option value="SIMU">🤖 SIMU (Mô Phỏng Tự Do)</option>
                 </optgroup>
               </select>
@@ -587,19 +586,38 @@
               </div>
 
               <div v-if="blocks[selectedNodeIndex].functionType === 'start_measurement'">
-                <label class="label py-1 text-xs font-semibold">Trường Dữ Liệu Đo:</label>
+                <label class="label py-1 text-xs font-semibold">Trường Dữ Liệu Đo (FIELD_DATA):</label>
                 <input
                   v-model="blocks[selectedNodeIndex].metric"
                   type="text"
-                  placeholder="gas_raw / rssi / snr"
+                  :list="`node-field-options-${blocks[selectedNodeIndex].id}`"
+                  placeholder="Chọn hoặc nhập FIELD_DATA"
                   class="input input-sm input-bordered w-full font-mono"
                   @input="emitUpdate"
                 />
+                <datalist :id="`node-field-options-${blocks[selectedNodeIndex].id}`">
+                  <option v-for="field in getFieldDataOptions(blocks[selectedNodeIndex].targetDevice)" :key="field.name" :value="field.name">{{ field.label }}</option>
+                </datalist>
+                <button v-if="getFieldDataOptions(blocks[selectedNodeIndex].targetDevice).length" type="button" class="btn btn-xs mt-1" @click="blocks[selectedNodeIndex].metric = getFieldDataOptions(blocks[selectedNodeIndex].targetDevice)[0].name; emitUpdate()">Lấy Field Data từ Decoder</button>
               </div>
             </template>
 
             <!-- Average Block -->
             <template v-else-if="blocks[selectedNodeIndex].functionType === 'average'">
+              <div>
+                <label class="label py-1 text-xs font-semibold">Trường FIELD_DATA:</label>
+                <input
+                  v-model="blocks[selectedNodeIndex].metric"
+                  type="text"
+                  :list="`node-field-options-${blocks[selectedNodeIndex].id}`"
+                  placeholder="Chọn hoặc nhập FIELD_DATA"
+                  class="input input-sm input-bordered w-full font-mono"
+                  @input="emitUpdate"
+                />
+                <datalist :id="`node-field-options-${blocks[selectedNodeIndex].id}`">
+                  <option v-for="field in getFieldDataOptions(blocks[selectedNodeIndex].targetDevice)" :key="field.name" :value="field.name">{{ field.label }}</option>
+                </datalist>
+              </div>
               <div>
                 <label class="label py-1 text-xs font-semibold">Biến Đầu Ra (Output Var):</label>
                 <input
@@ -784,8 +802,7 @@
                       ⭐ {{ refName }}
                     </option>
                   </optgroup>
-                  <optgroup v-else label="Thiết Bị Tham Chiếu / Mô Phỏng (REF / SIMU)">
-                    <option value="REF">⭐ REF (Thiết bị tham chiếu)</option>
+                  <optgroup v-else label="Thiết Bị Mô Phỏng (SIMU)">
                     <option value="SIMU">🤖 SIMU (Thiết bị mô phỏng)</option>
                   </optgroup>
 
@@ -1775,7 +1792,7 @@ function formatTargetDevice(target?: string): string {
     if (availableRefDeviceNames.value.length > 0) {
       return availableRefDeviceNames.value[0];
     }
-    return 'Thiết Bị Chuẩn (REF)';
+    return '';
   }
   if (t === 'SIMU') {
     return 'Thiết Bị Mô Phỏng (SIMU)';
@@ -1997,7 +2014,9 @@ const totalDurationSeconds = computed(() => {
 const hasReferenceDevice = computed(() => {
   return blocks.value.some((b) => {
     const t = (b.targetDevice || '').toUpperCase();
-    return t === 'REF' || availableRefDeviceNames.value.some((r) => r.toUpperCase() === t);
+    return t === 'REF'
+      ? availableRefDeviceNames.value.length > 0
+      : availableRefDeviceNames.value.some((r) => r.toUpperCase() === t);
   });
 });
 

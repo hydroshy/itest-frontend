@@ -127,7 +127,7 @@
         <!-- Tabs for comparison, separate DUT/REF timelines, charts and raw data -->
         <div class="tabs tabs-boxed bg-base-200/60 p-1 rounded-xl">
           <button
-            v-if="hasComparison"
+            v-if="hasComparison && referenceDevices.length > 0"
             class="tab tab-sm font-bold text-xs"
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'tolerance' }"
             @click="activeTab = 'tolerance'"
@@ -172,7 +172,7 @@
         </div>
 
         <!-- PANEL 1: Đối Soát Thiết Bị Chuẩn (Golden Reference Tolerance) -->
-        <div v-show="activeTab === 'tolerance' && hasComparison" class="space-y-3">
+        <div v-show="activeTab === 'tolerance' && hasComparison && referenceDevices.length > 0" class="space-y-3">
           <div v-if="referenceDevices.length" class="space-y-2">
             <div v-for="(reference, index) in referenceDevices" :key="reference.devEui || index" class="card bg-base-200/50 border border-base-300 p-3">
               <div class="font-bold text-primary">{{ reference.name || reference.serialNumber || reference.devEui || `Thiết bị chuẩn ${index + 1}` }}</div>
@@ -185,7 +185,7 @@
               <div class="text-base-content/80">
                 Thiết bị chuẩn đối chiếu:
                 <span class="font-mono font-bold text-primary">
-                  {{ rawMetrics?.referenceSerialNumber || rawMetrics?.referenceDevEui || comparisonData?.ref_device || 'Golden Reference' }}
+                  {{ rawMetrics?.referenceSerialNumber || rawMetrics?.referenceDevEui || comparisonData?.ref_device || '—' }}
                 </span>
               </div>
               <div
