@@ -1278,8 +1278,10 @@ function addComparisonRule() {
 
 const showUnsavedModal = ref(false);
 const pendingAction = ref<(() => void) | null>(null);
+const saved = ref(false);
 
 function checkIsDirty(): boolean {
+  if (saved.value) return false;
   if (flowBlocks.value.length > 0) return true;
   if (profileForm.name.trim() || profileForm.itemCode.trim() || profileForm.fwVersion.trim()) return true;
   if (referenceDevices.value.length > 0) return true;
@@ -1328,6 +1330,7 @@ function cancelLeave() {
 }
 
 function resetForm() {
+  saved.value = false;
   profileForm.name = '';
   profileForm.sensorConnectivity = 'LoRaWAN';
   profileForm.skuSuffix = '';
@@ -1349,6 +1352,7 @@ function cancelEditMode() {
 
 function loadFlowData(flow: any) {
   if (!flow) return;
+  saved.value = false;
   editingFlowId.value = flow.simuId || flow.id || '';
   profileForm.name = flow.name || flow.profileName || '';
   profileForm.sensorConnectivity = flow.sensorConnectivity || flow.protocol || 'LoRaWAN';
@@ -1489,6 +1493,7 @@ async function saveSimulationProfile() {
 
   try {
     await httpClient.post('/plugins/testing/simulation/profiles', payload);
+    saved.value = true;
     cyberToast.success(editingFlowId.value ? 'Đã cập nhật kịch bản Simulation Flow thành công!' : 'Đã lưu kịch bản Unified Simulation & Auto Check thành công!');
     editingFlowId.value = '';
     emit('clear-edit-flow');
