@@ -1660,7 +1660,26 @@ function openColumnMenu(event: MouseEvent, insertAtIndex: number) {
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
   const width = 208;
   const height = 320;
-  columnMenu.value = { open: true, left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)), top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - height - 8)), insertAtIndex };
+  const maxLeft = window.innerWidth - width - 8;
+  const maxTop = window.innerHeight - height - 8;
+  const left = Math.max(8, Math.min(rect.left, maxLeft));
+  const top = Math.max(8, Math.min(rect.bottom + 6, maxTop));
+  const overlapsNode = (x: number, y: number) => Array.from(document.querySelectorAll<HTMLElement>('.node-card')).some((node) => {
+    const card = node.getBoundingClientRect();
+    return x < card.right && x + width > card.left && y < card.bottom && y + height > card.top;
+  });
+  let menuLeft = left;
+  let menuTop = top;
+  if (overlapsNode(menuLeft, menuTop)) {
+    const candidates = [
+      { left: Math.max(8, Math.min(rect.right + 8, maxLeft)), top },
+      { left: Math.max(8, Math.min(rect.left - width - 8, maxLeft)), top },
+      { left, top: Math.max(8, Math.min(rect.top - height - 6, maxTop)) },
+    ];
+    const clearSpot = candidates.find((candidate) => !overlapsNode(candidate.left, candidate.top));
+    if (clearSpot) ({ left: menuLeft, top: menuTop } = clearSpot);
+  }
+  columnMenu.value = { open: true, left: menuLeft, top: menuTop, insertAtIndex };
 }
 function closeColumnMenu() { columnMenu.value.open = false; }
 function onColumnMenuKeydown(event: KeyboardEvent) { if (event.key === 'Escape') closeColumnMenu(); }
