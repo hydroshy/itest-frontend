@@ -335,7 +335,7 @@
                 </div>
 
                 <!-- Add Function Directly into this Column (Chèn tại thời điểm này) -->
-                <div class="dropdown dropdown-top dropdown-end mt-3 pt-2 border-t border-dashed border-base-content/10">
+                <div class="dropdown dropdown-bottom dropdown-end mt-3 pt-2 border-t border-dashed border-base-content/10">
                   <label
                     tabindex="0"
                     role="button"
