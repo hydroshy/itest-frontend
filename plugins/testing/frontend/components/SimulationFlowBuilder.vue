@@ -335,24 +335,10 @@
                 </div>
 
                 <!-- Add Function Directly into this Column (Chèn tại thời điểm này) -->
-                <div class="dropdown dropdown-bottom dropdown-end mt-3 pt-2 border-t border-dashed border-base-content/10">
-                  <label
-                    tabindex="0"
-                    role="button"
-                    class="btn btn-xs btn-outline btn-primary w-full border-dashed rounded-lg gap-1 font-semibold text-[11px]"
-                  >
+                <div class="mt-3 pt-2 border-t border-dashed border-base-content/10">
+                  <button type="button" class="btn btn-xs btn-outline btn-primary w-full border-dashed rounded-lg gap-1 font-semibold text-[11px]" @click="openColumnMenu($event, seg.items[seg.items.length - 1].originalIndex + 1)">
                     <span>+ Thêm tại cột này</span>
-                  </label>
-                  <ul tabindex="0" class="dropdown-content z-[20] menu p-1.5 shadow-xl bg-base-100 rounded-xl w-52 border border-base-300 text-xs space-y-0.5">
-                    <li class="menu-title text-[9px] uppercase font-bold text-primary px-2 py-1">Thêm vào giai đoạn này</li>
-                    <li><a @click="addBlock('downlink', seg.items[seg.items.length - 1].originalIndex + 1)">📡 Downlink</a></li>
-                    <li><a @click="addBlock('start_measurement', seg.items[seg.items.length - 1].originalIndex + 1)">🟢 Start Measure</a></li>
-                    <li><a @click="addBlock('stop_measurement', seg.items[seg.items.length - 1].originalIndex + 1)">🔴 Stop Measure</a></li>
-                    <li><a @click="addBlock('average', seg.items[seg.items.length - 1].originalIndex + 1)">📊 Average</a></li>
-                    <li><a @click="addBlock('calculate_linear', seg.items[seg.items.length - 1].originalIndex + 1)">📐 Linear Math</a></li>
-                    <li><a @click="addBlock('convert_to_hex', seg.items[seg.items.length - 1].originalIndex + 1)">🔢 Convert HEX</a></li>
-                    <li><a @click="addBlock('clear_downlink', seg.items[seg.items.length - 1].originalIndex + 1)">🧹 Clear Downlink</a></li>
-                  </ul>
+                  </button>
                 </div>
               </div>
 
@@ -1487,10 +1473,22 @@
       </form>
     </dialog>
   </div>
+  <Teleport to="body">
+    <ul v-if="columnMenu.open" ref="columnMenuRef" class="menu p-1.5 shadow-xl bg-base-100 rounded-xl w-52 border border-base-300 text-xs space-y-0.5" :style="{ position: 'fixed', left: `${columnMenu.left}px`, top: `${columnMenu.top}px`, zIndex: 10000 }" @keydown.esc="closeColumnMenu">
+      <li class="menu-title text-[9px] uppercase font-bold text-primary px-2 py-1">Thêm vào giai đoạn này</li>
+      <li><a @click="addBlock('downlink', columnMenu.insertAtIndex); closeColumnMenu()">📡 Downlink</a></li>
+      <li><a @click="addBlock('start_measurement', columnMenu.insertAtIndex); closeColumnMenu()">🟢 Start Measure</a></li>
+      <li><a @click="addBlock('stop_measurement', columnMenu.insertAtIndex); closeColumnMenu()">🔴 Stop Measure</a></li>
+      <li><a @click="addBlock('average', columnMenu.insertAtIndex); closeColumnMenu()">📊 Average</a></li>
+      <li><a @click="addBlock('calculate_linear', columnMenu.insertAtIndex); closeColumnMenu()">📐 Linear Math</a></li>
+      <li><a @click="addBlock('convert_to_hex', columnMenu.insertAtIndex); closeColumnMenu()">🔢 Convert HEX</a></li>
+      <li><a @click="addBlock('clear_downlink', columnMenu.insertAtIndex); closeColumnMenu()">🧹 Clear Downlink</a></li>
+    </ul>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount, Teleport } from 'vue';
 import {
   Layers,
   Plus,
@@ -1655,6 +1653,20 @@ function selectNode(index: number) {
 const showJsonModal = ref(false);
 const rawJsonInput = ref('');
 const draggedIndex = ref<number | null>(null);
+const columnMenu = ref<{ open: boolean; left: number; top: number; insertAtIndex: number }>({ open: false, left: 0, top: 0, insertAtIndex: 0 });
+const columnMenuRef = ref<HTMLElement | null>(null);
+
+function openColumnMenu(event: MouseEvent, insertAtIndex: number) {
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  const width = 208;
+  const height = 320;
+  columnMenu.value = { open: true, left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)), top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - height - 8)), insertAtIndex };
+}
+function closeColumnMenu() { columnMenu.value.open = false; }
+function onColumnMenuKeydown(event: KeyboardEvent) { if (event.key === 'Escape') closeColumnMenu(); }
+function onColumnMenuPointerdown(event: PointerEvent) { if (columnMenu.value.open && !columnMenuRef.value?.contains(event.target as Node)) closeColumnMenu(); }
+onMounted(() => { document.addEventListener('keydown', onColumnMenuKeydown); document.addEventListener('pointerdown', onColumnMenuPointerdown); });
+onBeforeUnmount(() => { document.removeEventListener('keydown', onColumnMenuKeydown); document.removeEventListener('pointerdown', onColumnMenuPointerdown); });
 
 function onDragStart(index: number, event: DragEvent) {
   draggedIndex.value = index;
