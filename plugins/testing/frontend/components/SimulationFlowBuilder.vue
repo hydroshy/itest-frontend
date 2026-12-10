@@ -1,4 +1,16 @@
 <template>
+  <Teleport to="body">
+    <ul v-if="columnMenu.open" class="simulation-column-add-menu menu p-1.5 shadow-xl bg-base-100 rounded-xl w-52 border border-base-300 text-xs space-y-0.5 overflow-y-auto" style="position: fixed; z-index: 9999; max-height: calc(100vh - 16px);" :style="{ left: `${columnMenu.left}px`, top: `${columnMenu.top}px` }" @keydown.esc.stop.prevent="closeColumnMenu" @click="closeColumnMenu">
+      <li class="menu-title text-[9px] uppercase font-bold text-primary px-2 py-1">Thêm vào giai đoạn này</li>
+      <li><a @click="addBlock('downlink', columnMenu.index)">📡 Downlink</a></li>
+      <li><a @click="addBlock('start_measurement', columnMenu.index)">🟢 Start Measure</a></li>
+      <li><a @click="addBlock('stop_measurement', columnMenu.index)">🔴 Stop Measure</a></li>
+      <li><a @click="addBlock('average', columnMenu.index)">📊 Average</a></li>
+      <li><a @click="addBlock('calculate_linear', columnMenu.index)">📐 Linear Math</a></li>
+      <li><a @click="addBlock('convert_to_hex', columnMenu.index)">🔢 Convert HEX</a></li>
+      <li><a @click="addBlock('clear_downlink', columnMenu.index)">🧹 Clear Downlink</a></li>
+    </ul>
+  </Teleport>
   <div class="simulation-flow-builder space-y-4">
     <!-- Flow Header Controls -->
     <div class="card bg-base-200 border border-base-content/10 rounded-box shadow-sm p-4">
@@ -335,24 +347,10 @@
                 </div>
 
                 <!-- Add Function Directly into this Column (Chèn tại thời điểm này) -->
-                <div class="dropdown dropdown-bottom dropdown-end mt-3 pt-2 border-t border-dashed border-base-content/10">
-                  <label
-                    tabindex="0"
-                    role="button"
-                    class="btn btn-xs btn-outline btn-primary w-full border-dashed rounded-lg gap-1 font-semibold text-[11px]"
-                  >
+                <div class="mt-3 pt-2 border-t border-dashed border-base-content/10">
+                  <button type="button" class="btn btn-xs btn-outline btn-primary w-full border-dashed rounded-lg gap-1 font-semibold text-[11px]" @click="openColumnMenu($event, seg.items[seg.items.length - 1].originalIndex + 1)">
                     <span>+ Thêm tại cột này</span>
-                  </label>
-                  <ul tabindex="0" class="dropdown-content z-[20] menu p-1.5 shadow-xl bg-base-100 rounded-xl w-52 border border-base-300 text-xs space-y-0.5">
-                    <li class="menu-title text-[9px] uppercase font-bold text-primary px-2 py-1">Thêm vào giai đoạn này</li>
-                    <li><a @click="addBlock('downlink', seg.items[seg.items.length - 1].originalIndex + 1)">📡 Downlink</a></li>
-                    <li><a @click="addBlock('start_measurement', seg.items[seg.items.length - 1].originalIndex + 1)">🟢 Start Measure</a></li>
-                    <li><a @click="addBlock('stop_measurement', seg.items[seg.items.length - 1].originalIndex + 1)">🔴 Stop Measure</a></li>
-                    <li><a @click="addBlock('average', seg.items[seg.items.length - 1].originalIndex + 1)">📊 Average</a></li>
-                    <li><a @click="addBlock('calculate_linear', seg.items[seg.items.length - 1].originalIndex + 1)">📐 Linear Math</a></li>
-                    <li><a @click="addBlock('convert_to_hex', seg.items[seg.items.length - 1].originalIndex + 1)">🔢 Convert HEX</a></li>
-                    <li><a @click="addBlock('clear_downlink', seg.items[seg.items.length - 1].originalIndex + 1)">🧹 Clear Downlink</a></li>
-                  </ul>
+                  </button>
                 </div>
               </div>
 
@@ -1490,7 +1488,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import {
   Layers,
   Plus,
@@ -1576,6 +1574,31 @@ const emit = defineEmits<{
 }>();
 
 const blocks = ref<FlowBlock[]>([]);
+const columnMenu = ref({ open: false, left: 0, top: 0, index: 0 });
+let menuTrigger: HTMLElement | null = null;
+function closeColumnMenu() { columnMenu.value.open = false; }
+function positionColumnMenu() {
+  const el = document.querySelector<HTMLElement>('.simulation-column-add-menu');
+  if (!el || !columnMenu.value.open) return;
+  const rect = el.getBoundingClientRect();
+  const width = 208;
+  const height = el.scrollHeight;
+  columnMenu.value.left = Math.max(8, Math.min(columnMenu.value.left, window.innerWidth - width - 8));
+  columnMenu.value.top = Math.max(8, Math.min(columnMenu.value.top, window.innerHeight - height - 8));
+}
+function openColumnMenu(event: MouseEvent, index: number) {
+  menuTrigger = event.currentTarget as HTMLElement;
+  const rect = menuTrigger.getBoundingClientRect();
+  columnMenu.value = { open: true, left: rect.left, top: rect.bottom + 4, index };
+  requestAnimationFrame(positionColumnMenu);
+}
+function onColumnMenuKey(event: KeyboardEvent) { if (event.key === 'Escape') closeColumnMenu(); }
+function onColumnMenuOutside(event: MouseEvent) {
+  const target = event.target as Node;
+  if (!document.querySelector('.simulation-column-add-menu')?.contains(target) && !menuTrigger?.contains(target)) closeColumnMenu();
+}
+onMounted(() => { document.addEventListener('keydown', onColumnMenuKey); document.addEventListener('click', onColumnMenuOutside); window.addEventListener('resize', closeColumnMenu); window.addEventListener('scroll', closeColumnMenu, true); });
+onUnmounted(() => { document.removeEventListener('keydown', onColumnMenuKey); document.removeEventListener('click', onColumnMenuOutside); window.removeEventListener('resize', closeColumnMenu); window.removeEventListener('scroll', closeColumnMenu, true); });
 const viewMode = ref<'node-red' | 'classic'>('node-red');
 const selectedNodeIndex = ref<number | null>(0);
 
