@@ -25,12 +25,11 @@
           <thead>
             <tr class="bg-[var(--owl-bg-aside)] border-b border-[var(--owl-border)] text-[var(--owl-text-secondary)] font-sans text-xs uppercase tracking-wider">
               <th class="py-3.5 px-4">Mã Plugin (ID)</th>
-              <th class="py-3.5 px-4">Tên hiển thị</th>
+              <th class="py-3.5 px-4">Plugin Name</th>
               <th class="py-3.5 px-4 text-center">Phiên bản</th>
               <th class="py-3.5 px-4">Mô tả</th>
               <th class="py-3.5 px-4 text-center">Trạng thái</th>
-              <th class="py-3.5 px-4 text-center">Điểm gắn (Slots)</th>
-              <th class="py-3.5 px-4 text-center">Thao tác</th>
+
             </tr>
           </thead>
           <tbody class="divide-y divide-[var(--owl-border-light)] text-xs font-sans">
@@ -71,38 +70,10 @@
                 </span>
               </td>
 
-              <!-- Extension Points -->
-              <td class="py-3.5 px-4 text-center">
-                <div class="flex flex-wrap gap-1 justify-center">
-                  <span
-                    v-for="ext in (row.definition.manifest.extensions || [])"
-                    :key="ext.slot"
-                    class="badge badge-xs font-mono bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/20"
-                  >
-                    {{ ext.slot }}
-                  </span>
-                  <span
-                    v-if="!(row.definition.manifest.extensions?.length)"
-                    class="text-[var(--owl-text-muted)] text-[11px] italic"
-                  >
-                    (Không có)
-                  </span>
-                </div>
-              </td>
-
-              <!-- Toggle Action -->
-              <td class="py-3.5 px-4 text-center">
-                <input
-                  type="checkbox"
-                  class="toggle toggle-sm bg-[var(--owl-bg-card)] border-[var(--owl-border)] checked:bg-blue-600 checked:border-blue-600"
-                  :checked="row.status === 'active'"
-                  @change="togglePlugin(row)"
-                />
-              </td>
             </tr>
 
             <tr v-if="pluginStore.plugins.length === 0">
-              <td colspan="7" class="py-8 text-center text-[var(--owl-text-muted)] font-sans">
+              <td colspan="5" class="py-8 text-center text-[var(--owl-text-muted)] font-sans">
                 Không tìm thấy plugin nào được nạp.
               </td>
             </tr>
@@ -116,9 +87,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { usePluginStore } from '@/stores/plugin';
-import type { FrontendPluginInstance } from '@itest/frontend-sdk';
 import CyberIcon from '@/components/shared/CyberIcon.vue';
-import { cyberToast } from '@/services/cyberToast';
 
 const pluginStore = usePluginStore();
 
@@ -128,17 +97,4 @@ const formattedDate = computed(() => {
   return new Date(ts).toLocaleString('vi-VN');
 });
 
-async function togglePlugin(plugin: FrontendPluginInstance) {
-  try {
-    if (plugin.status === 'disabled') {
-      await pluginStore.enablePlugin(plugin.definition.manifest.id);
-      cyberToast.success(`Đã kích hoạt plugin "${plugin.definition.manifest.name}"`);
-    } else {
-      await pluginStore.disablePlugin(plugin.definition.manifest.id);
-      cyberToast.info(`Đã tắt plugin "${plugin.definition.manifest.name}"`);
-    }
-  } catch (err: any) {
-    cyberToast.error(`Lỗi thay đổi trạng thái: ${err?.message || err}`);
-  }
-}
 </script>
