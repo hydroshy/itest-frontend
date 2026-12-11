@@ -24,6 +24,14 @@
       </div>
     </div>
 
+    <div class="summary-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card bg-base-200/60 border border-base-300 rounded-xl shadow-sm p-4 backdrop-blur-md flex flex-col justify-between min-h-[110px]">
+        <span class="text-xs font-mono text-base-content/60 uppercase tracking-wider">Network Server</span>
+        <strong class="text-3xl font-mono font-bold my-1 text-emerald-400">{{ servers.filter((s) => s.status === 'online').length }}</strong>
+        <small class="text-[11px] text-base-content/50">{{ servers.length }} server configured</small>
+      </div>
+    </div>
+
     <div class="card bg-base-200/50 border border-base-content/10 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-base-content/10 flex items-center justify-between">
         <div class="font-bold text-base flex items-baseline gap-2">
