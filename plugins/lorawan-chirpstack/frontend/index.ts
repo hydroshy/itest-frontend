@@ -1,6 +1,5 @@
 import type { FrontendPluginDefinition } from '@itest/frontend-sdk';
 import LoRaWanChirpStackView from './views/LoRaWanChirpStackView.vue';
-import ChirpStackFleetWidget from './widgets/ChirpStackFleetWidget.vue';
 import ChirpStackHeaderBadge from './components/ChirpStackHeaderBadge.vue';
 
 export const lorawanChirpStackPlugin: FrontendPluginDefinition = {
@@ -40,45 +39,7 @@ export const lorawanChirpStackPlugin: FrontendPluginDefinition = {
           path: '/plugins/lorawan-chirpstack?tab=servers',
           icon: 'server',
         },
-        {
-          id: 'chirpstack-menu-tenants',
-          title: 'TENANTS',
-          path: '/plugins/lorawan-chirpstack?tab=tenants',
-          icon: 'building',
-        },
-        {
-          id: 'chirpstack-menu-applications',
-          title: 'APPLICATIONS',
-          path: '/plugins/lorawan-chirpstack?tab=applications',
-          icon: 'cubes',
-        },
-        {
-          id: 'chirpstack-menu-gateways',
-          title: 'GATEWAYS',
-          path: '/plugins/lorawan-chirpstack?tab=gateways',
-          icon: 'tower-broadcast',
-        },
-        {
-          id: 'chirpstack-menu-devices',
-          title: 'DEVICES',
-          path: '/plugins/lorawan-chirpstack?tab=devices',
-          icon: 'microchip',
-        },
-        {
-          id: 'chirpstack-menu-telemetry',
-          title: 'TELEMETRY FRAMES',
-          path: '/plugins/lorawan-chirpstack?tab=telemetry',
-          icon: 'chart-line',
-        },
       ],
-    });
-
-    context.registerWidget({
-      id: 'widget-chirpstack-fleet',
-      title: 'ChirpStack LoRaWAN Fleet',
-      component: ChirpStackFleetWidget,
-      width: 'full',
-      order: 11,
     });
 
     context.registerExtension({
