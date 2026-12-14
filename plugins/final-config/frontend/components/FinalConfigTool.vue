@@ -1075,4 +1075,59 @@ const statusDisplayText = computed(() => {
 .text-danger {
   color: #f56c6c;
 }
+
+/* ITEST-0008 v2: light-mode contrast only. Dark mode untouched. */
+[data-theme='itest-light'] .final-config-tool .badge-ghost,
+[data-theme='itest-light'] .final-config-tool .cyber-readout-card,
+[data-theme='itest-light'] .final-config-tool .pipeline-center-hub {
+  background: var(--el-bg-color-overlay, #ffffff);
+  border-color: var(--owl-border, #cbd5e1);
+}
+
+[data-theme='itest-light'] .final-config-tool .badge-ghost {
+  color: var(--el-text-color-primary, #090d16);
+}
+
+[data-theme='itest-light'] .final-config-tool .readout-label {
+  color: var(--el-text-color-primary, #090d16);
+}
+
+[data-theme='itest-light'] .final-config-tool .progress-meta-title {
+  color: var(--el-text-color-primary, #090d16);
+}
+
+[data-theme='itest-light'] .final-config-tool .stage-card.status-pass {
+  background: #ecfdf5;
+  border-color: #059669;
+}
+
+[data-theme='itest-light'] .final-config-tool .stage-card.status-fail {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+[data-theme='itest-light'] .final-config-tool .stage-card.status-running {
+  background: #f0f9ff;
+  border-color: #0284c7;
+}
+
+[data-theme='itest-light'] .final-config-tool .badge-success {
+  background: #047857;
+  color: #ffffff;
+}
+
+[data-theme='itest-light'] .final-config-tool .badge-error {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+[data-theme='itest-light'] .final-config-tool .badge-primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+[data-theme='itest-light'] .final-config-tool .badge-warning {
+  background: #92400e;
+  color: #ffffff;
+}
 </style>
