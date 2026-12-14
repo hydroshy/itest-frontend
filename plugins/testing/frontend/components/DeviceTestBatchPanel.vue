@@ -163,7 +163,7 @@
             v-model="filterItemCode"
             class="select select-sm select-bordered w-full font-mono text-xs font-bold bg-base-100"
             :disabled="!selectedSoNumber || loadingDevices || itemCodeOptions.length === 0"
-            @change="loadAvailableDevicesForSo(selectedSoNumber.trim())"
+            @change="onItemCodeChange"
           >
             <option value="" disabled>{{ selectedSoNumber ? 'Chọn ITEM_CODE' : 'Chọn SO_NUMBER trước' }}</option>
             <option v-for="code in itemCodeOptions" :key="code" :value="code">{{ code }}</option>
@@ -1008,6 +1008,31 @@ async function onSoChange() {
   }
 
   // Load candidate devices for this SO
+  await loadAvailableDevicesForSo(cleanSo);
+}
+
+async function onItemCodeChange() {
+  if (isTesting.value) return;
+  const cleanSo = selectedSoNumber.value.trim();
+  const so = sosList.value.find((s) => (s.soNumber || '').trim().toLowerCase() === cleanSo.toLowerCase());
+  const batches = Array.isArray(so?.testBatches) ? so.testBatches : [];
+  const itemCode = filterItemCode.value.trim().toUpperCase();
+  const batch = batches.find((candidate: any) =>
+    String(candidate.itemCode || candidate.item_code || '').trim().toUpperCase() === itemCode
+  ) || batches[0];
+
+  selectedBatchId.value = batch?.batchId || batch?.id || '';
+  selectedBatchConfig.value = batch || null;
+  selectedDevices.value = [];
+  selectedAvailableRows.value = [];
+  filterFwVersion.value = batch?.fwVersion || batch?.fw_version || '';
+  maxAllowedDevices.value = batch?.deviceCount || batch?.maxDevices || 5;
+  if (batch?.flowDurationSeconds) {
+    totalDurationSeconds.value = batch.flowDurationSeconds;
+    remainingSeconds.value = batch.flowDurationSeconds;
+  }
+  updateTabulatorData();
+  if (selectedBatchId.value) fetchBatchDetail(selectedBatchId.value);
   await loadAvailableDevicesForSo(cleanSo);
 }
 
