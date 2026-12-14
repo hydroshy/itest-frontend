@@ -159,12 +159,15 @@
               ITEM_CODE
             </span>
           </label>
-          <input
-            :value="filterItemCode || '—'"
-            type="text"
-            readonly
-            class="input input-sm input-bordered w-full font-mono text-xs font-bold bg-base-300/40 border-base-300 text-base-content cursor-not-allowed"
-          />
+          <select
+            v-model="filterItemCode"
+            class="select select-sm select-bordered w-full font-mono text-xs font-bold bg-base-100"
+            :disabled="!selectedSoNumber || loadingDevices || itemCodeOptions.length === 0"
+            @change="loadAvailableDevicesForSo(selectedSoNumber.trim())"
+          >
+            <option value="" disabled>{{ selectedSoNumber ? 'Chọn ITEM_CODE' : 'Chọn SO_NUMBER trước' }}</option>
+            <option v-for="code in itemCodeOptions" :key="code" :value="code">{{ code }}</option>
+          </select>
         </div>
 
         <!-- FW_VERSION riêng biệt - 3 cols -->
@@ -707,6 +710,22 @@ const uniqueSoNumbers = computed(() => {
     if (s.soNumber && s.soNumber.trim()) set.add(s.soNumber.trim());
   });
   return Array.from(set);
+});
+
+const itemCodeOptions = computed(() => {
+  const so = sosList.value.find((s) => (s.soNumber || '').trim().toLowerCase() === selectedSoNumber.value.trim().toLowerCase());
+  const batches = Array.isArray(so?.testBatches) ? so.testBatches : [];
+  const codes = new Set<string>();
+  for (const batch of batches) {
+    const code = String(batch.itemCode || batch.item_code || '').trim();
+    if (code) codes.add(code);
+  }
+  for (const device of availableDevices.value) {
+    const code = String(device.itemCode || device.raw?.itemCode || device.raw?.item_code || '').trim();
+    if (code && code !== '—') codes.add(code);
+  }
+  if (filterItemCode.value && !codes.has(filterItemCode.value)) codes.add(filterItemCode.value);
+  return Array.from(codes);
 });
 
 const activeBatchDisplayName = computed(() => {
