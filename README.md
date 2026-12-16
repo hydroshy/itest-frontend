@@ -2,7 +2,7 @@
 
 **Vue 3 (Composition API) + Vite 6 + Pinia + Vue Router 4 + Tailwind/daisyUI** — giao diện người dùng của hệ sinh thái **ITEST Platform**, đóng gói dưới dạng container Nginx độc lập.
 
-Shell hoàn toàn decoupled với `itest-system` (NestJS): không import mã nguồn backend, chỉ gọi API qua `/api/*` (Vite proxy khi chạy dev, Nginx proxy khi chạy Docker). Các phân hệ nghiệp vụ (decoder, device, memmap, testing, …) được cung cấp dưới dạng **plugin frontend** được đồng bộ từ `itest-plugins` và đăng ký vào shell lúc build.
+Shell hoàn toàn decoupled với `itest-system` (NestJS): không import mã nguồn backend, chỉ gọi API qua `/api/*` (Vite proxy khi chạy dev, Nginx proxy khi chạy Docker). Các phân hệ nghiệp vụ (decoder, device, memmap, testing, …) được cung cấp dưới dạng **plugin frontend** trong `plugins/` và đăng ký vào shell lúc build (phần lớn nằm sẵn trong repo này; xem §5 để biết nguồn thật của từng plugin).
 
 ---
 
@@ -24,7 +24,7 @@ Shell hoàn toàn decoupled với `itest-system` (NestJS): không import mã ngu
 
 | Repo | Quan hệ với repo này |
 |---|---|
-| [`itest-plugins`](../itest-plugins) | Nguồn của 11 plugin trong `plugins/` (phần `frontend/` + manifest). Xem [README itest-plugins](../itest-plugins/README.md) để biết cấu trúc plugin và lifecycle backend. |
+| [`itest-plugins`](../itest-plugins) | Nguồn **backend** của phần lớn plugin; chỉ 1 plugin (`lorawan-chirpstack`) có phần `frontend/` để sync. Xem [README itest-plugins](../itest-plugins/README.md) để biết cấu trúc plugin và lifecycle backend. |
 | [`itest-system`](../itest-system) | Backend NestJS phục vụ `/api/*`. Shell không đọc mã nguồn backend; hợp đồng dữ liệu nằm ở các endpoint `/api/v1/*`. |
 | [`itest-database`](../itest-database) | Schema PostgreSQL mà backend dùng; shell không kết nối DB trực tiếp. |
 | [`itest-ops-agent`](../itest-ops-agent) | Công cụ vận hành (cổng 3099) tách biệt; shell không gọi tới. |
@@ -174,21 +174,23 @@ Xác thực: token lưu ở `localStorage` khóa `itest_token`, gắn `Authoriza
 
 ## 5. Plugin frontend
 
-`plugins/` hiện có **11 plugin** (đồng bộ từ `itest-plugins/plugins`), mỗi plugin gồm `plugin.json` + `frontend/index.ts`:
+`plugins/` hiện có **11 plugin**, mỗi plugin gồm `plugin.json` + `frontend/index.ts`:
 
-| # | Plugin id | Tên hiển thị | Version |
-|---|---|---|---|
-| 1 | `decoder` | decoder | 1.0.0 |
-| 2 | `device` | DEVICE MANAGEMENT | 1.0.0 |
-| 3 | `device-payload` | DEVICE PAYLOAD | 1.0.0 |
-| 4 | `device-traceability` | DEVICE TRACEABILITY | 1.0.0 |
-| 5 | `dis-manager` | DIS Odoo Integration | 1.0.0 |
-| 6 | `final-config` | FINAL CONFIG | 1.0.0 |
-| 7 | `lorawan-chirpstack` | CHIRPSTACK | 1.0.0 |
-| 8 | `memmap-manager` | MEMMAP PAYLOAD | 1.0.0 |
-| 9 | `preconfig-manager` | PRECONFIG MANAGER | 1.0.0 |
-| 10 | `rd-testing` | RD TESTING | 1.0.0 |
-| 11 | `testing` | TESTING | 1.1.0 |
+| # | Plugin id | Tên hiển thị | Version | Nguồn |
+|---|---|---|---|---|
+| 1 | `decoder` | decoder | 1.0.0 | frontend-only trong repo này |
+| 2 | `device` | DEVICE MANAGEMENT | 1.0.0 | frontend-only trong repo này (`itest-plugins/plugins/device` chỉ có backend) |
+| 3 | `device-payload` | DEVICE PAYLOAD | 1.0.0 | frontend-only trong repo này |
+| 4 | `device-traceability` | DEVICE TRACEABILITY | 1.0.0 | frontend-only trong repo này |
+| 5 | `dis-manager` | DIS Odoo Integration | 1.0.0 | frontend-only trong repo này |
+| 6 | `final-config` | FINAL CONFIG | 1.0.0 | frontend-only trong repo này |
+| 7 | `lorawan-chirpstack` | CHIRPSTACK | 1.0.0 | **đồng bộ được** từ `itest-plugins/plugins/lorawan-chirpstack/frontend` |
+| 8 | `memmap-manager` | MEMMAP PAYLOAD | 1.0.0 | frontend-only trong repo này |
+| 9 | `preconfig-manager` | PRECONFIG MANAGER | 1.0.0 | frontend-only trong repo này |
+| 10 | `rd-testing` | RD TESTING | 1.0.0 | frontend-only trong repo này |
+| 11 | `testing` | TESTING | 1.1.0 | frontend-only trong repo này |
+
+> **Quan trọng — nguồn thật của 11 plugin:** chỉ **1/11** plugin (`lorawan-chirpstack`) có thư mục `frontend/` trong `itest-plugins/plugins`; 10 plugin còn lại **chỉ tồn tại trong repo này** (`find` toàn hệ sinh thái không tìm thấy thư mục tương ứng). Vì vậy `pnpm run plugins:sync` chỉ đồng bộ được 1 plugin, còn 10 plugin kia là **frontend-only nằm trong `itest-frontend`** (backend của chúng nằm ở `itest-plugins` với id khác, ví dụ `final-config` ↔ `final-config-manager`). Đã đo bằng `PLUGINS_SOURCE_DIR=../itest-plugins/plugins pnpm run plugins:sync` → `Synced: 1, Skipped backend-only: 30`.
 
 Luồng khởi động (`src/main.ts` → `src/stores/plugin.ts`):
 
