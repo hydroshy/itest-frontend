@@ -267,7 +267,18 @@ SDK_EXIT=0
 - `pnpm --filter @itest/frontend-sdk build` chạy được nhưng tạo diff trong `packages/frontend-sdk/dist/types.d.ts` (bản `dist` đang commit thiếu `FrontendFeatureDefinition`/`features` so với `src`) → cần build lại và commit `dist` (CON-15).
 - **Chưa có test tự động (TST-03):** `package.json` không có script `test`, không có vitest, không có file `*.spec.*` / `*.test.*` nào trong repo. Vì vậy repo này chưa có "100% tests pass" để dẫn; mọi thay đổi hiện được kiểm chứng bằng `vue-tsc` (trong `pnpm run build`) và build thành công.
 - Lưu ý khi verify: repo **không có `.gitignore`** và `node_modules/` (44.573 file) cùng `dist/` đang được commit vào git → `pnpm install` làm `git status` bẩn hàng nghìn file. Nên dùng `git status --short | grep -v node_modules` hoặc làm việc trên clone sạch.
-- Trên clone sạch, chạy `CI=true pnpm install --frozen-lockfile` (không có TTY thì pnpm abort với `ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`). Nếu `pnpm --filter @itest/frontend-sdk build` báo `sh: 1: tsc: Permission denied`, đó là hệ quả của `node_modules` cũ được commit mất bit `+x` (BLD-16), không phải lỗi logic repo — chạy `chmod +x packages/frontend-sdk/node_modules/.bin/tsc` rồi build lại.
+- Trên clone sạch, chạy `CI=true pnpm install --frozen-lockfile` (không có TTY thì pnpm abort với `ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`). Sau khi `pnpm install` tạo lại `node_modules`, `pnpm --filter @itest/frontend-sdk build` chạy bình thường. Nếu bạn dùng lại `node_modules` cũ đã commit (mất bit `+x`) mà không cài lại thì sẽ gặp `sh: 1: tsc: Permission denied` — đó là hệ quả của CON-14/BLD-16, không phải lỗi logic repo; chạy `chmod +x packages/frontend-sdk/node_modules/.bin/tsc` rồi build lại.
+- Kết quả trên **clone sạch** (đã chạy lại để đối chiếu):
+
+```text
+$ git clone --branch docs/readme-refresh <repo> && cd <clone>
+$ CI=true pnpm install --frozen-lockfile   → Done in 14.9s using pnpm v10.34.10   INSTALL=0
+$ pnpm run plugins:generate                 → ... with 11 frontend plugin(s).       GEN=0
+$ pnpm run build                            → ✓ built in 16.79s                     BUILD=0
+$ pnpm --filter @itest/frontend-sdk build   → tsc                                    SDK=0
+```
+
+- Lưu ý: sau khi build, `git status --short` trên clone sạch vẫn hiện **32.634** dòng (do `node_modules/` + `dist/` đã được commit — CON-07/CON-14) và `packages/frontend-sdk/dist/types.d.ts` bị đổi 13 dòng (CON-15). Đây là bằng chứng trực tiếp cho 2 issue đó, không phải lỗi của PR tài liệu.
 
 ---
 
