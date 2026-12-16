@@ -1,102 +1,293 @@
-# ITEST Frontend Shell (Vue 3 Modular Architecture)
+# ITEST Frontend Shell
 
-Repository giao diện Frontend độc lập thuộc hệ sinh thái **ITEST Platform (Enterprise IoT & Automation)**. Được tách rời hoàn toàn khỏi `itest-system` (NestJS backend), hỗ trợ kiến trúc plugin toàn diện (Full-stack plugins), cơ chế build-time Vite plugin registry generator, bảo vệ giao diện chống lỗi theo chuẩn SOP `CModuleBoundary`, và đóng gói Docker container Nginx độc lập.
+**Vue 3 (Composition API) + Vite 6 + Pinia + Vue Router 4 + Tailwind/daisyUI** — giao diện người dùng của hệ sinh thái **ITEST Platform**, đóng gói dưới dạng container Nginx độc lập.
 
----
-
-## 🚀 Tính Năng Chính
-
-- **Độc Lập & Nhẹ Nhàng**: Hoàn toàn tách biệt khỏi mã nguồn backend NestJS. Chạy trên Vue 3 (Composition API), Vite 6, Pinia, Vue Router 4, Element Plus.
-- **Frontend Plugin SDK (`@itest/frontend-sdk`)**: Chuẩn hóa hợp đồng tương tác giữa Shell và các plugin mở rộng (Route, Menu Sidebar, Dashboard Widgets, Extension Slots, EventBus, API Client).
-- **Build-time Plugin Registry Generator**: Tự động phát hiện các plugin có phần frontend, kiểm tra tương thích phiên bản SDK, sinh mã TypeScript `src/generated/plugin-registry.ts` mà không cần chỉnh sửa thủ công vào `App.vue` hay `main.ts`.
-- **Phòng Vệ Giao Diện (Defensive Rendering SOP)**: Bọc toàn diện `CModuleBoundary` cho router-view và từng widget, đăng ký `app.config.errorHandler` toàn cục, ngăn chặn triệt để lỗi của một plugin làm sập toàn bộ ứng dụng (chống kẹt trắng trang, có nút Retry phục hồi).
-- **Hỗ Trợ Full-Stack Plugin Đơn Vị**: Hỗ trợ cấu trúc plugin chứa cả `backend/` (NestJS) và `frontend/` (Vue 3) được quản lý chung một repo (`itest-plugins/plugins`), nhưng được build độc lập và chính xác bởi từng hệ thống.
-- **Docker Production Ready**: Cung cấp multi-stage Dockerfile và cấu hình Nginx tối ưu hóa SPA fallback, gzip compression và proxy chuyển tiếp `/api` đến backend container trên cùng mạng Docker `itest-network`.
+Shell hoàn toàn decoupled với `itest-system` (NestJS): không import mã nguồn backend, chỉ gọi API qua `/api/*` (Vite proxy khi chạy dev, Nginx proxy khi chạy Docker). Các phân hệ nghiệp vụ (decoder, device, memmap, testing, …) được cung cấp dưới dạng **plugin frontend** được đồng bộ từ `itest-plugins` và đăng ký vào shell lúc build.
 
 ---
 
-## 📂 Cấu Trúc Thư Mục
+## 1. Vai trò trong hệ sinh thái
+
+```text
+                 ┌────────────────────────────────────────────┐
+   trình duyệt ──►   itest_frontend_shell  (repo này)          │
+                 │   Nginx :80  ──/api/──►  itest_core_backend :3000
+                 │   Vue 3 SPA  (build-time plugin registry)   │
+                 └───────────────┬────────────────────────────┘
+                                 │ plugins:update (copy frontend/ + manifest)
+                                 ▼
+                        itest-plugins/plugins/*   (nguồn plugin frontend + backend)
+                                 │
+   itest-system  ──► NestJS API :3000  ──►  itest-database (PostgreSQL 17)
+   itest-ops-agent ──► công cụ vận hành :3099 (không được shell gọi trực tiếp)
+```
+
+| Repo | Quan hệ với repo này |
+|---|---|
+| [`itest-plugins`](../itest-plugins) | Nguồn của 11 plugin trong `plugins/` (phần `frontend/` + manifest). Xem [README itest-plugins](../itest-plugins/README.md) để biết cấu trúc plugin và lifecycle backend. |
+| [`itest-system`](../itest-system) | Backend NestJS phục vụ `/api/*`. Shell không đọc mã nguồn backend; hợp đồng dữ liệu nằm ở các endpoint `/api/v1/*`. |
+| [`itest-database`](../itest-database) | Schema PostgreSQL mà backend dùng; shell không kết nối DB trực tiếp. |
+| [`itest-ops-agent`](../itest-ops-agent) | Công cụ vận hành (cổng 3099) tách biệt; shell không gọi tới. |
+
+Tài liệu phát triển plugin frontend: [`docs/AI-AGENT-PLUGIN-DEV-GUIDE.md`](./docs/AI-AGENT-PLUGIN-DEV-GUIDE.md) và bộ skill thiết kế UI trong [`docs/skills/daisyui-itest/`](./docs/skills/daisyui-itest/SKILL.md) (`SKILL.md` + `references/components-cheatsheet.md`, `theming-and-tokens.md`, `ui-templates.md`).
+
+---
+
+## 2. Yêu cầu môi trường
+
+| Thành phần | Phiên bản | Nguồn |
+|---|---|---|
+| Node.js | 20.x hoặc 22.x (Dockerfile dùng `node:22-alpine`) | `Dockerfile:4` |
+| pnpm | 10.x (lockfile `lockfileVersion: '9.0'`; `.npmrc` dùng cú pháp `only-built-dependencies[]` của pnpm 10) | `pnpm-lock.yaml:1`, `.npmrc` |
+| Trình duyệt | Hỗ trợ ES2022 | `tsconfig.json` (`target: ES2022`) |
+
+Repo là pnpm workspace 2 package: `.` (shell) và `packages/*` (`@itest/frontend-sdk`) — xem `pnpm-workspace.yaml`.
+
+`.npmrc` bật `shamefully-hoist=true` và cho phép postinstall của `esbuild`, `vue-demi`; `package.json` khai báo tương ứng trong `pnpm.onlyBuiltDependencies`.
+
+Cài pnpm nếu máy chưa có:
+
+```bash
+npm i -g pnpm@10
+# hoặc: corepack enable && corepack prepare pnpm@latest --activate
+```
+
+---
+
+## 3. Cấu trúc thư mục
+
+Cây dưới đây chỉ liệt kê những gì có thật trong repo (đối chiếu bằng `ls`/`find`):
 
 ```text
 itest-frontend/
 ├── packages/
-│   └── frontend-sdk/                 # @itest/frontend-sdk (Types, EventBus, Context, Registry)
+│   └── frontend-sdk/              # @itest/frontend-sdk (v1.0.0): types, events, permissions, context, registry
+│       ├── src/                   # context.ts, events.ts, index.ts, permissions.ts, registry.ts, types.ts
+│       ├── dist/                  # build output của SDK, được commit vào git
+│       └── package.json           # script "build": "tsc"
 ├── scripts/
-│   ├── sync-plugins.ts               # Tự động quét và đồng bộ frontend từ itest-plugins
-│   └── generate-plugin-registry.ts   # Quét plugins/, kiểm tra manifest & sinh plugin-registry.ts
+│   ├── sync-plugins.ts            # copy phần frontend từ itest-plugins/plugins vào plugins/
+│   └── generate-plugin-registry.ts# quét plugins/, validate manifest, sinh src/generated/plugin-registry.ts
 ├── src/
-│   ├── api/                          # Axios Client, Auth Interceptor, Plugin API Adapter
-│   ├── components/shared/            # CModuleBoundary.vue (Global Error Boundary)
-│   ├── generated/                    # plugin-registry.ts (Autogenerated build artifact)
-│   ├── layouts/                      # MainLayout.vue (Dynamic Sidebar), AuthLayout.vue
-│   ├── plugin-system/                # SDK Loader, Plugin Manager
-│   ├── router/                       # Vue Router 4 & Dynamic Route Guard
-│   ├── stores/                       # Pinia Stores (auth.ts, plugin.ts)
-│   ├── views/                        # Core Views (Login, Dashboard, Plugins, NotFound)
-│   ├── App.vue                       # Root Component bọc bởi CModuleBoundary
-│   ├── main.ts                       # Entrypoint khởi tạo Vue App & Global Error Handler
+│   ├── api/                       # client.ts (Axios instance + interceptors + pluginApiAdapter), httpClient.ts
+│   ├── assets/                    # tailwind.css, cyber-theme.css, itest-theme.css + itest-theme/*.css (15 file)
+│   ├── components/shared/         # CModuleBoundary.vue + CtosGlitchOverlay, CyberConfirmModal, CyberIcon,
+│   │                              # CyberToastContainer, UserProfileModal
+│   ├── composables/               # useTheme.ts, useCtosTransition.ts
+│   ├── cyber/                     # hud.ts
+│   ├── generated/
+│   │   ├── plugin-registry.ts     # AUTOGENERATED bởi scripts/generate-plugin-registry.ts — không sửa tay
+│   │   └── plugin-metadata.ts     # catalog permission/menu cho Role Wizard — SỬA TAY (không có script sinh)
+│   ├── layouts/                   # AuthLayout.vue, MainLayout.vue
+│   │   └── components/            # LayoutNavbar.vue, LayoutSidebar.vue, ThemeToggle.vue
+│   ├── plugin-system/sdk/index.ts # re-export từ packages/frontend-sdk/src/index (1 dòng)
+│   ├── router/index.ts            # route tĩnh + guard xác thực
+│   ├── services/                  # cyberToast.ts, cyberConfirm.ts
+│   ├── stores/                    # auth.ts, plugin.ts (loader plugin: register → enable → mount route động)
+│   ├── utils/patchTabulator.ts
+│   ├── views/                     # auth/LoginView, dashboard/, menu/, plugins/, roles/, users/, system/NotFoundView (15 file .vue)
+│   ├── App.vue                    # <CModuleBoundary module-name="RouterView"><router-view/></CModuleBoundary>
+│   ├── main.ts                    # bootstrap: theme → errorHandler → pinia → pluginStore.initializePlugins → router → mount
 │   └── vite-env.d.ts
-├── plugins/                          # Thư mục đồng bộ frontend của các plugin
-├── docs/                             # Hướng dẫn chi tiết dành cho AI Agent & Developers
-├── Dockerfile                        # Multi-stage Docker build (Node.js 22 -> Nginx 1.27)
-├── nginx.conf                        # Cấu hình Nginx reverse proxy & SPA routing
-├── docker-compose.yml                # Khởi chạy frontend container độc lập
-├── package.json
-└── vite.config.ts
+├── plugins/                       # 11 plugin frontend đã sync (xem §5)
+├── docs/
+│   ├── AI-AGENT-PLUGIN-DEV-GUIDE.md
+│   └── skills/daisyui-itest/      # SKILL.md + references/
+├── public/                        # favicon.png, README.md
+├── dist/                          # build output được commit vào git
+├── Dockerfile                     # multi-stage node:22-alpine → nginx:1.27-alpine
+├── docker-compose.yml             # service frontend, cổng ${FRONTEND_PORT:-8080}:80
+├── nginx.conf                     # SPA fallback, gzip, /health, proxy /api/ → itest_core_backend:3000
+├── vite.config.ts                 # port 5173 (dev) / 8080 (preview), alias @ và @itest/frontend-sdk
+├── tailwind.config.js, postcss.config.js
+├── tsconfig.json, tsconfig.tsbuildinfo
+├── pnpm-workspace.yaml, pnpm-lock.yaml, .npmrc
+├── index.html, package.json, README.md
+└── .env.example, .dockerignore, .font-awesome.md
 ```
+
+> Lưu ý về `src/generated/`: chỉ `plugin-registry.ts` là file sinh tự động. `plugin-metadata.ts` là catalog RBAC sửa tay — xem known issue CON-07.
 
 ---
 
-## 🛠️ Hướng Dẫn Cài Đặt & Phát Triển
+## 4. Cài đặt & chạy local
 
-### 1. Yêu Cầu Môi Trường
-- **Node.js**: v20.x hoặc v22.x+
-- **pnpm**: v9.x hoặc v10.x+ (`corepack enable && corepack prepare pnpm@latest --activate`)
+Các script thật trong `package.json`:
 
-### 2. Cài Đặt Phụ Thuộc & Build SDK
+| Script | Lệnh | Việc làm |
+|---|---|---|
+| `dev` | `tsx scripts/generate-plugin-registry.ts && vite` | sinh registry rồi chạy Vite dev server |
+| `build` | `tsx scripts/generate-plugin-registry.ts && vue-tsc -b && vite build` | sinh registry, type-check, build production vào `dist/` |
+| `preview` | `vite preview` | xem bản build ở cổng 8080 |
+| `plugins:sync` | `tsx scripts/sync-plugins.ts` | copy phần frontend từ `itest-plugins/plugins` (hoặc nguồn khác) vào `plugins/` |
+| `plugins:generate` | `tsx scripts/generate-plugin-registry.ts` | chỉ sinh lại `src/generated/plugin-registry.ts` |
+| `plugins:update` | `plugins:sync` + `plugins:generate` | đồng bộ plugin và sinh registry |
+
+> Không có script `sdk:build` trong `package.json`. SDK `@itest/frontend-sdk` **không cần build** để chạy dev/build shell vì `vite.config.ts` và `tsconfig.json` đều alias `@itest/frontend-sdk` trực tiếp vào `packages/frontend-sdk/src/index.ts`; `packages/frontend-sdk/dist` đã được commit sẵn. Muốn build riêng SDK thì dùng:
+
 ```bash
-# Cài đặt toàn bộ dependencies trong workspace
+pnpm --filter @itest/frontend-sdk build   # chạy "tsc" trong packages/frontend-sdk
+```
+
+### 4.1 Cài đặt và chạy dev
+
+```bash
 pnpm install
-
-# Biên dịch Frontend Plugin SDK
-pnpm run sdk:build
-```
-
-### 3. Đồng Bộ Plugin & Sinh Registry
-```bash
-# Quét thư mục ../itest-plugins/plugins, đồng bộ các plugin có frontend và tạo registry
-pnpm run plugins:update
-```
-
-### 4. Chạy Môi Trường Phát Triển
-```bash
 pnpm run dev
 ```
-Giao diện sẽ chạy tại `http://localhost:5173`. Mọi request `/api/*` sẽ được Vite proxy tự động về `http://localhost:3000`.
 
-### 5. Biên Dịch Bản Build Production
+- Dev server: `http://localhost:5173` (`vite.config.ts`, `server.port = 5173`, `host 0.0.0.0`).
+- Mọi request `/api` được proxy tới `VITE_BACKEND_URL` hoặc mặc định `http://localhost:3000`.
+
+### 4.2 Đồng bộ plugin & build production
+
 ```bash
-pnpm run build
+pnpm run plugins:update   # chỉ cần khi thêm/đổi plugin trong itest-plugins
+pnpm run build            # → dist/
+pnpm run preview          # xem bản build ở http://localhost:8080
 ```
-Kết quả được xuất ra thư mục `dist/` với mã nguồn tối ưu hóa, sẵn sàng deploy lên bất kỳ static server nào.
+
+`sync-plugins.ts` tìm nguồn plugin theo thứ tự: `PLUGINS_SOURCE_DIR` → `../itest-plugins/plugins` → `../itest-system/plugins` → `../../itest-plugins/plugins`; chỉ copy plugin có thư mục `frontend/` (hoặc manifest khai `frontend`), copy kèm manifest. Script **không xoá** plugin local đã bị gỡ ở nguồn (CON-08) — nếu gỡ plugin khỏi `itest-plugins`, phải xoá tay thư mục tương ứng trong `plugins/`.
+
+`generate-plugin-registry.ts` đọc manifest (`plugin.json` → `plugin-manifest.json` → `package.json`), tìm entry `frontend/index.ts` (hoặc trường `frontend`), kiểm tra tương thích SDK (`CURRENT_SDK_VERSION = 1.0.0`; chấp nhận major `1` hoặc `0`; manifest không khai `sdkVersion` được coi là tương thích), rồi sinh `src/generated/plugin-registry.ts`. Plugin lỗi/không tương thích bị bỏ qua kèm cảnh báo, không làm fail build.
+
+### 4.3 Biến môi trường
+
+| Biến | Nơi đọc | Mặc định | Ghi chú |
+|---|---|---|---|
+| `VITE_BACKEND_URL` | `vite.config.ts` (proxy `/api` cho dev & preview) | `http://localhost:3000` | Chỉ dùng lúc chạy Vite, không nhúng vào bundle |
+| `VITE_API_BASE_URL` | `src/api/client.ts` (`resolveBaseUrl()`) | `/api/v1` | Base URL của Axios client, nhúng vào bundle lúc build |
+| `PLUGINS_SOURCE_DIR` | `scripts/sync-plugins.ts` | — | Thư mục nguồn plugin thay cho `../itest-plugins/plugins` |
+| `FRONTEND_PORT` | `docker-compose.yml` | `8080` | Cổng host map vào cổng 80 của container |
+| `BACKEND_API_URL` | `docker-compose.yml` | `http://itest_core_backend:3000/api` | **Không được `nginx.conf` đọc** — proxy đang hardcode `http://itest_core_backend:3000/api/` (BLD-03) |
+
+Mẫu trong `.env.example`:
+
+```env
+VITE_BACKEND_URL=http://localhost:3000
+VITE_API_BASE_URL=/api/v1
+```
+
+Xác thực: token lưu ở `localStorage` khóa `itest_token`, gắn `Authorization: Bearer <token>` qua Axios request interceptor (`src/api/client.ts`).
 
 ---
 
-## 🐳 Triển Khai Với Docker
+## 5. Plugin frontend
 
-Frontend được đóng gói thành container Nginx độc lập, kết nối chung mạng `itest-network` với backend NestJS và cơ sở dữ liệu PostgreSQL.
+`plugins/` hiện có **11 plugin** (đồng bộ từ `itest-plugins/plugins`), mỗi plugin gồm `plugin.json` + `frontend/index.ts`:
+
+| # | Plugin id | Tên hiển thị | Version |
+|---|---|---|---|
+| 1 | `decoder` | decoder | 1.0.0 |
+| 2 | `device` | DEVICE MANAGEMENT | 1.0.0 |
+| 3 | `device-payload` | DEVICE PAYLOAD | 1.0.0 |
+| 4 | `device-traceability` | DEVICE TRACEABILITY | 1.0.0 |
+| 5 | `dis-manager` | DIS Odoo Integration | 1.0.0 |
+| 6 | `final-config` | FINAL CONFIG | 1.0.0 |
+| 7 | `lorawan-chirpstack` | CHIRPSTACK | 1.0.0 |
+| 8 | `memmap-manager` | MEMMAP PAYLOAD | 1.0.0 |
+| 9 | `preconfig-manager` | PRECONFIG MANAGER | 1.0.0 |
+| 10 | `rd-testing` | RD TESTING | 1.0.0 |
+| 11 | `testing` | TESTING | 1.1.0 |
+
+Luồng khởi động (`src/main.ts` → `src/stores/plugin.ts`):
+
+1. `bootstrap()` khởi tạo theme, gắn `app.config.errorHandler` toàn cục, đăng ký `CModuleBoundary` toàn cục.
+2. `pluginStore.initializePlugins(router)` duyệt `buildTimePlugins` trong `src/generated/plugin-registry.ts`: `registry.register(plugin)` → `registry.enable(id)` nếu `enabledByDefault !== false`; lỗi của một plugin chỉ ghi log và vào `registryDiagnostics`, không chặn shell mount.
+3. Route động được thêm vào router **trước** `app.use(router)` để `router.isReady()` nhận đủ route; nếu bootstrap lỗi hoàn toàn, `main.ts` ghi thông báo vào `#app` thay vì để trắng trang.
+4. Sidebar/menu và widget đọc từ `pluginStore.menus` / `pluginStore.widgets` (lấy từ `registry.getMenus()` / `registry.getWidgets()`).
+
+### SDK và hợp đồng plugin
+
+- Plugin frontend nói chuyện với shell **chỉ qua `@itest/frontend-sdk`** (package tại `packages/frontend-sdk`, `version 1.0.0`): `FrontendPluginDefinition`, `FrontendPluginContext`, `SimpleEventBus`, `FrontendPluginRegistry`, permission helpers, `FrontendApiClient`.
+- **Phân biệt 2 gói SDK trùng tên khác nhau (CON-03):** repo này dùng `@itest/frontend-sdk`. Trong `itest-system/packages/frontend-sdk` và `itest-plugins/packages/frontend-sdk` có gói **`@platform/frontend-sdk`** (cũng version 1.0.0, nội dung khác) — là gói legacy của shell cũ, **không dùng cho plugin viết cho repo này**. Hướng dẫn plugin (`docs/AI-AGENT-PLUGIN-DEV-GUIDE.md`) và cả 11 plugin trong `plugins/` đều import `@itest/frontend-sdk`.
+- Không được tự tạo `createApp()` trong plugin: plugin dùng chung Vue runtime, router, Pinia của shell.
+
+### Phòng vệ giao diện (defensive rendering)
+
+- `src/components/shared/CModuleBoundary.vue`: bắt lỗi bằng `onErrorCaptured`, hiển thị thông báo kèm tên module và nút **"Thử lại"** (reset state `hasError`/`errorMessage`); `return false` để lỗi không lan lên trên; phát sự kiện `error`; props `title` (mặc định "Lỗi tải mô-đun") và `moduleName` (mặc định "Plugin/Component").
+- Được bọc tại 3 chỗ: `src/App.vue` (`<CModuleBoundary module-name="RouterView">` bọc `<router-view/>`), `src/layouts/MainLayout.vue` (`moduleName="AppContent"` bọc router-view có transition), `src/views/dashboard/components/DashboardWidgetsTab.vue` (`:moduleName="\`Widget:${widget.id}\`"` cho từng widget).
+- Ngoài ra `app.config.errorHandler` (`src/main.ts`) ghi log + toast `cyberToast.error`, và `bootstrap().catch()` ghi fallback text vào `#app`.
+
+---
+
+## 6. Docker
 
 ```bash
-# Khởi động container itest-frontend
 docker compose up -d --build
 ```
 
-- Cổng truy cập mặc định: `http://localhost:8080`
-- Cấu hình Nginx tự động proxy các yêu cầu `/api/` đến container `itest_core_backend:3000`.
+- Container: `itest_frontend_shell`; cổng host `${FRONTEND_PORT:-8080}` → container `80` (`http://localhost:8080`).
+- Network: `itest-network` khai báo `external: true` → phải tồn tại trước (`docker network create itest-network`; `itest-database` compose tạo network này).
+- Nginx (`nginx.conf`): SPA fallback `try_files $uri $uri/ /index.html`, gzip, cache 1 năm cho asset tĩnh, `GET /health` → 200 `healthy`, `location /api/` → `proxy_pass http://itest_core_backend:3000/api/`.
+- Healthcheck: `wget --spider http://localhost/health` (Dockerfile và compose).
+- Image 2 stage: `node:22-alpine` build → `nginx:1.27-alpine` serve `/usr/share/nginx/html`.
+
+**Known issues Docker (không sửa trong PR tài liệu):**
+
+- **BLD-01** — `Dockerfile` gọi `RUN pnpm run sdk:build` nhưng script này không tồn tại → `docker build` fail. Build local (`pnpm run build`) không bị ảnh hưởng.
+- **BLD-02** — `Dockerfile` không `COPY` `tailwind.config.js`, `postcss.config.js`, `public/` → bản build trong container thiếu style Tailwind/daisyUI và favicon.
+- **BLD-03** — `docker-compose.yml` có `depends_on: backend` nhưng không định nghĩa service `backend`; biến `BACKEND_API_URL` không được `nginx.conf` dùng (proxy hardcode `itest_core_backend:3000`); `version: '3.8'` obsolete.
+- Môi trường verify của repo này không có Docker daemon → phần Docker **chưa được chạy thử**, chỉ đọc file.
 
 ---
 
-## 🧩 Phát Triển Plugin Mới
+## 7. Kiểm chứng
 
-Xem hướng dẫn chi tiết từng bước tại:
-👉 [Tài Liệu Hướng Dẫn Phát Triển Plugin Cho AI Agent](./docs/AI-AGENT-PLUGIN-DEV-GUIDE.md)
+Chạy thật trên sandbox (Node v26.12.1, pnpm 10.34.10 cài cục bộ):
+
+```text
+$ pnpm install --frozen-lockfile
+Scope: all 2 workspace projects
+...
+Done in 13.1s using pnpm v10.34.10
+EXIT=0
+
+$ pnpm run plugins:generate
+> itest-frontend@1.0.0 plugins:generate
+> tsx scripts/generate-plugin-registry.ts
+[RegistryGenerator] Scanning plugins directory...
+[RegistryGenerator] Successfully generated .../src/generated/plugin-registry.ts with 11 frontend plugin(s).
+GEN_EXIT=0
+
+$ pnpm run build
+...
+dist/assets/index-BqTDuTWW.js   2,778.45 kB │ gzip: 781.07 kB
+(!) Some chunks are larger than 1500 kB after minification.
+✓ built in 14.61s
+BUILD_EXIT=0
+
+$ pnpm --filter @itest/frontend-sdk build
+> @itest/frontend-sdk@1.0.0 build
+> tsc
+SDK_EXIT=0
+```
+
+- Build thành công; cảnh báo chunk > 1500 kB là cảnh báo của Vite, không phải lỗi.
+- `pnpm --filter @itest/frontend-sdk build` chạy được nhưng tạo diff trong `packages/frontend-sdk/dist/types.d.ts` (bản `dist` đang commit thiếu `FrontendFeatureDefinition`/`features` so với `src`) → cần build lại và commit `dist`, ghi ở CON-07.
+- **Chưa có test tự động (TST-03):** `package.json` không có script `test`, không có vitest, không có file `*.spec.*` / `*.test.*` nào trong repo. Vì vậy repo này chưa có "100% tests pass" để dẫn; mọi thay đổi hiện được kiểm chứng bằng `vue-tsc` (trong `pnpm run build`) và build thành công.
+- Lưu ý khi verify: repo **không có `.gitignore`** và `node_modules/` (44.573 file) cùng `dist/` đang được commit vào git → `pnpm install` làm `git status` bẩn hàng nghìn file. Nên dùng `git status --short | grep -v node_modules` hoặc làm việc trên clone sạch.
+
+---
+
+## 8. Known issues & liên kết
+
+Sổ theo dõi chung: [`../COORDINATION-issues.md`](../COORDINATION-issues.md). Các mã liên quan trực tiếp tới repo này:
+
+| Mã | Nội dung |
+|---|---|
+| BLD-01 | `Dockerfile` gọi `pnpm run sdk:build` (không tồn tại) |
+| BLD-02 | `Dockerfile` thiếu `tailwind.config.js`, `postcss.config.js`, `public/` |
+| BLD-03 | compose `depends_on: backend` không có service; `BACKEND_API_URL` không được dùng; `version` obsolete |
+| TST-03 | Chưa có test harness |
+| CON-03 | `@itest/frontend-sdk` (repo này) vs `@platform/frontend-sdk` (legacy ở `itest-system`, `itest-plugins`) |
+| CON-07 | `dist/` (và `node_modules/`) commit vào git; `plugin-metadata.ts` sửa tay cạnh file autogenerated; `packages/frontend-sdk/dist` lệch `src` |
+| CON-08 | `sync-plugins.ts` không xoá plugin local đã gỡ ở nguồn |
+| CON-01 | Không có file `LICENSE` trong repo |
+
+Tài liệu liên quan:
+
+- [`docs/AI-AGENT-PLUGIN-DEV-GUIDE.md`](./docs/AI-AGENT-PLUGIN-DEV-GUIDE.md) — hướng dẫn viết plugin frontend.
+- [`docs/skills/daisyui-itest/SKILL.md`](./docs/skills/daisyui-itest/SKILL.md) — hệ thống UI daisyUI/Tailwind của shell.
+- [`../itest-plugins/README.md`](../itest-plugins/README.md) — cấu trúc plugin, lifecycle backend, SDK dùng chung.
+- [`../itest-system/README.md`](../itest-system/README.md) — API backend mà shell gọi.
