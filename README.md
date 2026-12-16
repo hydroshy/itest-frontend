@@ -225,8 +225,8 @@ docker compose up -d --build
 
 **Known issues Docker (không sửa trong PR tài liệu):**
 
-- **BLD-01** — `Dockerfile` gọi `RUN pnpm run sdk:build` nhưng script này không tồn tại → `docker build` fail. Build local (`pnpm run build`) không bị ảnh hưởng.
-- **BLD-02** — `Dockerfile` không `COPY` `tailwind.config.js`, `postcss.config.js`, `public/` → bản build trong container thiếu style Tailwind/daisyUI và favicon.
+- **BLD-01** — `Dockerfile` gọi `RUN pnpm run sdk:build` nhưng script này không tồn tại → `docker build` fail. Build local (`pnpm run build`) không bị ảnh hưởng. **Đã tái hiện**: `pnpm run sdk:build` → `ERR_PNPM_NO_SCRIPT  Missing script: sdk:build` (exit 1). Lệnh SDK đúng là `pnpm --filter @itest/frontend-sdk build`.
+- **BLD-02** — `Dockerfile` không `COPY` `tailwind.config.js`, `postcss.config.js`, `public/` → bản build trong container thiếu style Tailwind/daisyUI và favicon. **Đã đo lường**: build trên bản sao đã xoá 3 mục này vẫn `BUILD_EXIT=0` nhưng CSS bundle giảm từ **265.174 B → 106.368 B** (mất toàn bộ utility class Tailwind/daisyUI) và `dist/` **không còn `favicon.png`** trong khi `index.html` vẫn trỏ `/favicon.png` → 404 favicon + UI mất style, không có lỗi build để phát hiện.
 - **BLD-03** — `docker-compose.yml` có `depends_on: backend` nhưng không định nghĩa service `backend`; biến `BACKEND_API_URL` không được `nginx.conf` dùng (proxy hardcode `itest_core_backend:3000`); `version: '3.8'` obsolete.
 - Môi trường verify của repo này không có Docker daemon → phần Docker **chưa được chạy thử**, chỉ đọc file.
 
