@@ -1,12 +1,10 @@
 <template>
-  <el-tooltip content="ChirpStack LoRaWAN Network Server v4" placement="bottom">
-    <div class="header-cs-badge" @click="$router.push('/plugins/lorawan-chirpstack')">
-      <el-tag type="success" size="small" effect="plain" class="badge-tag">
-        <span class="dot"></span>
-        ChirpStack: 2 GW | 2 Dev
-      </el-tag>
-    </div>
-  </el-tooltip>
+  <div class="header-cs-badge" title="ChirpStack LoRaWAN Network Server v4" @click="$router.push('/plugins/lorawan-chirpstack')">
+    <span class="badge-tag">
+      <span class="dot"></span>
+      ChirpStack: 2 GW | 2 Dev
+    </span>
+  </div>
 </template>
 
 <style scoped>
@@ -25,6 +23,9 @@
   font-size: 11px;
   font-weight: 500;
   border-radius: 4px;
+  padding: 2px 8px;
+  color: var(--owl-teal, #14b8a6);
+  border: 1px solid rgba(20, 184, 166, 0.4);
 }
 
 .dot {

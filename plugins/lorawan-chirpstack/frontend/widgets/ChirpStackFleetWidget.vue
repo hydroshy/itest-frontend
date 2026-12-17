@@ -25,9 +25,9 @@
 
     <div class="cs-widget-footer">
       <span class="sync-time">Cập nhật: {{ lastSyncTime }}</span>
-      <el-button link type="primary" size="small" @click="$router.push('/plugins/lorawan-chirpstack')">
+      <button type="button" class="btn btn-link btn-sm" @click="$router.push('/plugins/lorawan-chirpstack')">
         Mở Console ChirpStack →
-      </el-button>
+      </button>
     </div>
   </div>
 </template>
