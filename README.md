@@ -24,7 +24,7 @@ Shell hoàn toàn decoupled với `itest-system` (NestJS): không import mã ngu
 
 | Repo | Quan hệ với repo này |
 |---|---|
-| [`itest-plugins`](../itest-plugins) | Nguồn **backend** của phần lớn plugin; chỉ 1 plugin (`lorawan-chirpstack`) có phần `frontend/` để sync. Xem [README itest-plugins](../itest-plugins/README.md) để biết cấu trúc plugin và lifecycle backend. |
+| [`itest-plugins`](../itest-plugins) | Nguồn **backend** của phần lớn plugin; **6 plugin** có phần `frontend/` để sync (decoder, device, lorawan-chirpstack, memmap-manager, preconfig-manager, testing — CON-16). Xem [README itest-plugins](../itest-plugins/README.md) để biết cấu trúc plugin và lifecycle backend. |
 | [`itest-system`](../itest-system) | Backend NestJS phục vụ `/api/*`. Shell không đọc mã nguồn backend; hợp đồng dữ liệu nằm ở các endpoint `/api/v1/*`. |
 | [`itest-database`](../itest-database) | Schema PostgreSQL mà backend dùng; shell không kết nối DB trực tiếp. |
 | [`itest-ops-agent`](../itest-ops-agent) | Công cụ vận hành (cổng 3099) tách biệt; shell không gọi tới. |
@@ -178,19 +178,19 @@ Xác thực: token lưu ở `localStorage` khóa `itest_token`, gắn `Authoriza
 
 | # | Plugin id | Tên hiển thị | Version | Nguồn |
 |---|---|---|---|---|
-| 1 | `decoder` | decoder | 1.0.0 | frontend-only trong repo này |
-| 2 | `device` | DEVICE MANAGEMENT | 1.0.0 | frontend-only trong repo này (`itest-plugins/plugins/device` chỉ có backend) |
+| 1 | `decoder` | decoder | 1.0.0 | **đồng bộ được** từ `itest-plugins/plugins/decoder/frontend` |
+| 2 | `device` | DEVICE MANAGEMENT | 1.0.0 | **đồng bộ được** từ `itest-plugins/plugins/device/frontend` |
 | 3 | `device-payload` | DEVICE PAYLOAD | 1.0.0 | frontend-only trong repo này |
 | 4 | `device-traceability` | DEVICE TRACEABILITY | 1.0.0 | frontend-only trong repo này |
 | 5 | `dis-manager` | DIS Odoo Integration | 1.0.0 | frontend-only trong repo này |
 | 6 | `final-config` | FINAL CONFIG | 1.0.0 | frontend-only trong repo này |
-| 7 | `lorawan-chirpstack` | CHIRPSTACK | 1.0.0 | **đồng bộ được** từ `itest-plugins/plugins/lorawan-chirpstack/frontend` |
-| 8 | `memmap-manager` | MEMMAP PAYLOAD | 1.0.0 | frontend-only trong repo này |
-| 9 | `preconfig-manager` | PRECONFIG MANAGER | 1.0.0 | frontend-only trong repo này |
+| 7 | `lorawan-chirpstack` | ChirpStack LoRaWAN | 1.0.0 | **đồng bộ được** — bản canonical từ `itest-plugins/plugins/lorawan-chirpstack/frontend` (CON-20) |
+| 8 | `memmap-manager` | MEMMAP PAYLOAD | 1.0.0 | **đồng bộ được** từ `itest-plugins/plugins/memmap-manager/frontend` |
+| 9 | `preconfig-manager` | PRECONFIG MANAGER | 1.0.0 | **đồng bộ được** từ `itest-plugins/plugins/preconfig-manager/frontend` |
 | 10 | `rd-testing` | RD TESTING | 1.0.0 | frontend-only trong repo này |
-| 11 | `testing` | TESTING | 1.1.0 | frontend-only trong repo này |
+| 11 | `testing` | TESTING | 1.1.0 | **đồng bộ được** từ `itest-plugins/plugins/testing/frontend` |
 
-> **Quan trọng — nguồn thật của 11 plugin:** chỉ **1/11** plugin (`lorawan-chirpstack`) có thư mục `frontend/` trong `itest-plugins/plugins`; 10 plugin còn lại **chỉ tồn tại trong repo này** (`find` toàn hệ sinh thái không tìm thấy thư mục tương ứng). Vì vậy `pnpm run plugins:sync` chỉ đồng bộ được 1 plugin, còn 10 plugin kia là **frontend-only nằm trong `itest-frontend`** (backend của chúng nằm ở `itest-plugins` với id khác, ví dụ `final-config` ↔ `final-config-manager`). Đã đo bằng `PLUGINS_SOURCE_DIR=../itest-plugins/plugins pnpm run plugins:sync` → `Synced: 1, Skipped backend-only: 30`.
+> **Nguồn của 11 plugin (sau CON-16 hướng c):** **6/11** plugin có thư mục `frontend/` trong `itest-plugins/plugins` và được `plugins:sync` đồng bộ (decoder, device, lorawan-chirpstack, memmap-manager, preconfig-manager, testing). **5/11 plugin vẫn frontend-only trong repo này**: `device-payload`, `device-traceability`, `dis-manager`, `final-config`, `rd-testing` — 3 plugin đầu có backend với **id khác** (`payload`, `traceability`, `final-config-manager`) và 2 plugin (`dis-manager`, `rd-testing`) không có backend; `device-payload`/`rd-testing` cũng chưa có permission trong `plugin-metadata.ts` (RBAC Role Wizard). Đã đo: `PLUGINS_SOURCE_DIR=../itest-plugins/plugins pnpm run plugins:sync` → `Synced: 6, Skipped backend-only: 25`; `plugins:generate` → 11 frontend plugin(s).
 
 Luồng khởi động (`src/main.ts` → `src/stores/plugin.ts`):
 
@@ -294,7 +294,7 @@ Sổ theo dõi chung: [`../COORDINATION-issues.md`](../COORDINATION-issues.md). 
 | BLD-02 | `Dockerfile` thiếu `tailwind.config.js`, `postcss.config.js`, `public/` |
 | BLD-03 | compose `depends_on: backend` không có service; `BACKEND_API_URL` không được dùng; `version` obsolete |
 | TST-03 | Chưa có test harness |
-| CON-03 | `@itest/frontend-sdk` (repo này) vs `@platform/frontend-sdk` (legacy ở `itest-system`, `itest-plugins`) |
+| CON-03 | `@itest/frontend-sdk` (repo này) vs `@platform/frontend-sdk` (legacy, orphaned sau UI-01 — CON-18, ở `itest-system` + `itest-plugins`) |
 | CON-07 | `dist/` được commit vào git; `src/generated/plugin-metadata.ts` sửa tay cạnh file autogenerated |
 | CON-08 | `sync-plugins.ts` không xoá plugin local đã gỡ ở nguồn |
 | CON-14 | Repo **không có `.gitignore`** → `node_modules/` (44.573 file) được commit vào git |

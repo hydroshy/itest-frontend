@@ -1,5 +1,6 @@
 import type { FrontendPluginDefinition } from '@itest/frontend-sdk';
 import LoRaWanChirpStackView from './views/LoRaWanChirpStackView.vue';
+import ChirpStackFleetWidget from './widgets/ChirpStackFleetWidget.vue';
 import ChirpStackHeaderBadge from './components/ChirpStackHeaderBadge.vue';
 
 export const lorawanChirpStackPlugin: FrontendPluginDefinition = {
@@ -20,7 +21,7 @@ export const lorawanChirpStackPlugin: FrontendPluginDefinition = {
       name: 'LoRaWanChirpStack',
       component: LoRaWanChirpStackView,
       meta: {
-        title: 'CHIRPSTACK',
+        title: 'ChirpStack LoRaWAN',
         icon: 'Connection',
         requiresAuth: true,
       },
@@ -28,18 +29,18 @@ export const lorawanChirpStackPlugin: FrontendPluginDefinition = {
 
     context.registerMenu({
       id: 'menu-lorawan-chirpstack',
-      title: 'CHIRPSTACK',
+      title: 'ChirpStack LoRaWAN',
       path: '/plugins/lorawan-chirpstack',
-      icon: 'tower-broadcast',
+      icon: 'Connection',
       order: 21,
-      children: [
-        {
-          id: 'chirpstack-menu-servers',
-          title: 'SERVERS',
-          path: '/plugins/lorawan-chirpstack?tab=servers',
-          icon: 'server',
-        },
-      ],
+    });
+
+    context.registerWidget({
+      id: 'widget-chirpstack-fleet',
+      title: 'ChirpStack LoRaWAN Fleet',
+      component: ChirpStackFleetWidget,
+      width: 'full',
+      order: 11,
     });
 
     context.registerExtension({

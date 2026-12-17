@@ -119,9 +119,16 @@ export function syncExternalPlugins(): PluginSyncResult[] {
         ensureDir(targetPluginDir);
         copyRecursive(frontendDir, path.join(targetPluginDir, 'frontend'));
 
-        if (manifestFile) {
+        // D39: never overwrite the shell's frontend manifest with the backend manifest.
+        // The two are different schemas (shell: id/frontend/sdkVersion/routes; backend: type/entry/ui).
+        // If the target already has any candidate manifest, keep it as-is; otherwise seed
+        // a canonical `plugin.json` (the name generate-plugin-registry.ts reads first).
+        const targetHasManifest = manifestCandidates.some((c) =>
+          fs.existsSync(path.join(targetPluginDir, c)),
+        );
+        if (manifestFile && !targetHasManifest) {
           const manifestContent = fs.readFileSync(manifestFile, 'utf-8');
-          fs.writeFileSync(path.join(targetPluginDir, path.basename(manifestFile)), manifestContent, 'utf-8');
+          fs.writeFileSync(path.join(targetPluginDir, 'plugin.json'), manifestContent, 'utf-8');
         }
       } else {
         copyRecursive(pluginSource, targetPluginDir);
