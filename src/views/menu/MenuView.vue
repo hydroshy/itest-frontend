@@ -41,24 +41,87 @@
             </button>
           </div>
 
-          <!-- Folder selection view: chỉ hiển thị card đã gán cho folder đang chọn; fallback flat-grid -->
+          <!-- Folder overview: folder cards + unassigned cards. Read-only. -->
           <div v-else class="w-full h-full min-w-0 overflow-y-auto max-w-[1560px] mx-auto py-3 px-2 sm:px-4">
-            <div
-              v-if="selectedFolderCards.length === 0"
-              class="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-[var(--owl-bg-surface)] border border-dashed border-[var(--owl-border)] my-auto"
-            >
-              <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-blue-500 mb-3" />
-              <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">Folder này chưa có thẻ nào</h3>
-              <p class="text-xs text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
-                Gán thẻ vào folder từ tab Quản lý Folder Launcher trên Bảng điều khiển.
-              </p>
-            </div>
-            <div
-              v-else
-              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full auto-rows-fr"
-            >
+            <!-- Folder child view -->
+            <template v-if="hasFolders && selectedFolder">
+              <div class="flex items-center gap-3 mb-4 px-1">
+                <button
+                  type="button"
+                  class="btn btn-xs h-9 px-3 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] text-[var(--owl-text-primary)] text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+                  aria-label="Quay lại tất cả folder"
+                  @click="backToFolders"
+                >
+                  <font-awesome-icon :icon="['fas', 'arrow-left']" />
+                  Tất cả folder
+                </button>
+                <h2 class="text-sm font-bold font-display text-[var(--owl-text-primary)] flex items-center gap-2">
+                  <font-awesome-icon :icon="['fas', 'folder-open']" class="text-blue-500" />
+                  {{ selectedFolder.name }}
+                  <span class="text-[10px] font-mono font-semibold text-[var(--owl-text-secondary)]">({{ selectedFolderCards.length }})</span>
+                </h2>
+              </div>
+
+              <div
+                v-if="selectedFolderCards.length === 0"
+                class="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-[var(--owl-bg-surface)] border border-dashed border-[var(--owl-border)]"
+              >
+                <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-blue-500 mb-3" />
+                <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">Folder này chưa có thẻ nào</h3>
+                <p class="text-xs text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
+                  Gán thẻ vào folder từ tab Quản lý Folder Launcher trên Bảng điều khiển.
+                </p>
+              </div>
+              <div
+                v-else
+                class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full auto-rows-fr"
+              >
+                <MenuCardItem
+                  v-for="card in selectedFolderCards"
+                  :key="card.id"
+                  :card="card"
+                  @navigate="navigateTo"
+                  @contextmenu="handleContextMenu"
+                />
+              </div>
+            </template>
+
+            <!-- Folder overview -->
+            <template v-else-if="hasFolders">
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full auto-rows-fr">
+                <button
+                  v-for="folder in folderStore.folders.value"
+                  :key="folder.id"
+                  type="button"
+                  class="bg-[var(--owl-bg-surface)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] hover:border-blue-500/50 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 min-h-[112px] w-full max-w-[360px] mx-auto"
+                  :aria-label="`Mở folder ${folder.name}, ${folderCardCount(folder.id)} thẻ`"
+                  @click="openFolder(folder.id)"
+                >
+                  <div class="w-11 h-11 rounded-2xl bg-blue-600/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl mb-2.5 shrink-0">
+                    <font-awesome-icon :icon="['fas', 'folder-open']" />
+                  </div>
+                  <h3 class="text-xs sm:text-sm font-semibold font-display text-[var(--owl-text-primary)] line-clamp-2 px-2 leading-snug">
+                    {{ folder.name }}
+                  </h3>
+                  <span class="text-[10px] font-mono font-semibold text-[var(--owl-text-secondary)] mt-1">
+                    {{ folderCardCount(folder.id) }} thẻ
+                  </span>
+                </button>
+
+                <MenuCardItem
+                  v-for="card in uncategorizedCards"
+                  :key="card.id"
+                  :card="card"
+                  @navigate="navigateTo"
+                  @contextmenu="handleContextMenu"
+                />
+              </div>
+            </template>
+
+            <!-- No folders: flat-grid fallback -->
+            <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full h-full auto-rows-fr">
               <MenuCardItem
-                v-for="card in selectedFolderCards"
+                v-for="card in paginatedCards"
                 :key="card.id"
                 :card="card"
                 @navigate="navigateTo"
@@ -71,7 +134,7 @@
 
     <!-- Pagination Controls - Compact Bar fixed at bottom -->
     <div
-      v-if="!loading && !folderSelection && totalPages > 1"
+      v-if="!loading && !hasFolders && totalPages > 1"
       class="flex flex-wrap items-center justify-between gap-3 py-2 px-4 sm:px-6 bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] rounded-xl shrink-0 mt-1"
     >
       <div class="text-xs font-semibold text-[var(--owl-text-secondary)]">
@@ -677,11 +740,33 @@ const paginatedCards = computed(() => {
   return filteredCards.value.slice(start, start + cardsPerPage.value);
 });
 
+const hasFolders = computed(() => folderStore.folders.value.length > 0);
+
+const selectedFolder = computed(() =>
+  folderStore.folders.value.find((f) => f.id === folderSelection.value) || null
+);
+
 const selectedFolderCards = computed(() => {
   const id = folderSelection.value;
-  if (!id) return paginatedCards.value; // fallback flat-grid khi chưa chọn folder
+  if (!id) return [];
   return filteredCards.value.filter((c) => folderStore.cardFolderId(c.id) === id);
 });
+
+const uncategorizedCards = computed(() =>
+  filteredCards.value.filter((c) => !folderStore.cardFolderId(c.id))
+);
+
+function folderCardCount(folderId: string): number {
+  return filteredCards.value.filter((c) => folderStore.cardFolderId(c.id) === folderId).length;
+}
+
+function openFolder(folderId: string) {
+  folderSelection.value = folderId;
+}
+
+function backToFolders() {
+  folderSelection.value = null;
+}
 
 const categoryCounts = computed(() => {
   const all = cards.value.length;
