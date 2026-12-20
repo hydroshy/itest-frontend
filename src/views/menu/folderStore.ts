@@ -9,6 +9,19 @@ export interface MenuFolder {
   id: string;
   name: string;
   createdAt: number;
+  viewPermission?: string;
+}
+
+/** Mỗi folder có đúng một view-permission; key do shell sinh, admin chỉ bật/tắt gán. */
+export function folderViewPermission(folderId: string): string {
+  return `menu:folder:${folderId}:view`;
+}
+
+/** Fail-closed: thiếu permission hoặc không có viewPermission thì user thường không thấy. */
+export function canViewFolder(folder: MenuFolder, isAdmin: boolean, permissions: string[]): boolean {
+  if (isAdmin || permissions.includes('*')) return true;
+  if (!folder.viewPermission) return false;
+  return permissions.includes(folder.viewPermission);
 }
 
 interface FolderState {
@@ -26,7 +39,14 @@ function readState(storage: FolderStorage, key: string): FolderState {
     if (!raw) return emptyState();
     const parsed = JSON.parse(raw);
     const folders = Array.isArray(parsed?.folders)
-      ? parsed.folders.filter((f: any) => f && typeof f.id === 'string' && typeof f.name === 'string')
+      ? parsed.folders
+          .filter((f: any) => f && typeof f.id === 'string' && typeof f.name === 'string')
+          .map((f: any) => ({
+            id: f.id,
+            name: f.name,
+            createdAt: typeof f.createdAt === 'number' ? f.createdAt : 0,
+            ...(typeof f.viewPermission === 'string' && f.viewPermission ? { viewPermission: f.viewPermission } : {}),
+          }))
       : [];
     const cardFolderIds =
       parsed?.cardFolderIds && typeof parsed.cardFolderIds === 'object' && !Array.isArray(parsed.cardFolderIds)
@@ -109,6 +129,14 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
     persist();
   }
 
+  function setViewPermission(id: string, permission: string | null) {
+    const folder = state.value.folders.find((f) => f.id === id);
+    if (!folder) return;
+    if (permission && permission.trim()) folder.viewPermission = permission.trim();
+    else delete folder.viewPermission;
+    persist();
+  }
+
   function removeFolder(id: string) {
     state.value.folders = state.value.folders.filter((f) => f.id !== id);
     for (const cardId of Object.keys(state.value.cardFolderIds)) {
@@ -136,5 +164,5 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
     return Object.keys(state.value.cardFolderIds).filter((id) => state.value.cardFolderIds[id] === folderId);
   }
 
-  return { folders, createFolder, renameFolder, removeFolder, assignCard, cardFolderId, cardsInFolder };
+  return { folders, createFolder, renameFolder, removeFolder, setViewPermission, assignCard, cardFolderId, cardsInFolder };
 }

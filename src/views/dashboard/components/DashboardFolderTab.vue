@@ -61,7 +61,21 @@
             <span class="text-[10px] font-mono font-semibold text-[var(--owl-text-secondary)]">({{ store.cardsInFolder(folder.id).length }})</span>
           </button>
 
-          <div v-if="isAdmin" class="flex items-center gap-1">
+          <div v-if="isAdmin" class="flex items-center gap-2">
+            <label
+              class="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--owl-text-secondary)] cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[var(--owl-border-focus)] rounded px-1"
+              :title="folderViewPermission(folder.id)"
+            >
+              <input
+                type="checkbox"
+                class="w-4 h-4 accent-[var(--owl-primary)]"
+                :checked="folder.viewPermission === folderViewPermission(folder.id)"
+                :aria-label="`Cho phép xem folder ${folder.name}`"
+                @change="toggleViewPermission(folder, ($event.target as HTMLInputElement).checked)"
+              />
+              Cho xem
+              <code class="hidden lg:inline font-mono text-[10px] text-[var(--owl-text-muted)]">{{ folderViewPermission(folder.id) }}</code>
+            </label>
             <button
               type="button"
               class="h-7 px-2 rounded-lg bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
@@ -149,7 +163,7 @@
         @close="editingId = undefined"
       >
         <form method="dialog" class="flex justify-end mb-1">
-          <button type="submit" class="text-[var(--owl-text-muted)] hover:text-[var(--owl-text-primary)] text-sm" aria-label="Đóng">✕</button>
+          <button type="submit" class="folder-close-btn bg-transparent text-[var(--owl-text-muted)] hover:text-[var(--owl-text-primary)] text-sm rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]" aria-label="Đóng">✕</button>
         </form>
         <h3 class="text-base font-bold font-display mb-3">{{ editingId ? 'Đổi tên folder' : 'Tạo folder mới' }}</h3>
         <form @submit.prevent="submitFolder">
@@ -178,7 +192,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { httpClient } from '@/api/client';
-import { getMenuFolderContext, type MenuFolder } from '../../menu/folderStore';
+import { getMenuFolderContext, folderViewPermission, type MenuFolder } from '../../menu/folderStore';
 
 const authStore = useAuthStore();
 const isAdmin = computed(() => authStore.isAdmin);
@@ -221,6 +235,10 @@ function submitFolder() {
     expanded.value[created.id] = true;
   }
   folderDialogRef.value?.close();
+}
+
+function toggleViewPermission(folder: MenuFolder, enabled: boolean) {
+  store.setViewPermission(folder.id, enabled ? folderViewPermission(folder.id) : null);
 }
 
 function removeFolder(folder: MenuFolder) {
@@ -266,5 +284,11 @@ onMounted(async () => {
 
 .folder-primary-btn:hover {
   background-color: var(--owl-primary-hover) !important;
+}
+
+/* Same global `dialog button[type=submit]` rule also hits the close button. */
+.folder-close-btn {
+  background-color: transparent !important;
+  border-color: transparent !important;
 }
 </style>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createMenuFolderStore, createFolderSelection, FOLDER_STORAGE_KEY, SELECTION_STORAGE_KEY } from './folderStore';
+import { createMenuFolderStore, createFolderSelection, folderViewPermission, canViewFolder, FOLDER_STORAGE_KEY, SELECTION_STORAGE_KEY } from './folderStore';
 
 class MemoryStorage {
   private data = new Map<string, string>();
@@ -97,6 +97,32 @@ function makeStore(storage = new MemoryStorage(), userId = 'u-1') {
   store.removeFolder(folder.id);
   assert.equal(selection.value, null, 'xoá folder đang chọn thì selection clear');
   console.log('✓ selection: scope user, persist, clear khi xoá folder');
+}
+
+// 8. Folder view-permission: key name, fail-closed, backward-compatible, admin/*
+{
+  const storage = new MemoryStorage();
+  const s = makeStore(storage, 'u-1');
+  const folder = s.createFolder('RBAC folder');
+  assert.equal(folderViewPermission(folder.id), `menu:folder:${folder.id}:view`);
+
+  // Folder cũ (không có viewPermission) → user thường KHÔNG thấy, admin thấy
+  assert.equal(canViewFolder(folder, false, []), false, 'fail-closed khi chưa gán permission');
+  assert.equal(canViewFolder(folder, true, []), true, 'admin thấy mọi folder');
+
+  s.setViewPermission(folder.id, folderViewPermission(folder.id));
+  assert.equal(canViewFolder(folder, false, [folderViewPermission(folder.id)]), true);
+  assert.equal(canViewFolder(folder, false, []), false);
+  assert.equal(canViewFolder(folder, false, ['*']), true, 'permission * thấy mọi folder');
+
+  // Backward-compatible: JSON cũ không bị mất field khi đọc lại
+  const raw = JSON.parse(storage.getItem(`${FOLDER_STORAGE_KEY}:u-1`)!);
+  assert.equal(raw.folders[0].viewPermission, folderViewPermission(folder.id));
+
+  // Xoá permission → về fail-closed
+  s.setViewPermission(folder.id, null);
+  assert.equal(canViewFolder(s.folders.value[0], false, [folderViewPermission(folder.id)]), false);
+  console.log('✓ folder view-permission: key, fail-closed, admin/*, backward-compatible');
 }
 
 console.log('ALL folderStore specs passed');
