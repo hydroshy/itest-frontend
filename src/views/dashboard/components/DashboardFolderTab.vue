@@ -9,7 +9,7 @@
         <select
           id="folder-select"
           :value="selection || ''"
-          class="select select-sm h-10 rounded-xl bg-[var(--owl-bg-surface)] border-[var(--owl-border)] text-xs font-bold text-[var(--owl-text-primary)] focus:border-blue-500 w-full sm:w-64 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+          class="h-10 rounded-xl bg-[var(--owl-bg-card)] border border-[var(--owl-border)] text-xs font-bold text-[var(--owl-text-primary)] focus:border-[var(--owl-border-focus)] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] w-full sm:w-64 folder-native-control"
           @change="onSelect(($event.target as HTMLSelectElement).value)"
         >
           <option value="">Tất cả phân hệ</option>
@@ -20,10 +20,10 @@
       <div v-if="isAdmin" class="flex items-center gap-2">
         <button
           type="button"
-          class="btn btn-sm h-10 px-4 rounded-xl bg-[var(--owl-bg-surface)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] text-[var(--owl-text-primary)] text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+          class="h-10 px-4 rounded-xl bg-[var(--owl-bg-surface)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] text-[var(--owl-text-primary)] text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
           @click="openFolderDialog()"
         >
-          <font-awesome-icon :icon="['fas', 'folder-plus']" class="text-blue-500" />
+          <font-awesome-icon :icon="['fas', 'folder-plus']" class="text-[var(--owl-teal)]" />
           Tạo folder
         </button>
       </div>
@@ -34,7 +34,7 @@
       v-if="store.folders.value.length === 0"
       class="text-center py-12 px-4 border border-dashed border-[var(--owl-border)] rounded-2xl bg-[var(--owl-bg-card)]/50"
     >
-      <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-blue-500 mb-3" />
+      <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-[var(--owl-teal)] mb-3" />
       <h3 class="text-sm font-bold text-[var(--owl-text-primary)] font-display">Chưa có folder nào</h3>
       <p class="text-xs text-[var(--owl-text-secondary)] mt-1">
         Tạo folder để nhóm các thẻ launcher theo ý admin.
@@ -51,7 +51,7 @@
         <div class="flex items-center justify-between gap-3 px-4 py-3">
           <button
             type="button"
-            class="flex items-center gap-2 text-left text-sm font-bold font-display text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 rounded-lg"
+            class="flex items-center gap-2 text-left text-sm font-bold font-display text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] rounded-lg"
             :aria-expanded="expanded[folder.id] !== false"
             :aria-controls="`dash-folder-${folder.id}`"
             @click="toggle(folder.id)"
@@ -64,7 +64,7 @@
           <div v-if="isAdmin" class="flex items-center gap-1">
             <button
               type="button"
-              class="btn btn-xs h-7 px-2 rounded-lg border border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:text-blue-500 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+              class="h-7 px-2 rounded-lg bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
               :aria-label="`Đổi tên folder ${folder.name}`"
               @click="openFolderDialog(folder)"
             >
@@ -73,7 +73,7 @@
             <button
               v-if="confirmDeleteId !== folder.id"
               type="button"
-              class="btn btn-xs h-7 px-2 rounded-lg border border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:text-red-500 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+              class="h-7 px-2 rounded-lg bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-coral-dim)] hover:text-[var(--owl-coral)] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
               :aria-label="`Xoá folder ${folder.name}`"
               @click="confirmDeleteId = folder.id"
             >
@@ -82,7 +82,7 @@
             <button
               v-else
               type="button"
-              class="btn btn-xs h-7 px-3 rounded-lg bg-red-600 text-white font-bold"
+              class="h-7 px-3 rounded-lg bg-[var(--owl-coral-dim)] border border-[var(--owl-coral)] text-[var(--owl-coral)] hover:underline font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
               :aria-label="`Xác nhận xoá folder ${folder.name}`"
               @click="removeFolder(folder)"
             >Xác nhận</button>
@@ -97,13 +97,13 @@
             <span
               v-for="cardId in store.cardsInFolder(folder.id)"
               :key="cardId"
-              class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600/10 border border-blue-500/25 text-[var(--owl-text-primary)]"
+              class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--owl-primary-soft)] border border-[var(--owl-border)] text-[var(--owl-text-primary)]"
             >
               {{ cardTitle(cardId) }}
               <button
                 v-if="isAdmin"
                 type="button"
-                class="text-[var(--owl-text-muted)] hover:text-red-500"
+                class="text-[var(--owl-text-muted)] hover:text-[var(--owl-coral)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] rounded"
                 :aria-label="`Bỏ ${cardTitle(cardId)} khỏi folder`"
                 @click="store.assignCard(cardId, null)"
               >
@@ -123,12 +123,12 @@
           <label
             v-for="card in cards"
             :key="card.id"
-            class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[var(--owl-border)] text-xs font-semibold text-[var(--owl-text-primary)] cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-blue-500"
+            class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-xs font-semibold text-[var(--owl-text-primary)] cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[var(--owl-border-focus)]"
           >
-            <font-awesome-icon :icon="['fas', 'folder-plus']" class="text-blue-500 shrink-0" />
+            <font-awesome-icon :icon="['fas', 'folder-plus']" class="text-[var(--owl-teal)] shrink-0" />
             <span class="truncate flex-1">{{ card.title }}</span>
             <select
-              class="select select-xs h-7 max-w-[140px] rounded-lg bg-[var(--owl-bg-surface)] border-[var(--owl-border)] text-[11px] font-bold text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+              class="h-7 max-w-[140px] rounded-lg bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] text-[11px] font-bold text-[var(--owl-text-primary)] outline-none focus:border-[var(--owl-border-focus)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] folder-native-control"
               :aria-label="`Folder của ${card.title}`"
               :value="store.cardFolderId(card.id) || ''"
               @change="store.assignCard(card.id, ($event.target as HTMLSelectElement).value || null)"
@@ -162,11 +162,11 @@
             maxlength="80"
             autofocus
             placeholder="Ví dụ: Thiết bị đang đo"
-            class="w-full h-10 px-3 rounded-xl border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-sm text-[var(--owl-text-primary)] focus:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+            class="w-full h-10 px-3 rounded-xl border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-sm text-[var(--owl-text-primary)] placeholder:text-[var(--owl-text-muted)] outline-none focus:border-[var(--owl-border-focus)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
           />
           <div class="flex justify-end gap-2 mt-4">
-            <button type="button" class="btn btn-xs h-9 px-4 rounded-lg border border-[var(--owl-border)] font-bold text-[var(--owl-text-secondary)]" @click="folderDialogRef?.close()">Huỷ</button>
-            <button type="submit" class="btn btn-xs h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">Lưu</button>
+            <button type="button" class="h-9 px-4 rounded-lg bg-[var(--owl-bg-card)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] font-bold text-[var(--owl-text-secondary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]" @click="folderDialogRef?.close()">Huỷ</button>
+            <button type="submit" class="folder-primary-btn h-9 px-4 rounded-lg bg-[var(--owl-primary)] hover:bg-[var(--owl-primary-hover)] border border-[var(--owl-primary-hover)] text-[var(--owl-text-bright)] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]">Lưu</button>
           </div>
         </form>
       </dialog>
@@ -245,3 +245,26 @@ onMounted(async () => {
   }
 });
 </script>
+
+<style scoped>
+/* Native dropdowns must follow iTEST dark tokens instead of daisyUI/browser defaults. */
+.folder-native-control {
+  color-scheme: dark;
+}
+
+.folder-native-control option {
+  background-color: var(--owl-bg-card);
+  color: var(--owl-text-primary);
+}
+
+/* `dialog button[type=submit]` from global base styles wins over utilities; keep primary on-theme. */
+.folder-primary-btn {
+  background-color: var(--owl-primary) !important;
+  color: var(--owl-text-bright) !important;
+  border-color: var(--owl-primary-hover) !important;
+}
+
+.folder-primary-btn:hover {
+  background-color: var(--owl-primary-hover) !important;
+}
+</style>
