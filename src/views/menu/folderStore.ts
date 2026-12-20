@@ -1,8 +1,9 @@
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
-type FolderStorage = Pick<globalThis.Storage, 'getItem' | 'setItem'>;
+type FolderStorage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export const FOLDER_STORAGE_KEY = 'itest.menu.folders';
+export const SELECTION_STORAGE_KEY = 'itest.menu.folders.selected';
 
 export interface MenuFolder {
   id: string;
@@ -37,7 +38,42 @@ function readState(storage: FolderStorage, key: string): FolderState {
   }
 }
 
-export function createMenuFolderStore(storage: FolderStorage, userId: string) {
+export function createFolderSelection(storage: FolderStorage, userId: string) {
+  const key = `${SELECTION_STORAGE_KEY}:${userId || 'anonymous'}`;
+  let initial: string | null = null;
+  try {
+    initial = storage.getItem(key);
+  } catch {
+    initial = null;
+  }
+  const selection = ref<string | null>(initial);
+  watch(selection, (val) => {
+    try {
+      if (val) storage.setItem(key, val);
+      else storage.removeItem(key);
+    } catch {
+      // giữ in-memory khi storage không khả dụng
+    }
+  }, { flush: 'sync' });
+  return selection;
+}
+
+const contextCache = new Map<string, ReturnType<typeof buildContext>>();
+
+function buildContext(storage: FolderStorage, userId: string) {
+  const selection = createFolderSelection(storage, userId);
+  const store = createMenuFolderStore(storage, userId, selection);
+  return { store, selection };
+}
+
+/** Dùng chung một instance store + selection cho mọi view trong cùng browser tab. */
+export function getMenuFolderContext(storage: FolderStorage, userId: string) {
+  const key = userId || 'anonymous';
+  if (!contextCache.has(key)) contextCache.set(key, buildContext(storage, key));
+  return contextCache.get(key)!;
+}
+
+export function createMenuFolderStore(storage: FolderStorage, userId: string, selection?: ReturnType<typeof createFolderSelection>) {
   const key = `${FOLDER_STORAGE_KEY}:${userId || 'anonymous'}`;
   const state = ref<FolderState>(readState(storage, key));
 
@@ -78,6 +114,7 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string) {
     for (const cardId of Object.keys(state.value.cardFolderIds)) {
       if (state.value.cardFolderIds[cardId] === id) delete state.value.cardFolderIds[cardId];
     }
+    if (selection?.value === id) selection.value = null;
     persist();
   }
 

@@ -29,6 +29,19 @@
         </button>
 
         <button
+          v-if="authStore.isAdmin"
+          type="button"
+          class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer"
+          :class="activeTab === 'folders'
+            ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+            : 'text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
+          @click="activeTab = 'folders'"
+        >
+          <font-awesome-icon :icon="['fas', 'folder-open']" class="mr-2" />
+          Quản lý Folder Launcher
+        </button>
+
+        <button
           type="button"
           class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer"
           :class="activeTab === 'menu-permission'
@@ -45,6 +58,9 @@
       <div class="p-5 md:p-6">
         <!-- Tab 1: Plugin Widgets -->
         <DashboardWidgetsTab v-show="activeTab === 'widgets'" />
+
+        <!-- Tab 3: Launcher folders (admin only) -->
+        <DashboardFolderTab v-if="authStore.isAdmin && activeTab === 'folders'" />
 
         <!-- Tab 2: Menu Permission Matrix -->
         <DashboardMenuPermsTab
@@ -76,6 +92,7 @@ import DashboardHero from './components/DashboardHero.vue';
 import DashboardStats from './components/DashboardStats.vue';
 import DashboardWidgetsTab from './components/DashboardWidgetsTab.vue';
 import DashboardMenuPermsTab from './components/DashboardMenuPermsTab.vue';
+import DashboardFolderTab from './components/DashboardFolderTab.vue';
 
 const router = useRouter();
 const pluginStore = usePluginStore();

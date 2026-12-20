@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createMenuFolderStore, FOLDER_STORAGE_KEY } from './folderStore';
+import { createMenuFolderStore, createFolderSelection, FOLDER_STORAGE_KEY, SELECTION_STORAGE_KEY } from './folderStore';
 
 class MemoryStorage {
   private data = new Map<string, string>();
@@ -10,7 +10,8 @@ class MemoryStorage {
 }
 
 function makeStore(storage = new MemoryStorage(), userId = 'u-1') {
-  return createMenuFolderStore(storage as any, userId);
+  const selection = createFolderSelection(storage, userId);
+  return createMenuFolderStore(storage, userId, selection);
 }
 
 // 1. Key scope theo user id
@@ -78,6 +79,24 @@ function makeStore(storage = new MemoryStorage(), userId = 'u-1') {
   const s = makeStore(storage, 'u-1');
   assert.deepEqual(s.folders.value, []);
   console.log('✓ chịu localStorage hỏng');
+}
+
+// 7. Bộ chọn folder: scope user, persist, clear khi folder bị xoá
+{
+  const storage = new MemoryStorage();
+  const selection = createFolderSelection(storage, 'u-1');
+  const store = createMenuFolderStore(storage, 'u-1', selection);
+  const folder = store.createFolder('Dash folder');
+  selection.value = folder.id;
+  assert.equal(storage.getItem(`${SELECTION_STORAGE_KEY}:u-1`), folder.id);
+  assert.equal(storage.getItem(`${SELECTION_STORAGE_KEY}:u-2`), null);
+
+  const other = createFolderSelection(storage, 'u-2');
+  assert.equal(other.value, null, 'user khác không thừa kế selection');
+
+  store.removeFolder(folder.id);
+  assert.equal(selection.value, null, 'xoá folder đang chọn thì selection clear');
+  console.log('✓ selection: scope user, persist, clear khi xoá folder');
 }
 
 console.log('ALL folderStore specs passed');
