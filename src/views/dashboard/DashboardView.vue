@@ -18,10 +18,10 @@
       <div class="flex items-center gap-2 p-3 border-b border-[var(--owl-border)] bg-[var(--owl-bg-aside)] overflow-x-auto">
         <button
           type="button"
-          class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer"
+          class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
           :class="activeTab === 'widgets'
-            ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
-            : 'text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
+            ? 'bg-[var(--owl-primary)] text-[var(--owl-text-bright)] shadow-md shadow-blue-500/20'
+            : 'bg-[var(--owl-bg-surface)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)]'"
           @click="activeTab = 'widgets'"
         >
           <font-awesome-icon :icon="['fas', 'cubes']" class="mr-2" />
@@ -31,10 +31,10 @@
         <button
           v-if="authStore.isAdmin"
           type="button"
-          class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer"
+          class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
           :class="activeTab === 'folders'
-            ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
-            : 'text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
+            ? 'bg-[var(--owl-primary)] text-[var(--owl-text-bright)] shadow-md shadow-blue-500/20'
+            : 'bg-[var(--owl-bg-surface)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)]'"
           @click="activeTab = 'folders'"
         >
           <font-awesome-icon :icon="['fas', 'folder-open']" class="mr-2" />
@@ -43,10 +43,10 @@
 
         <button
           type="button"
-          class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer"
+          class="px-5 py-2.5 text-xs md:text-sm font-bold font-display rounded-2xl transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
           :class="activeTab === 'menu-permission'
-            ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
-            : 'text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
+            ? 'bg-[var(--owl-primary)] text-[var(--owl-text-bright)] shadow-md shadow-blue-500/20'
+            : 'bg-[var(--owl-bg-surface)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)]'"
           @click="activeTab = 'menu-permission'"
         >
           <font-awesome-icon :icon="['fas', 'shield-halved']" class="mr-2" />
