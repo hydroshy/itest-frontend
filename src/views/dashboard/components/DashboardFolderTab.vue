@@ -66,13 +66,19 @@
               class="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--owl-text-secondary)] cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[var(--owl-border-focus)] rounded px-1"
               :title="folderViewPermission(folder.id)"
             >
-              <input
-                type="checkbox"
-                class="w-4 h-4 accent-[var(--owl-primary)]"
-                :checked="folder.viewPermission === folderViewPermission(folder.id)"
-                :aria-label="`Cho phép xem folder ${folder.name}`"
-                @change="toggleViewPermission(folder, ($event.target as HTMLInputElement).checked)"
-              />
+              <span class="folder-checkbox relative inline-flex items-center justify-center shrink-0">
+                <input
+                  type="checkbox"
+                  class="folder-checkbox-input appearance-none w-4 h-4 rounded border border-[var(--owl-border)] bg-[var(--owl-bg-card)] cursor-pointer m-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
+                  :checked="folder.viewPermission === folderViewPermission(folder.id)"
+                  :aria-label="`Cho phép xem folder ${folder.name}`"
+                  @change="toggleViewPermission(folder, ($event.target as HTMLInputElement).checked)"
+                />
+                <font-awesome-icon
+                  :icon="['fas', 'check']"
+                  class="folder-check-mark pointer-events-none absolute text-[10px] text-[var(--owl-text-bright)]"
+                />
+              </span>
               Cho xem
               <code class="hidden lg:inline font-mono text-[10px] text-[var(--owl-text-muted)]">{{ folderViewPermission(folder.id) }}</code>
             </label>
@@ -290,5 +296,28 @@ onMounted(async () => {
 .folder-close-btn {
   background-color: transparent !important;
   border-color: transparent !important;
+}
+
+.folder-checkbox {
+  color-scheme: dark;
+}
+
+.folder-checkbox-input {
+  background-color: var(--owl-bg-card) !important;
+  border-color: var(--owl-border) !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.folder-checkbox-input:checked {
+  background-color: var(--owl-primary) !important;
+  border-color: var(--owl-primary-hover) !important;
+}
+
+.folder-check-mark {
+  opacity: 0;
+}
+
+.folder-checkbox-input:checked + .folder-check-mark {
+  opacity: 1;
 }
 </style>
