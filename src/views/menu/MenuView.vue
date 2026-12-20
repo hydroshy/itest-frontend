@@ -2,8 +2,17 @@
   <div class="launcher-view flex-1 flex flex-col justify-between w-full max-w-[1720px] mx-auto px-3 sm:px-6 xl:px-8 py-2 select-none h-full overflow-hidden">
     <!-- Main Content Area: 4-Column x 3-Row Grid Auto-Fitted -->
     <div class="flex-1 flex flex-col justify-center w-full min-h-0 overflow-hidden py-1">
+      <div v-if="isAdmin" class="flex justify-end px-3 sm:px-4 pt-1 shrink-0">
+        <button
+          type="button"
+          class="btn btn-xs h-8 px-3 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] hover:border-blue-500/50 text-[var(--owl-text-primary)] text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+          @click="createFolderPrompt"
+        >
+          <font-awesome-icon :icon="['fas', 'folder-plus']" class="text-blue-500" />
+          Tạo folder
+        </button>
+      </div>
       <div class="w-full h-full min-w-0 flex flex-col justify-center overflow-hidden">
-        <transition :name="slideDirection === 'next' ? 'slide-left' : 'slide-right'" mode="out-in">
           <!-- Loading Skeleton Grid (3 cột x 3 hàng giãn đều) -->
           <div
             v-if="loading"
@@ -42,27 +51,117 @@
             </button>
           </div>
 
-          <!-- Cards Grid: Cố định 3 Cột x 3 Hàng, khoảng cách giãn rộng rãi (gap-8 đến gap-10), dàn đều canvas -->
-          <div
-            v-else
-            :key="currentPage"
-            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full h-full auto-rows-fr max-w-[1560px] mx-auto py-3 px-2 sm:px-4"
-          >
-            <MenuCardItem
-              v-for="card in paginatedCards"
-              :key="card.id"
-              :card="card"
-              @navigate="navigateTo"
-              @contextmenu="handleContextMenu"
-            />
+          <!-- Folder View: do admin định nghĩa; fallback flat-grid khi chưa có folder -->
+          <div v-else key="folders" class="w-full h-full min-w-0 overflow-y-auto max-w-[1560px] mx-auto py-3 px-2 sm:px-4">
+            <template v-if="folderStore.folders.value.length > 0">
+              <section
+                v-for="folder in folderStore.folders.value"
+                :key="folder.id"
+                class="mb-4 rounded-2xl border border-[var(--owl-border)] bg-[var(--owl-bg-surface)]"
+              >
+                <div class="flex items-center justify-between gap-2 px-4 py-2.5">
+                  <button
+                    type="button"
+                    class="flex items-center gap-2 text-left text-sm font-bold font-display text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 rounded-lg"
+                    :aria-expanded="expandedFolders[folder.id] !== false"
+                    :aria-controls="`folder-panel-${folder.id}`"
+                    @click="toggleFolder(folder.id)"
+                  >
+                    <font-awesome-icon
+                      :icon="['fas', expandedFolders[folder.id] !== false ? 'chevron-down' : 'chevron-right']"
+                      class="text-[var(--owl-text-muted)]"
+                    />
+                    <font-awesome-icon :icon="['fas', 'folder-open']" class="text-blue-500" />
+                    <span>{{ folder.name }}</span>
+                    <span class="text-[10px] font-mono font-semibold text-[var(--owl-text-secondary)]">
+                      ({{ cardsInFolder(folder.id).length }})
+                    </span>
+                  </button>
+
+                  <div v-if="isAdmin" class="flex items-center gap-1">
+                    <button
+                      type="button"
+                      class="btn btn-xs h-7 px-2 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-[var(--owl-text-secondary)] hover:text-blue-500 text-xs font-bold"
+                      :aria-label="`Đổi tên folder ${folder.name}`"
+                      @click="renameFolderPrompt(folder)"
+                    >
+                      <font-awesome-icon :icon="['fas', 'pen']" />
+                    </button>
+                    <button
+                      v-if="confirmDeleteId !== folder.id"
+                      type="button"
+                      class="btn btn-xs h-7 px-2 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-[var(--owl-text-secondary)] hover:text-red-500 text-xs font-bold"
+                      :aria-label="`Xoá folder ${folder.name}`"
+                      @click="confirmDeleteId = folder.id"
+                    >
+                      <font-awesome-icon :icon="['fas', 'trash']" />
+                    </button>
+                    <button
+                      v-else
+                      type="button"
+                      class="btn btn-xs h-7 px-2 rounded-lg bg-red-600 text-white font-bold"
+                      :aria-label="`Xác nhận xoá folder ${folder.name}`"
+                      @click="removeFolder(folder)"
+                    >
+                      Xác nhận
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  v-show="expandedFolders[folder.id] !== false"
+                  :id="`folder-panel-${folder.id}`"
+                  class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 px-3 pb-4"
+                >
+                  <MenuCardItem
+                    v-for="card in cardsInFolder(folder.id)"
+                    :key="card.id"
+                    :card="card"
+                    @navigate="navigateTo"
+                    @contextmenu="handleContextMenu"
+                  />
+                </div>
+              </section>
+
+              <section
+                v-if="uncategorizedCards.length > 0"
+                class="mb-4 rounded-2xl border border-dashed border-[var(--owl-border)] bg-[var(--owl-bg-surface)]"
+              >
+                <div class="px-4 py-2.5 text-sm font-bold font-display text-[var(--owl-text-secondary)]">
+                  Chưa phân loại ({{ uncategorizedCards.length }})
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 px-3 pb-4">
+                  <MenuCardItem
+                    v-for="card in uncategorizedCards"
+                    :key="card.id"
+                    :card="card"
+                    @navigate="navigateTo"
+                    @contextmenu="handleContextMenu"
+                  />
+                </div>
+              </section>
+            </template>
+
+            <!-- Flat-grid fallback: chưa có folder nào -->
+            <div
+              v-else
+              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full h-full auto-rows-fr"
+            >
+              <MenuCardItem
+                v-for="card in paginatedCards"
+                :key="card.id"
+                :card="card"
+                @navigate="navigateTo"
+                @contextmenu="handleContextMenu"
+              />
+            </div>
           </div>
-        </transition>
       </div>
     </div>
 
     <!-- Pagination Controls - Compact Bar fixed at bottom -->
     <div
-      v-if="!loading && totalPages > 1"
+      v-if="!loading && folderStore.folders.value.length === 0 && totalPages > 1"
       class="flex flex-wrap items-center justify-between gap-3 py-2 px-4 sm:px-6 bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] rounded-xl shrink-0 mt-1"
     >
       <div class="text-xs font-semibold text-[var(--owl-text-secondary)]">
@@ -135,6 +234,15 @@
           <span>Mở phân hệ</span>
         </button>
         <button
+          v-if="isAdmin"
+          type="button"
+          class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[var(--owl-text-primary)] hover:bg-blue-600/15 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg transition-colors text-left"
+          @click="openAssignDialog(contextMenu.card)"
+        >
+          <font-awesome-icon :icon="['fas', 'folder-plus']" class="text-blue-500" />
+          <span>Gán vào folder...</span>
+        </button>
+        <button
           type="button"
           class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors text-left"
           @click="openInNewTab(contextMenu.card); closeContextMenu()"
@@ -143,6 +251,79 @@
           <span>Mở trong tab mới</span>
         </button>
       </div>
+    </Teleport>
+
+    <!-- Folder create/rename dialog -->
+    <Teleport to="body">
+      <dialog
+        ref="folderDialogRef"
+        class="w-[min(92vw,420px)] rounded-2xl border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] text-[var(--owl-text-primary)] p-5 backdrop:bg-black/50"
+        @close="folderDialogId = undefined"
+      >
+        <form method="dialog" class="flex justify-end mb-1">
+          <button type="submit" class="text-[var(--owl-text-muted)] hover:text-[var(--owl-text-primary)] text-sm" aria-label="Đóng">✕</button>
+        </form>
+        <h3 class="text-base font-bold font-display mb-3">{{ folderDialogId ? 'Đổi tên folder' : 'Tạo folder mới' }}</h3>
+        <form @submit.prevent="submitFolderDialog">
+          <label class="block text-xs font-semibold text-[var(--owl-text-secondary)] mb-1" for="folder-name-input">Tên folder</label>
+          <input
+            id="folder-name-input"
+            v-model="folderDialogName"
+            type="text"
+            required
+            autofocus
+            maxlength="80"
+            class="w-full h-10 px-3 rounded-xl border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-sm text-[var(--owl-text-primary)] focus:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+            placeholder="Ví dụ: Thiết bị đang đo"
+          />
+          <div class="flex justify-end gap-2 mt-4">
+            <button type="button" class="btn btn-xs h-9 px-4 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-[var(--owl-text-secondary)] font-bold" @click="folderDialogRef?.close()">Huỷ</button>
+            <button type="submit" class="btn btn-xs h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">Lưu</button>
+          </div>
+        </form>
+      </dialog>
+    </Teleport>
+
+    <!-- Folder assignment dialog (admin only) -->
+    <Teleport to="body">
+      <dialog
+        ref="assignDialogRef"
+        class="w-[min(92vw,420px)] rounded-2xl border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] text-[var(--owl-text-primary)] p-5 backdrop:bg-black/50"
+        @close="assignCardId = null"
+      >
+        <form method="dialog" class="flex justify-end mb-1">
+          <button type="submit" class="text-[var(--owl-text-muted)] hover:text-[var(--owl-text-primary)] text-sm" aria-label="Đóng">✕</button>
+        </form>
+        <h3 class="text-base font-bold font-display mb-1">Gán vào folder</h3>
+        <p class="text-xs text-[var(--owl-text-secondary)] mb-4 truncate">{{ assigningCard?.title }}</p>
+
+        <div v-if="folderStore.folders.value.length === 0" class="text-xs text-[var(--owl-text-secondary)] mb-3">
+          Chưa có folder. Tạo folder mới trong thanh công cụ phía trên.
+        </div>
+        <label
+          v-for="folder in folderStore.folders.value"
+          :key="folder.id"
+          class="flex items-center gap-2.5 py-2 text-sm cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-blue-500 rounded-lg px-2"
+        >
+          <input
+            type="radio"
+            name="target-folder"
+            :value="folder.id"
+            :checked="folderStore.cardFolderId(assignCardId || '') === folder.id"
+            @change="folderStore.assignCard(assignCardId || '', folder.id)"
+          />
+          <span>{{ folder.name }}</span>
+        </label>
+
+        <button
+          v-if="assignCardId && folderStore.cardFolderId(assignCardId)"
+          type="button"
+          class="mt-3 btn btn-xs rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-card)] text-[var(--owl-text-secondary)] hover:text-red-500 font-bold px-3 py-1.5 text-xs"
+          @click="folderStore.assignCard(assignCardId, null)"
+        >
+          Bỏ khỏi folder
+        </button>
+      </dialog>
     </Teleport>
 
     <!-- Detail Modal Modular Component -->
@@ -165,6 +346,7 @@ import { useCtosTransition } from '@/composables/useCtosTransition';
 import { httpClient } from '@/api/client';
 import MenuCardItem from './components/MenuCardItem.vue';
 import MenuDetailModal from './components/MenuDetailModal.vue';
+import { createMenuFolderStore, type MenuFolder } from './folderStore';
 
 export type MenuSectionGroup = 'testing' | 'devices' | 'connectors' | 'system';
 
@@ -578,6 +760,66 @@ const defaultStaticCards: MenuCardItemDef[] = [
 ];
 
 const cards = ref<MenuCardItemDef[]>([]);
+
+const isAdmin = computed(() => authStore.isAdmin);
+const folderStore = createMenuFolderStore(window.localStorage, String(authStore.user?.id || authStore.user?.username || 'anonymous'));
+const expandedFolders = ref<Record<string, boolean>>({});
+const assignDialogRef = ref<HTMLDialogElement | null>(null);
+const folderDialogRef = ref<HTMLDialogElement | null>(null);
+const folderDialogId = ref<string | undefined>(undefined);
+const folderDialogName = ref('');
+const confirmDeleteId = ref<string | null>(null);
+const assignCardId = ref<string | null>(null);
+const assigningCard = computed(() => cards.value.find((c) => c.id === assignCardId.value) || null);
+
+function cardsInFolder(folderId: string): MenuCardItemDef[] {
+  return filteredCards.value.filter((c) => folderStore.cardFolderId(c.id) === folderId);
+}
+
+const uncategorizedCards = computed(() =>
+  filteredCards.value.filter((c) => !folderStore.cardFolderId(c.id))
+);
+
+function toggleFolder(id: string) {
+  expandedFolders.value[id] = expandedFolders.value[id] === false;
+}
+
+function createFolderPrompt() {
+  folderDialogId.value = undefined;
+  folderDialogName.value = '';
+  folderDialogRef.value?.showModal();
+}
+
+function renameFolderPrompt(folder: MenuFolder) {
+  folderDialogId.value = folder.id;
+  folderDialogName.value = folder.name;
+  folderDialogRef.value?.showModal();
+}
+
+function submitFolderDialog() {
+  const name = folderDialogName.value.trim();
+  if (!name) return;
+  if (folderDialogId.value) {
+    folderStore.renameFolder(folderDialogId.value, name);
+  } else {
+    const folder = folderStore.createFolder(name);
+    expandedFolders.value[folder.id] = true;
+  }
+  folderDialogRef.value?.close();
+}
+
+function removeFolder(folder: MenuFolder) {
+  folderStore.removeFolder(folder.id);
+  delete expandedFolders.value[folder.id];
+  confirmDeleteId.value = null;
+}
+
+function openAssignDialog(card: MenuCardItemDef | null) {
+  if (!card) return;
+  assignCardId.value = card.id;
+  closeContextMenu();
+  assignDialogRef.value?.showModal();
+}
 
 async function initCardsForUser() {
   loading.value = true;

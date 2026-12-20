@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { createMenuFolderStore, FOLDER_STORAGE_KEY } from './folderStore';
+
+class MemoryStorage {
+  private data = new Map<string, string>();
+  getItem(k: string) { return this.data.get(k) ?? null; }
+  setItem(k: string, v: string) { this.data.set(k, v); }
+  removeItem(k: string) { this.data.delete(k); }
+  clear() { this.data.clear(); }
+}
+
+function makeStore(storage = new MemoryStorage(), userId = 'u-1') {
+  return createMenuFolderStore(storage as any, userId);
+}
+
+// 1. Key scope theo user id
+{
+  const storage = new MemoryStorage();
+  const s = makeStore(storage, 'admin-42');
+  s.createFolder('Debug');
+  assert.ok(
+    storage.getItem(`${FOLDER_STORAGE_KEY}:admin-42`),
+    'phải lưu dưới key có user id'
+  );
+  assert.equal(storage.getItem(`${FOLDER_STORAGE_KEY}:other`), null);
+  console.log('✓ scope key theo user id');
+}
+
+// 2. Chưa có folder thì rỗng (flat-grid fallback)
+{
+  const s = makeStore();
+  assert.deepEqual(s.folders.value, []);
+  assert.equal(s.cardFolderId('card-1'), null);
+  console.log('✓ fallback rỗng khi chưa có folder');
+}
+
+// 3. Tạo / đổi tên / xoá folder
+{
+  const s = makeStore();
+  const a = s.createFolder('A');
+  const b = s.createFolder('B');
+  assert.equal(s.folders.value.length, 2);
+  s.renameFolder(a.id, 'A mới');
+  assert.equal(s.folders.value[0].name, 'A mới');
+  s.removeFolder(b.id);
+  assert.equal(s.folders.value.length, 1);
+  console.log('✓ CRUD folder');
+}
+
+// 4. Gán card vào folder; gán lại sẽ dời card, không nhân bản
+{
+  const s = makeStore();
+  const a = s.createFolder('A');
+  const b = s.createFolder('B');
+  s.assignCard('card-1', a.id);
+  s.assignCard('card-2', a.id);
+  s.assignCard('card-1', b.id);
+  assert.equal(s.cardFolderId('card-1'), b.id);
+  assert.deepEqual(s.cardsInFolder(a.id), ['card-2']);
+  assert.deepEqual(s.cardsInFolder(b.id), ['card-1']);
+  console.log('✓ gán card vào folder, dời không nhân bản');
+}
+
+// 5. Xoá folder thì card về lại chưa gán
+{
+  const s = makeStore();
+  const a = s.createFolder('A');
+  s.assignCard('card-1', a.id);
+  s.removeFolder(a.id);
+  assert.equal(s.cardFolderId('card-1'), null);
+  console.log('✓ xoá folder giải phóng card');
+}
+
+// 6. localStorage hỏng thì không crash, vẫn trả rỗng
+{
+  const storage = new MemoryStorage();
+  storage.setItem(`${FOLDER_STORAGE_KEY}:u-1`, '{khong phai json');
+  const s = makeStore(storage, 'u-1');
+  assert.deepEqual(s.folders.value, []);
+  console.log('✓ chịu localStorage hỏng');
+}
+
+console.log('ALL folderStore specs passed');
