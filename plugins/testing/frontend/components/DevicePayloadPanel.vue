@@ -150,7 +150,7 @@
               <th class="bg-base-300/30">RAW PAYLOAD (HEX)</th>
               <!-- Cột Cảm Biến Động Sau Khi Giải Mã -->
               <th class="text-primary font-bold">DỮ LIỆU CẢM BIẾN (DECODED SENSOR)</th>
-              <th class="text-center">Chi Tiết</th>
+              <th class="text-center">Uplink details</th>
             </tr>
           </thead>
           <tbody>
@@ -282,11 +282,11 @@
               <td class="text-center">
                 <button
                   class="btn btn-xs btn-outline btn-primary gap-1"
-                  title="Xem chi tiết Dual Payload"
+                  title="Uplink details"
                   @click="openDualPayloadModal(row)"
                 >
                   <Eye class="w-3 h-3" />
-                  <span>Dual Inspector</span>
+                  <span>Uplink details</span>
                 </button>
               </td>
             </tr>

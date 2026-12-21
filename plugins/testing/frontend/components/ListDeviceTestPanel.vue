@@ -308,7 +308,7 @@
                   <!-- Quick inspect button -->
                   <button
                     class="btn btn-ghost btn-xs btn-square text-base-content/70 hover:text-primary"
-                    title="View details"
+                    title="Uplink details"
                     @click="openDetailModal(dev)"
                   >
                     <Eye class="w-3.5 h-3.5" />
