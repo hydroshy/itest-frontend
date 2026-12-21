@@ -23,7 +23,7 @@
         :key="item.key"
         type="button"
         role="tab"
-        :aria-selected="activeTab === item.tab || (item.key === 'batch' && isBatchTab) || (item.key === 'gateway' && isGatewayTab)"
+        :aria-selected="isPrimaryActive(item.key)"
         class="testing-nav-item px-3 py-2 text-xs md:text-sm font-bold font-display rounded-lg bg-transparent text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
         :class="{ 'testing-nav-active text-[var(--owl-text-primary)]': isPrimaryActive(item.key) }"
         @click="item.action()"
@@ -32,26 +32,6 @@
         {{ item.label }}
       </button>
 
-      <details class="relative ml-auto">
-        <summary
-          class="testing-nav-item list-none cursor-pointer px-3 py-2 text-xs md:text-sm font-bold font-display rounded-lg bg-transparent text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
-          :class="{ 'testing-nav-active text-[var(--owl-text-primary)]': toolsActive }"
-        >
-          <Wrench class="w-4 h-4 inline-block mr-1.5 align-[-2px]" /> Công cụ
-        </summary>
-        <div class="absolute right-0 z-30 mt-1 min-w-[240px] rounded-xl border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] p-1 shadow-lg">
-          <button
-            v-for="tool in toolsNav"
-            :key="tool.tab"
-            type="button"
-            class="w-full text-left px-3 py-2 rounded-lg bg-transparent text-xs font-semibold text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)] hover:text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
-            :class="{ 'text-[var(--owl-text-primary)]': activeTab === tool.tab }"
-            @click="selectTab(tool.tab); (($event.currentTarget as HTMLElement).closest('details') as HTMLDetailsElement).open = false"
-          >
-            {{ tool.label }}
-          </button>
-        </div>
-      </details>
     </nav>
 
     <!-- Primary action bar: nút xanh đặc cho thao tác chính của màn hình danh sách -->
@@ -318,7 +298,6 @@ import {
   Layers,
   ListFilter,
   Monitor,
-  Wrench,
 } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { cyberToast } from '@/services/cyberToast';
@@ -367,53 +346,62 @@ const VALID_TABS = [
   'device-auto-check',
 ];
 
+// Link cũ vẫn mở đúng panel; nhóm role chỉ quyết định bộ điều hướng hiển thị.
 const authStore = useAuthStore();
 
 /** Menu permission id do backend định nghĩa (identity/modules/menu/menu.service.ts). */
 function canUseMenu(permission: string): boolean {
   return authStore.isAdmin || authStore.hasPermission(permission);
 }
+const operationTabs = new Set([
+  'test-batch', 'device-test-batch', 'list-test-batch', 'so-test-batch', 'create-test-batch',
+  'list-device-testing', 'create-device-testing', 'list-gateway-testing', 'create-gateway-testing', 'gateway-test-batch', 'gateway-sessions',
+]);
 
-type NavItem = { key: string; label: string; tab: string; icon: any; permission: string; action: () => void };
+const devTabs = new Set([
+  'create-preconfig', 'list-preconfig', 'list-flow-simulation', 'device-simulation',
+  'list-device-simulation', 'simulation-devices', 'simulation-flow', 'device-auto-check',
+]);
 
-const allPrimaryNav: NavItem[] = [
-  { key: 'batch', label: 'Lô kiểm thử', tab: 'list-test-batch', icon: Boxes, permission: 'menu:testing-list-test-batch:view', action: () => selectTab('list-test-batch') },
-  { key: 'device', label: 'Thiết bị', tab: 'list-device-testing', icon: List, permission: 'menu:testing-list-device-testing:view', action: () => selectTab('list-device-testing') },
-  { key: 'gateway', label: 'Gateway', tab: 'list-gateway-testing', icon: Radio, permission: 'menu:testing-list-gateway-testing:view', action: () => selectTab('list-gateway-testing') },
-  { key: 'payload', label: 'Gói tin', tab: 'device-payload', icon: Monitor, permission: 'menu:device-payload:view', action: () => router.push('/plugins/device-payload') },
+/** RBAC hiện tại: Operation = quyền lô/thiết bị/gateway; Dev = preconfig/flow/simulation. */
+const canOperation = computed(() =>
+  ['menu:testing-list-test-batch:view', 'menu:testing-list-device-testing:view', 'menu:testing-list-gateway-testing:view'].some((p) => canUseMenu(p))
+);
+const canDev = computed(() =>
+  ['menu:testing-list-preconfig:view', 'menu:testing-list-flow-simulation:view', 'menu:testing-list-device-simulation:view'].some((p) => canUseMenu(p))
+);
+
+const currentMode = computed<'operation' | 'dev'>(() => (devTabs.has(activeTab.value) ? 'dev' : 'operation'));
+
+type NavItem = { key: string; label: string; tab: string; icon: any; action: () => void };
+
+const operationNav: NavItem[] = [
+  { key: 'batch', label: 'Lô kiểm thử', tab: 'test-batch', icon: Boxes, action: () => selectTab('test-batch') },
+  { key: 'batch-list', label: 'Danh sách lô', tab: 'list-test-batch', icon: ListFilter, action: () => selectTab('list-test-batch') },
+  { key: 'so-batch', label: 'Liên kết SO', tab: 'so-test-batch', icon: Layers, action: () => selectTab('so-test-batch') },
+  { key: 'device', label: 'Thiết bị', tab: 'list-device-testing', icon: List, action: () => selectTab('list-device-testing') },
+  { key: 'gateway', label: 'Gateway', tab: 'list-gateway-testing', icon: Radio, action: () => selectTab('list-gateway-testing') },
+  { key: 'gateway-batch', label: 'Lô Gateway', tab: 'gateway-test-batch', icon: Boxes, action: () => selectTab('gateway-test-batch') },
 ];
 
-const primaryNav = computed(() => allPrimaryNav.filter((item) => canUseMenu(item.permission)));
-
-const allToolsNav = [
-  { tab: 'create-preconfig', label: 'Cấu hình trước', permission: 'menu:testing-create-preconfig:view' },
-  { tab: 'list-preconfig', label: 'Danh sách cấu hình trước', permission: 'menu:testing-list-preconfig:view' },
-  { tab: 'list-flow-simulation', label: 'Luồng mô phỏng', permission: 'menu:testing-list-flow-simulation:view' },
-  { tab: 'device-simulation', label: 'Tạo luồng mô phỏng', permission: 'menu:testing-device-simulation:view' },
-  { tab: 'list-device-simulation', label: 'Thiết bị mô phỏng', permission: 'menu:testing-list-device-simulation:view' },
-  { tab: 'test-batch', label: 'Kiểm thử lô theo SO', permission: 'menu:testing-list-test-batch:view' },
-  { tab: 'so-test-batch', label: 'Liên kết SO & lô kiểm thử', permission: 'menu:testing-so-test-batch:view' },
-  { tab: 'create-test-batch', label: 'Tạo lô kiểm thử', permission: 'menu:testing-create-test-batch:view' },
-  { tab: 'create-gateway-testing', label: 'Tạo kiểm thử Gateway', permission: 'menu:testing-create-gateway-testing:view' },
-  { tab: 'gateway-test-batch', label: 'Lô kiểm thử Gateway', permission: 'menu:testing-gateway-test-batch:view' },
-  { tab: 'create-device-testing', label: 'Tạo kiểm thử thiết bị', permission: 'menu:testing-create-device-testing:view' },
+const devNav: NavItem[] = [
+  { key: 'preconfig', label: 'Cấu hình trước', tab: 'list-preconfig', icon: FolderPlus, action: () => selectTab('list-preconfig') },
+  { key: 'flow', label: 'Luồng mô phỏng', tab: 'list-flow-simulation', icon: Layers, action: () => selectTab('list-flow-simulation') },
+  { key: 'devices-sim', label: 'Thiết bị mô phỏng', tab: 'list-device-simulation', icon: Cpu, action: () => selectTab('list-device-simulation') },
+  { key: 'auto-check', label: 'Auto Check', tab: 'device-auto-check', icon: Activity, action: () => selectTab('device-auto-check') },
 ];
 
-const toolsNav = computed(() => allToolsNav.filter((item) => canUseMenu(item.permission)));
-
-const isBatchTab = computed(() => ['list-test-batch', 'test-batch', 'so-test-batch', 'create-test-batch'].includes(activeTab.value));
-const isGatewayTab = computed(() => ['list-gateway-testing', 'gateway-test-batch', 'create-gateway-testing'].includes(activeTab.value));
-const toolsActive = computed(() => allToolsNav.some((t) => t.tab === activeTab.value));
+const primaryNav = computed(() => (currentMode.value === 'dev' ? devNav : operationNav));
 
 function isPrimaryActive(key: string): boolean {
-  if (key === 'batch') return isBatchTab.value;
-  if (key === 'gateway') return isGatewayTab.value;
-  if (key === 'device') return ['list-device-testing', 'create-device-testing'].includes(activeTab.value);
-  return activeTab.value === 'device-payload';
+  const item = primaryNav.value.find((n) => n.key === key);
+  return !!item && (activeTab.value === item.tab || (key === 'batch' && ['test-batch', 'device-test-batch', 'create-test-batch'].includes(activeTab.value)));
 }
 
 const primaryAction = computed(() => {
   switch (activeTab.value) {
+    case 'test-batch':
+    case 'device-test-batch':
     case 'list-test-batch': return { tab: 'create-test-batch', label: 'Tạo lô kiểm thử' };
     case 'list-device-testing': return { tab: 'create-device-testing', label: 'Tạo kiểm thử thiết bị' };
     case 'list-gateway-testing': return { tab: 'create-gateway-testing', label: 'Tạo kiểm thử gateway' };
@@ -423,7 +411,7 @@ const primaryAction = computed(() => {
   }
 });
 
-const activeTab = ref('list-test-batch');
+const activeTab = ref('test-batch');
 const loading = ref(false);
 const autoCheckPanelRef = ref<any>(null);
 const listDevicePanelRef = ref<any>(null);
@@ -691,6 +679,8 @@ onMounted(() => {
   const queryTab = route.query.tab as string;
   if (queryTab && VALID_TABS.includes(queryTab)) {
     activeTab.value = normalizeTab(queryTab);
+  } else if (!canOperation.value && canDev.value) {
+    activeTab.value = 'list-preconfig';
   }
   if (route.query.networkId) {
     packetFilters.networkId = String(route.query.networkId);
@@ -705,13 +695,8 @@ onMounted(() => {
 }
 
 .testing-nav {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.testing-nav::-webkit-scrollbar {
-  display: none;
+  flex-wrap: wrap;
+  overflow: visible;
 }
 
 .testing-nav-item {
@@ -733,12 +718,5 @@ onMounted(() => {
 
 .testing-primary-btn:hover {
   background-color: var(--owl-primary-hover) !important;
-}
-
-@media (max-width: 767px) {
-  .testing-nav {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
 }
 </style>
