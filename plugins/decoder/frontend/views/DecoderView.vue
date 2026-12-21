@@ -400,6 +400,7 @@
 
     <!-- DIALOG / MODAL: Add / Edit Decoder Script -->
     <dialog class="modal" :class="{ 'modal-open': editorDialogVisible }" @keydown.esc="editorDialogVisible = false">
+      <div class="modal-backdrop bg-black/70" @click="editorDialogVisible = false"></div>
       <div class="modal-box max-w-4xl bg-base-100 border border-base-content/15 shadow-2xl p-6 space-y-5">
         <div class="flex items-center justify-between border-b border-base-content/10 pb-3">
           <div class="flex items-center gap-2 text-lg font-bold text-base-content">
@@ -478,13 +479,6 @@
           <div class="flex items-center justify-between border-t border-base-content/10 pt-3">
             <span class="font-bold text-xs text-base-content">JavaScript Script Content: <span class="text-error">*</span></span>
             <div class="flex items-center gap-2">
-              <button
-                type="button"
-                class="btn btn-xs btn-ghost text-primary"
-                @click="fillFormSampleScript('chirpstack_v4')"
-              >
-                Template ChirpStack v4
-              </button>
               <label class="btn btn-xs btn-outline gap-1 cursor-pointer">
                 <Upload class="w-3.5 h-3.5" />
                 <span>Upload .js</span>
@@ -575,6 +569,7 @@
 
     <!-- MODAL: Test Script Result Details -->
     <dialog class="modal" :class="{ 'modal-open': testModalVisible }">
+      <div class="modal-backdrop bg-black/70" @click="testModalVisible = false"></div>
       <div class="modal-box max-w-2xl bg-base-100 border border-base-content/15 shadow-2xl p-5 space-y-4">
         <div class="flex items-center justify-between border-b border-base-content/10 pb-2">
           <div class="flex items-center gap-2 font-bold text-sm text-success">
@@ -1048,13 +1043,6 @@ function handleFormFwVersionChange() {
   form.fwVersion = (form.fwVersion || '').toUpperCase();
   form.longFw = form.fwVersion;
   form.fwCode = form.fwVersion;
-}
-
-function fillFormSampleScript(type: 'chirpstack_v4') {
-  if (type === 'chirpstack_v4') {
-    form.script = CHIRPSTACK_V4_SAMPLE;
-    cyberToast.info('ChirpStack v4 template loaded into the editor');
-  }
 }
 
 function handleFileUpload(event: Event) {
