@@ -15,7 +15,7 @@
                 class="badge badge-xs font-mono font-bold"
                 :class="isTesting ? 'badge-warning animate-pulse' : testFinished ? 'badge-success' : 'badge-ghost'"
               >
-                {{ isTesting ? 'TESTING IN PROGRESS' : testFinished ? `COMPLETED (${batchVerdict || 'DONE'})` : 'IDLE / READY' }}
+                {{ isTesting ? 'TESTING IN PROGRESS' : testFinished ? `COMPLETED (${batchVerdict || 'DONE'})` : 'NONE' }}
               </span>
             </div>
             <h3 class="font-bold text-base text-base-content mt-0.5">
@@ -42,23 +42,27 @@
       <!-- 2. Progress bar & test controls (above SO_NUMBER selector) -->
       <div class="bg-base-100/70 p-3 rounded-lg border border-base-300/80 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- Status & timer -->
-          <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+          <!-- Status & timer: hidden until a real simulation run exists -->
+          <div v-if="isTesting || testFinished" class="flex flex-wrap items-center gap-3 text-xs font-mono">
             <div
               class="flex items-center gap-1.5 font-bold"
-              :class="isTesting ? 'text-warning' : testFinished ? 'text-success' : 'text-base-content/70'"
+              :class="isTesting ? 'text-warning' : 'text-success'"
             >
               <Timer class="w-4 h-4" :class="{ 'animate-spin': isTesting }" />
-              <span>{{ isTesting ? 'TEST RUNNING' : testFinished ? `RESULT: ${batchVerdict || 'DONE'}` : 'READY' }}</span>
+              <span>{{ isTesting ? 'TEST RUNNING' : `RESULT: ${batchVerdict || 'DONE'}` }}</span>
             </div>
             <span>|</span>
             <span>Remaining: <b class="text-primary font-bold">{{ formattedRemaining }}</b></span>
             <span>|</span>
             <span>Elapsed: <b class="text-base-content/80">{{ formattedElapsed }}</b></span>
-            <span v-if="isTesting || testFinished">|</span>
-            <span v-if="isTesting || testFinished" class="text-info font-medium">
+            <span>|</span>
+            <span class="text-info font-medium">
               Progress: {{ Math.round((elapsedSeconds / Math.max(1, totalDurationSeconds)) * 100) }}%
             </span>
+          </div>
+          <div v-else class="flex items-center gap-2 text-xs font-mono font-bold text-base-content/60">
+            <Timer class="w-4 h-4" />
+            <span>NONE</span>
           </div>
 
           <!-- Primary test action buttons -->
@@ -107,7 +111,7 @@
         ></progress>
       </div>
 
-      <!-- 3. Main controls: SO_NUMBER, TEST BATCH, ITEM CODE, FW VERSION -->
+      <!-- 3. Main controls: SO_NUMBER, ITEM_CODE, FW_VERSION, TEST BATCH -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-base-100/50 p-3 rounded-lg border border-base-300/60">
         <!-- SO_NUMBER: searchable input - 3 cols -->
         <div class="form-control md:col-span-3">
@@ -123,7 +127,7 @@
               v-model="selectedSoNumber"
               type="text"
               list="so-datalist"
-              placeholder="Enter or select SO..."
+              placeholder="Enter or select SO_NUMBER"
               class="input input-sm input-bordered w-full text-xs font-mono font-bold bg-base-100 pr-8"
               :disabled="isTesting || loadingSos"
               @change="onSoChange"
@@ -135,24 +139,7 @@
           </div>
         </div>
 
-        <!-- TEST BATCH - 3 cols -->
-        <div class="form-control md:col-span-3">
-          <label class="label py-0.5 flex items-center justify-between">
-            <span class="label-text text-xs font-bold flex items-center gap-1.5 text-base-content">
-              <Cpu class="w-3.5 h-3.5 text-info" />
-              TEST BATCH
-            </span>
-          </label>
-          <input
-            :value="activeBatchDisplayName"
-            type="text"
-            readonly
-            class="input input-sm input-bordered w-full font-mono text-xs font-bold bg-base-300/40 border-base-300 text-base-content cursor-not-allowed select-all"
-            title="Auto-detected from SO"
-          />
-        </div>
-
-        <!-- Separate ITEM CODE - 3 cols -->
+        <!-- Separate ITEM_CODE - 3 cols -->
         <div class="form-control md:col-span-3">
           <label class="label py-0.5">
             <span class="label-text text-xs font-bold text-base-content">
@@ -197,6 +184,23 @@
             </button>
           </div>
         </div>
+
+        <!-- TEST BATCH - 3 cols -->
+        <div class="form-control md:col-span-3">
+          <label class="label py-0.5 flex items-center justify-between">
+            <span class="label-text text-xs font-bold flex items-center gap-1.5 text-base-content">
+              <Cpu class="w-3.5 h-3.5 text-info" />
+              TEST BATCH
+            </span>
+          </label>
+          <input
+            :value="activeBatchDisplayName"
+            type="text"
+            readonly
+            class="input input-sm input-bordered w-full font-mono text-xs font-bold bg-base-300/40 border-base-300 text-base-content cursor-not-allowed select-all"
+            title="Auto-detected from SO"
+          />
+        </div>
       </div>
 
       <!-- Warning when SO is not configured -->
@@ -218,7 +222,7 @@
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-base-content flex items-center gap-1.5">
                 <Layers class="w-3.5 h-3.5 text-primary" />
-                1. Device Trong SO ({{ availableDevicesDisplayCount }})
+                1. DEVICE REGISTER TEST BATCH ({{ availableDevicesDisplayCount }})
               </span>
               <span v-if="loadingDevices" class="loading loading-spinner loading-xs text-primary"></span>
             </div>
@@ -239,9 +243,8 @@
           <div class="overflow-hidden rounded-lg border border-base-300 flex-1">
             <div ref="availableTableRef" class="w-full text-xs h-[350px]"></div>
           </div>
-          <div class="text-[11px] text-base-content/60 flex items-center justify-between pt-1">
-            <span>💡 Select rows and click the transfer button between the two tables</span>
-            <span v-if="selectedAvailableRows.length > 0" class="text-primary font-bold">Selected: {{ selectedAvailableRows.length }} devices</span>
+          <div v-if="selectedAvailableRows.length > 0" class="text-[11px] text-base-content/60 flex items-center justify-end pt-1">
+            <span class="text-primary font-bold">Selected: {{ selectedAvailableRows.length }} devices</span>
           </div>
         </div>
 
@@ -285,7 +288,7 @@
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-primary flex items-center gap-1.5">
                 <Cpu class="w-3.5 h-3.5 text-primary" />
-                2. Device Trong Test Batch ({{ selectedDevices.length }}/{{ maxAllowedDevices }})
+                2. DEVICE IN TESTING ({{ selectedDevices.length }}/{{ maxAllowedDevices }})
               </span>
               <span
                 v-if="selectedDevices.length >= maxAllowedDevices"
@@ -329,9 +332,8 @@
           <div class="overflow-hidden rounded-lg border border-base-300 flex-1">
             <div ref="batchTableRef" class="w-full text-xs h-[350px]"></div>
           </div>
-          <div class="text-[11px] text-base-content/60 flex items-center justify-between pt-1">
-            <span>💡 Select rows and click the transfer button to return to SO</span>
-            <span v-if="isTesting" class="text-info font-bold animate-pulse">Measuring telemetry...</span>
+          <div v-if="isTesting" class="text-[11px] text-base-content/60 flex items-center justify-end pt-1">
+            <span class="text-info font-bold animate-pulse">Measuring telemetry...</span>
           </div>
         </div>
       </div>
