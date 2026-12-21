@@ -10,7 +10,7 @@
           v-if="catalogItemCodes.length > 0"
           class="badge badge-xs badge-info font-mono text-[9px]"
         >
-          {{ catalogItemCodes.length }} có sẵn
+          {{ catalogItemCodes.length }} available
         </span>
       </label>
 
@@ -24,7 +24,7 @@
             'input input-bordered w-full font-mono uppercase bg-base-100 pr-7 transition-all',
             showItemDropdown ? 'ring-2 ring-primary/40 border-primary' : '',
           ]"
-          placeholder="Chọn hoặc tự nhập ITEM_CODE..."
+          placeholder="Select or enter ITEM_CODE..."
           @focus="openItemDropdown"
           @input="onItemInput"
         />
@@ -55,8 +55,8 @@
           class="absolute left-0 right-0 top-full mt-1 z-50 p-1.5 shadow-xl bg-base-100 rounded-box border border-base-300 max-h-56 overflow-y-auto space-y-1"
         >
           <div class="text-[10px] text-base-content/50 uppercase font-bold px-2 py-1 flex items-center justify-between border-b border-base-200">
-            <span>Danh sách ITEM_CODE hiện có</span>
-            <span class="font-normal lowercase">chọn hoặc tự gõ</span>
+            <span>Available ITEM_CODE values</span>
+            <span class="font-normal lowercase">select or type</span>
           </div>
           <ul class="menu menu-compact p-0 font-mono text-xs">
             <li v-for="code in filteredItemCodes" :key="code">
@@ -75,7 +75,7 @@
               </a>
             </li>
             <li v-if="filteredItemCodes.length === 0" class="p-2 text-center text-xs text-base-content/50 italic">
-              Không có mã trùng khớp. Bạn có thể tự nhập mã mới.
+              No matching code. You can enter a new one.
             </li>
           </ul>
         </div>
@@ -92,7 +92,7 @@
           v-if="availableFwList.length > 0"
           class="badge badge-xs badge-success font-mono text-[9px]"
         >
-          {{ availableFwList.length }} FW theo mã
+          {{ availableFwList.length }} FW for this code
         </span>
       </label>
 
@@ -107,7 +107,7 @@
             showFwDropdown ? 'ring-2 ring-primary/40 border-primary' : '',
             !isFwValid && modelFwVersion ? 'input-warning' : '',
           ]"
-          :placeholder="modelItemCode ? `Chọn hoặc tự nhập FW cho ${modelItemCode}...` : 'Chọn hoặc tự nhập FW_VERSION...'"
+          :placeholder="modelItemCode ? `Select or enter FW for ${modelItemCode}...` : 'Select or enter FW_VERSION...'"
           @focus="openFwDropdown"
           @input="onFwInput"
         />
@@ -126,7 +126,7 @@
 
       <label v-if="showFwValidation && !isFwValid && modelFwVersion" class="label py-0.5">
         <span class="label-text-alt text-[10px] text-warning font-medium">
-          Cấu trúc: XXFXXXX (ví dụ: 4F0505, 32F0505)
+          Format: XXFXXXX (e.g. 4F0505, 32F0505)
         </span>
       </label>
 
@@ -145,9 +145,9 @@
         >
           <div class="text-[10px] text-base-content/50 uppercase font-bold px-2 py-1 flex items-center justify-between border-b border-base-200">
             <span>
-              {{ modelItemCode ? `FW tương ứng với ${modelItemCode}` : 'Danh sách FW có sẵn' }}
+              {{ modelItemCode ? `FW for ${modelItemCode}` : 'Available FW versions' }}
             </span>
-            <span class="font-normal lowercase">chọn hoặc tự gõ</span>
+            <span class="font-normal lowercase">select or type</span>
           </div>
           <ul class="menu menu-compact p-0 font-mono text-xs">
             <li v-for="fw in filteredFwList" :key="fw">
@@ -157,11 +157,11 @@
                 @mousedown.prevent="selectFwVersion(fw)"
               >
                 <span class="font-semibold text-success">{{ fw }}</span>
-                <span class="text-[10px] text-base-content/40">phiên bản</span>
+                <span class="text-[10px] text-base-content/40">version</span>
               </a>
             </li>
             <li v-if="filteredFwList.length === 0" class="p-2 text-center text-xs text-base-content/50 italic">
-              Không có FW tương ứng có sẵn. Bạn có thể tự nhập phiên bản mới.
+              No matching FW available. You can enter a new version.
             </li>
           </ul>
         </div>

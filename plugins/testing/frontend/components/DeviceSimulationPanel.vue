@@ -23,7 +23,7 @@
             @click="handleNavigation('list-flow-simulation')"
           >
             <List class="w-3.5 h-3.5" />
-            <span>Danh Sách Flow</span>
+            <span>Flow List</span>
           </button>
 
           <button
@@ -32,7 +32,7 @@
             @click="handleResetFormWithConfirm"
           >
             <RotateCcw class="w-3.5 h-3.5" />
-            Làm Mới
+            Reset
           </button>
 
           <button
@@ -43,13 +43,13 @@
           >
             <span v-if="savingProfile" class="loading loading-spinner loading-xs"></span>
             <Save v-else class="w-3.5 h-3.5" />
-            Lưu Kịch Bản Unified
+            Save Unified Profile
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Banner chỉnh sửa kịch bản từ List Flow Simulation -->
+    <!-- Edit profile banner from Flow Simulation List -->
     <div
       v-if="editingFlowId"
       class="p-3 bg-info/15 border border-info/40 rounded-xl flex items-center justify-between flex-wrap gap-2 shadow-sm"
@@ -57,7 +57,7 @@
       <div class="flex items-center gap-2">
         <Edit3 class="w-4 h-4 text-info flex-shrink-0" />
         <span class="text-xs font-semibold text-base-content">
-          Đang chỉnh sửa kịch bản: <b class="font-mono text-info">{{ editingFlowId }}</b> — {{ profileForm.name || 'Chưa đặt tên' }}
+          Editing profile: <b class="font-mono text-info">{{ editingFlowId }}</b> — {{ profileForm.name || 'Untitled' }}
         </span>
       </div>
       <button
@@ -65,23 +65,23 @@
         class="btn btn-xs btn-outline btn-neutral"
         @click="handleCancelEditWithConfirm"
       >
-        Tạo Mới Kịch Bản
+        Create New Profile
       </button>
     </div>
 
-    <!-- Section 1: Cấu hình Thiết Bị Cần Test (DUT) -->
+    <!-- Section 1: Configure Device Under Test (DUT) -->
     <div class="card bg-base-200 border border-base-content/10 rounded-box shadow-sm p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-base-content/10 pb-2">
         <div class="flex items-center gap-2">
-          <span class="badge badge-sm badge-accent font-mono font-bold">1. THIẾT BỊ ĐƯỢC TEST (DUT)</span>
+          <span class="badge badge-sm badge-accent font-mono font-bold">1. DEVICE UNDER TEST (DUT)</span>
         </div>
         <div v-if="dutFields.length > 0" class="badge badge-sm badge-success font-mono font-bold">
-          {{ dutFields.length }} fields giải mã
+          {{ dutFields.length }} decoded fields
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <!-- Tên Kịch Bản -->
+        <!-- Profile Name -->
         <div class="form-control lg:col-span-2">
           <label class="label py-1">
             <span class="label-text text-xs font-semibold">PROFILE_NAME</span>
@@ -99,8 +99,8 @@
           <ItemCodeFwInput
             v-model:model-item-code="profileForm.itemCode"
             v-model:model-fw-version="profileForm.fwVersion"
-            item-label="ITEM_CODE DUT *"
-            fw-label="FW_VERSION DUT *"
+            item-label="ITEM CODE DUT *"
+            fw-label="FW DUT *"
             size="sm"
             @change="onDutInputChanged"
           />
@@ -136,7 +136,7 @@
         </div>
       </div>
 
-      <!-- Action fetch field data cho DUT -->
+      <!-- Action to fetch field data for DUT -->
       <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
         <button
           type="button"
@@ -146,14 +146,14 @@
         >
           <span v-if="loadingDutFields" class="loading loading-spinner loading-xs"></span>
           <RefreshCw v-else class="w-3.5 h-3.5" />
-          <span>{{ loadingDutFields ? 'Đang nạp field data…' : 'Lấy Field Data từ Decoder' }}</span>
+          <span>{{ loadingDutFields ? 'Loading field data...' : 'Fetch Field Data from Decoder' }}</span>
         </button>
 
         <p v-if="dutFieldsError" class="text-error text-xs font-semibold bg-error/10 px-2.5 py-1 rounded">
           {{ dutFieldsError }}
         </p>
 
-        <!-- Preview chip các fields giải mã -->
+        <!-- Preview chips for decoded fields -->
         <div v-if="dutFields.length > 0" class="flex flex-wrap gap-1 items-center">
           <span class="text-[11px] text-base-content/60 font-semibold mr-1">Fields:</span>
           <span
@@ -164,18 +164,18 @@
             {{ f.name }}<span v-if="f.unit" class="text-primary ml-0.5">({{ f.unit }})</span>
           </span>
           <span v-if="dutFields.length > 8" class="badge badge-xs badge-neutral font-mono text-[9px]">
-            +{{ dutFields.length - 8 }} khác
+            +{{ dutFields.length - 8 }} more
           </span>
         </div>
       </div>
     </div>
 
-    <!-- Section 2: Cấu Hình Thiết Bị Tham Chiếu / Mô Phỏng (Reference / Simulator Devices) -->
+    <!-- Section 2: Configure Reference / Simulator Devices -->
     <div class="card bg-base-200 border border-base-content/10 rounded-box shadow-sm p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-base-content/10 pb-2">
         <div class="flex items-center gap-2">
           <span class="badge badge-sm badge-warning font-mono font-bold">REF / SIMULATOR DEVICE</span>
-          <span class="text-xs text-base-content/70">Khai báo thiết bị chuẩn / mô phỏng</span>
+          <span class="text-xs text-base-content/70">Declare reference / simulated devices</span>
         </div>
         <button
           type="button"
@@ -183,13 +183,13 @@
           @click="addReferenceDevice"
         >
           <Plus class="w-4 h-4" />
-          <span>Thêm Thiết Bị</span>
+          <span>Add Device</span>
         </button>
       </div>
 
-      <!-- Danh sách Reference Devices -->
+      <!-- Reference Devices list -->
       <div v-if="referenceDevices.length === 0" class="p-3 bg-base-100/60 rounded-lg border border-dashed border-base-300 text-center text-xs text-base-content/50 italic">
-        Chưa có thiết bị tham chiếu / mô phỏng nào.
+        No reference / simulated devices yet.
       </div>
 
       <div v-else class="space-y-2">
@@ -200,7 +200,7 @@
         >
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-warning flex items-center gap-1.5 font-mono">
-              ⭐ THIẾT BỊ THAM CHIẾU / MÔ PHỎNG #{{ idx + 1 }}
+              ⭐ REFERENCE / SIMULATOR DEVICE #{{ idx + 1 }}
             </span>
             <div class="flex items-center gap-2">
               <span v-if="refDev.fields?.length" class="badge badge-xs badge-success font-mono">
@@ -212,7 +212,7 @@
                 @click="removeReferenceDevice(idx)"
               >
                 <Trash2 class="w-3 h-3 mr-0.5" />
-                Xóa
+                Remove
               </button>
             </div>
           </div>
@@ -233,8 +233,8 @@
               <ItemCodeFwInput
                 v-model:model-item-code="refDev.item_code"
                 v-model:model-fw-version="refDev.fw_version"
-                item-label="ITEM_CODE Tham Chiếu"
-                fw-label="FW_VERSION Tham Chiếu"
+                item-label="ITEM CODE Reference"
+                fw-label="FW Reference"
                 size="xs"
                 @change="onRefInputChanged(refDev)"
               />
@@ -247,14 +247,14 @@
                 @click="fetchRefDeviceFields(refDev)"
               >
                 <span v-if="refDev.loading" class="loading loading-spinner loading-xs"></span>
-                <span v-else>{{ refDev.fields && refDev.fields.length > 0 ? `${refDev.fields.length} fields` : 'Lấy Field Data' }}</span>
+                <span v-else>{{ refDev.fields && refDev.fields.length > 0 ? `${refDev.fields.length} fields` : 'Fetch Field Data' }}</span>
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Thiết bị mô phỏng (Simulator Device - Có thể để trống) -->
+      <!-- Simulator Device (optional) -->
       <div class="p-3 bg-base-100/60 rounded-lg border border-base-300">
         <div class="flex items-center justify-between pb-1 mb-1">
           <label class="label cursor-pointer gap-2 p-0">
@@ -263,15 +263,15 @@
               type="checkbox"
               class="checkbox checkbox-xs checkbox-primary"
             />
-            <span class="text-xs font-semibold text-base-content/80">Cấu hình Thiết Bị Mô Phỏng (Simulator Device)</span>
+            <span class="text-xs font-semibold text-base-content/80">Configure Simulator Device</span>
           </label>
-          <span class="text-[11px] text-base-content/50 italic">Có thể để trống hoặc dùng chung thiết bị vật lý với REF</span>
+          <span class="text-[11px] text-base-content/50 italic">Can be left blank or share a physical device with REF</span>
         </div>
 
         <div v-if="simulatorEnabled" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
           <div class="form-control">
             <label class="label py-0.5">
-              <span class="label-text text-[11px] font-semibold">Tên Thiết Bị Mô Phỏng</span>
+              <span class="label-text text-[11px] font-semibold">Simulator Device Name</span>
             </label>
             <input
               v-model="simulatorForm.name"
@@ -282,7 +282,7 @@
           </div>
           <div class="form-control">
             <label class="label py-0.5 flex items-center justify-between">
-              <span class="label-text text-[11px] font-semibold">ITEM_CODE Mô Phỏng</span>
+              <span class="label-text text-[11px] font-semibold">ITEM CODE Simulator</span>
               <span v-if="simulatorForm.fields.length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
                 {{ simulatorForm.fields.length }} fields
               </span>
@@ -310,7 +310,7 @@
       </div>
     </div>
 
-    <!-- Section 3: Quy Trình Function Blocks (Flow Simulation) -->
+    <!-- Section 3: Function Blocks Flow (Flow Simulation) -->
     <div class="space-y-2">
       <SimulationFlowBuilder
         v-model="flowBlocks"
@@ -321,7 +321,7 @@
       />
     </div>
 
-    <!-- Section 4: Tiêu Chuẩn Auto Check (Gộp cùng Simulation Flow) -->
+    <!-- Section 4: Auto Check Criteria (merged with Simulation Flow) -->
     <div class="card bg-base-200 border border-base-content/10 rounded-box shadow-sm p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-base-content/10 pb-2">
         <div class="flex items-center gap-2">
@@ -334,7 +334,7 @@
             @click="() => addDutRule()"
           >
             <Plus class="w-4 h-4" />
-            <span>Thêm Quy Tắc</span>
+            <span>Add Rule</span>
           </button>
           <button
             v-if="referenceDevices.length > 0"
@@ -343,12 +343,12 @@
             @click="() => addComparisonRule()"
           >
             <Plus class="w-4 h-4" />
-            <span>So Sánh Tham Chiếu</span>
+            <span>Add Reference Comparison</span>
           </button>
         </div>
       </div>
 
-      <!-- Khung Hiển Thị Các Biến Có Trong Flow Simulation -->
+      <!-- Variables available in Flow Simulation -->
       <div class="p-3 bg-base-100 rounded-xl border border-primary/20 space-y-2">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
@@ -357,27 +357,27 @@
               VARIABLE IN FLOW SIMULATION
             </span>
             <span class="badge badge-xs badge-primary font-mono font-bold">
-              {{ simulationVariables.length }} BIẾN
+              {{ simulationVariables.length }} VARIABLES
             </span>
           </div>
         </div>
 
-        <!-- Trạng thái chưa có biến -->
+        <!-- No-variable state -->
         <div
           v-if="simulationVariables.length === 0"
           class="p-2.5 bg-base-200/50 rounded-lg border border-dashed border-base-300 text-xs text-base-content/60 flex items-center gap-2"
         >
           <Info class="w-4 h-4 text-info shrink-0" />
-          <span>Chưa có biến nào trong flow.</span>
+          <span>No variables in the flow yet.</span>
         </div>
 
-        <!-- Danh sách biến dạng Chips / Cards -->
+        <!-- Variables as chips / cards -->
         <div v-else class="flex flex-wrap gap-1.5">
           <div
             v-for="v in simulationVariables"
             :key="v.name"
             class="group inline-flex items-center gap-1.5 px-2.5 py-1 bg-base-200/90 hover:bg-primary/10 border border-base-300 hover:border-primary/50 rounded-lg transition-all text-xs cursor-pointer shadow-xs"
-            title="Nhấn để thêm nhanh quy tắc Auto Check cho biến này"
+            title="Click to quickly add an Auto Check rule for this variable"
             @click="addRuleForVariable(v.name)"
           >
             <span class="badge badge-xs font-mono font-bold" :class="getVariableBadgeClass(v.sourceType)">
@@ -397,14 +397,14 @@
         </div>
       </div>
 
-      <!-- Danh Sách Quy Tắc Kiểm Tra (DUT, REF & Biến Simulation) -->
+      <!-- Validation Rules (DUT, REF & Simulation Variables) -->
       <div class="space-y-2">
         <h4 class="text-xs font-bold uppercase tracking-wide text-base-content/70">
-          Quy Tắc Đánh Giá
+          Evaluation Rules
         </h4>
 
         <div v-if="dutRules.length === 0" class="p-3 bg-base-100/60 rounded-lg border border-dashed border-base-300 text-center text-xs text-base-content/50 italic">
-          Chưa có quy tắc Auto Check nào. Nhấn "+ Thêm Quy Tắc" hoặc click vào biến simulation ở trên để tạo quy tắc.
+          No Auto Check rules yet. Click "+ Add Rule" or a simulation variable above to create one.
         </div>
 
         <div
@@ -424,7 +424,7 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <!-- Loại Hàm Check -->
+            <!-- Check Function Type -->
             <div class="form-control">
               <label class="label py-0.5">
                 <span class="label-text text-[11px] font-semibold">FUNCTION_NAME</span>
@@ -433,18 +433,18 @@
                 v-model="rule.function_name"
                 class="select select-bordered select-xs w-full font-sans text-xs"
               >
-                <option value="CHECKVALUE">CHECKVALUE (Ngưỡng Min &lt;= Giá trị &lt;= Max)</option>
-                <option value="CHECKCOUNT">CHECKCOUNT (Kiểm tra số lượng gói tin)</option>
+                <option value="CHECKVALUE">CHECKVALUE (Min &lt;= Value &lt;= Max)</option>
+                <option value="CHECKCOUNT">CHECKCOUNT (Check packet count)</option>
                 <option value="MEASUREMENT_WINDOW">MEASUREMENT_WINDOW (Counter_End - Counter_Start)</option>
-                <option value="AVERAGE">AVERAGE (Hàm tính trung bình độc lập)</option>
+                <option value="AVERAGE">AVERAGE (Standalone average function)</option>
               </select>
             </div>
 
-            <!-- Trường Kiểm Tra (Parameter Field / Biến Simulation) -->
+            <!-- Parameter Field / Simulation Variable -->
             <div class="form-control">
               <label class="label py-0.5 flex justify-between">
                 <span class="label-text text-[11px] font-semibold">PARAMETER_NAME</span>
-                <span v-if="rule.parameter_name" class="text-[10px] text-primary cursor-pointer hover:underline" @click="rule.parameter_name = ''">Xóa</span>
+                <span v-if="rule.parameter_name" class="text-[10px] text-primary cursor-pointer hover:underline" @click="rule.parameter_name = ''">Remove</span>
               </label>
               <input
                 v-model="rule.parameter_name"
@@ -454,15 +454,15 @@
                 placeholder=""
               />
               <datalist :id="'param-datalist-' + rIdx">
-                <!-- 1. Biến Simulation Flow -->
+                <!-- 1. Simulation Variable Flow -->
                 <option v-for="v in simulationVariables" :key="'var-' + v.name" :value="v.name">
-                  [Biến Simulation] {{ v.name }} - {{ v.details }}
+                  [Simulation Variable] {{ v.name }} - {{ v.details }}
                 </option>
-                <!-- 2. DUT Fields (bao gồm decoder fields và RSSI, SNR, FCNT, FREQ của DUT khi đã lấy) -->
+                <!-- 2. DUT Fields (decoder fields plus DUT RSSI, SNR, FCnt, FREQ when fetched) -->
                 <option v-for="f in dutFieldNames" :key="'dut-' + f" :value="f">
                   [DUT Field] {{ f }}
                 </option>
-                <!-- 3. Reference Device Fields (bao gồm decoder fields và RSSI, SNR, FCNT, FREQ của từng REF khi đã lấy) -->
+                <!-- 3. Reference Device Fields (decoder fields plus REF RSSI, SNR, FCnt, FREQ when fetched) -->
                 <option v-for="rf in allRefFields" :key="'ref-' + rf.label" :value="rf.fieldName">
                   [{{ rf.refName }}] {{ rf.fieldName }}
                 </option>
@@ -475,32 +475,32 @@
                   class="badge badge-xs badge-info font-mono text-[9px] gap-0.5"
                 >
                   <Variable class="w-2.5 h-2.5" />
-                  Biến Simulation
+                  Simulation Variable
                 </span>
                 <span
                   v-else-if="isDutField(rule.parameter_name)"
                   class="badge badge-xs badge-accent font-mono text-[9px] gap-0.5"
                 >
                   <Cpu class="w-2.5 h-2.5" />
-                  Field DUT
+                  DUT Field
                 </span>
                 <span
                   v-else-if="isRefField(rule.parameter_name)"
                   class="badge badge-xs badge-warning font-mono text-[9px] gap-0.5"
                 >
                   <Cpu class="w-2.5 h-2.5" />
-                  Field REF
+                  REF Field
                 </span>
                 <span
                   v-else
                   class="badge badge-xs badge-ghost font-mono text-[9px]"
                 >
-                  Tùy chỉnh
+                  Custom
                 </span>
               </div>
             </div>
 
-            <!-- Form fields theo loại hàm -->
+            <!-- Fields by function type -->
             <template v-if="rule.function_name === 'CHECKVALUE'">
               <div class="form-control">
                 <label class="label py-0.5">
@@ -588,7 +588,7 @@
                   type="text"
                   list="autocheck-flow-windows"
                   class="input input-bordered input-xs w-full font-mono text-xs uppercase"
-                  placeholder="Mã Window ID..."
+                  placeholder="Window ID..."
                   @input="onAutoCheckWindowInput(rule)"
                 />
               </div>
@@ -629,19 +629,19 @@
             :key="w.windowId"
             :value="w.windowId"
           >
-            {{ w.windowId }} ({{ w.targetDevice }} · {{ w.metric || 'Đo lường' }})
+            {{ w.windowId }} ({{ w.targetDevice }} · {{ w.metric || 'Measurement' }})
           </option>
         </datalist>
       </div>
 
-      <!-- So Sánh Dung Sai DUT vs Reference Devices (Tolerance Comparisons) -->
+      <!-- DUT vs Reference Device Tolerance Comparisons -->
       <div v-if="referenceDevices.length > 0" class="space-y-2 pt-2 border-t border-base-200">
         <h4 class="text-xs font-bold uppercase tracking-wide text-warning">
-          So sánh tham chiếu
+          Reference Comparison
         </h4>
 
         <div v-if="comparisons.length === 0" class="p-3 bg-base-100/60 rounded-lg border border-dashed border-base-300 text-center text-xs text-base-content/50 italic">
-          Chưa có quy tắc so sánh tham chiếu. Nhấn "+ So sánh tham chiếu" để thiết lập đối chiếu.
+          No reference comparison rules yet. Click "+ Add Reference Comparison" to set one up.
         </div>
 
         <div
@@ -665,7 +665,7 @@
                 [DUT Field] {{ f }}
               </option>
               <option v-for="v in simulationVariables" :key="'var-comp-' + v.name" :value="v.name">
-                [Biến Simulation] {{ v.name }} - {{ v.details }}
+                [Simulation Variable] {{ v.name }} - {{ v.details }}
               </option>
             </datalist>
           </div>
@@ -685,7 +685,7 @@
                 [{{ rf.refName }}] {{ rf.fieldName }}
               </option>
               <option v-for="v in simulationVariables" :key="'var-ref-comp-' + v.name" :value="v.name">
-                [Biến Simulation] {{ v.name }} - {{ v.details }}
+                [Simulation Variable] {{ v.name }} - {{ v.details }}
               </option>
             </datalist>
           </div>
@@ -708,14 +708,14 @@
               @click="comparisons.splice(cIdx, 1)"
             >
               <Trash2 class="w-3.5 h-3.5 mr-1" />
-              Xóa
+              Remove
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal Xác Nhận Rời Đi / Chưa Lưu Dữ Liệu -->
+    <!-- Unsaved-changes confirmation modal -->
     <dialog class="modal" :class="{ 'modal-open': showUnsavedModal }">
       <div class="modal-box max-w-md bg-base-100 border border-base-content/10 shadow-2xl rounded-2xl p-6">
         <div class="flex items-center gap-3 text-warning pb-3 border-b border-base-content/10">
@@ -723,13 +723,13 @@
             ⚠️
           </div>
           <div>
-            <h3 class="font-bold text-base text-base-content">Cảnh báo chưa lưu dữ liệu</h3>
-            <p class="text-xs text-base-content/60">Kịch bản kiểm thử của bạn có thay đổi chưa được lưu!</p>
+            <h3 class="font-bold text-base text-base-content">Unsaved changes warning</h3>
+            <p class="text-xs text-base-content/60">Your test profile has unsaved changes!</p>
           </div>
         </div>
 
         <p class="py-4 text-xs text-base-content/80 leading-relaxed">
-          Bạn đang có dữ liệu cấu hình kịch bản (Flow blocks, thông số thiết bị). Nếu tiếp tục thoát hoặc làm mới mà không lưu, các thay đổi vừa thực hiện sẽ bị mất vĩnh viễn.
+          You have unsaved profile configuration data (Flow blocks, device parameters). If you leave or refresh without saving, your changes will be lost permanently.
         </p>
 
         <div class="modal-action flex items-center justify-end gap-2 pt-2 border-t border-base-content/10">
@@ -738,19 +738,19 @@
             class="btn btn-sm btn-ghost font-semibold text-xs"
             @click="cancelLeave"
           >
-            Ở lại chỉnh sửa
+            Keep editing
           </button>
           <button
             type="button"
             class="btn btn-sm btn-error font-bold text-xs gap-1 shadow-sm"
             @click="confirmLeave"
           >
-            <span>Bỏ qua &amp; Thoát</span>
+            <span>Discard &amp; Leave</span>
           </button>
         </div>
       </div>
       <form method="dialog" class="modal-backdrop">
-        <button type="button" @click="cancelLeave">close</button>
+        <button type="button" @click="cancelLeave">Close</button>
       </form>
     </dialog>
   </div>
@@ -844,10 +844,10 @@ async function fetchDutFields() {
     let fields: Array<{ name: string; label: string; unit?: string }> = payload.fields ?? payload.data?.fields ?? [];
     if (Array.isArray(fields) && fields.length > 0) {
       const standardMetrics = [
-        { name: 'RSSI', label: 'RSSI (Chỉ số sóng dBm)', unit: 'dBm' },
-        { name: 'SNR', label: 'SNR (Tỷ số tín hiệu/nhiễu dB)', unit: 'dB' },
-        { name: 'FCNT', label: 'FCNT (Bộ đếm gói uplink)' },
-        { name: 'FREQ', label: 'FREQ (Tần số vô tuyến MHz)', unit: 'MHz' },
+        { name: 'RSSI', label: 'RSSI (Signal strength dBm)', unit: 'dBm' },
+        { name: 'SNR', label: 'SNR (Signal-to-noise ratio dB)', unit: 'dB' },
+        { name: 'FCNT', label: 'FCnt (Uplink packet counter)' },
+        { name: 'FREQ', label: 'FREQ (Radio frequency MHz)', unit: 'MHz' },
       ];
       for (const sm of standardMetrics) {
         if (!fields.some((f: any) => (f.name || f).toUpperCase() === sm.name)) {
@@ -855,12 +855,12 @@ async function fetchDutFields() {
         }
       }
       dutFields.value = fields;
-      cyberToast.success(`Đã nạp ${fields.length} trường (gồm decoder, RSSI, SNR, FCNT, FREQ) cho DUT`);
+      cyberToast.success(`Loaded ${fields.length} fields (including decoder, RSSI, SNR, FCnt, FREQ) for DUT`);
     } else {
       dutFields.value = [];
     }
   } catch (err: any) {
-    dutFieldsError.value = 'Không thể lấy field data cho DUT từ decoder';
+    dutFieldsError.value = 'Could not fetch field data for DUT from decoder';
   } finally {
     loadingDutFields.value = false;
   }
@@ -917,10 +917,10 @@ async function fetchRefDeviceFields(refDev: ReferenceDeviceFormItem) {
     let fields: Array<{ name: string; label?: string; unit?: string }> = payload.fields ?? payload.data?.fields ?? [];
     if (Array.isArray(fields) && fields.length > 0) {
       const standardMetrics = [
-        { name: 'RSSI', label: 'RSSI (Chỉ số sóng dBm)', unit: 'dBm' },
-        { name: 'SNR', label: 'SNR (Tỷ số tín hiệu/nhiễu dB)', unit: 'dB' },
-        { name: 'FCNT', label: 'FCNT (Bộ đếm gói uplink)' },
-        { name: 'FREQ', label: 'FREQ (Tần số vô tuyến MHz)', unit: 'MHz' },
+        { name: 'RSSI', label: 'RSSI (Signal strength dBm)', unit: 'dBm' },
+        { name: 'SNR', label: 'SNR (Signal-to-noise ratio dB)', unit: 'dB' },
+        { name: 'FCNT', label: 'FCnt (Uplink packet counter)' },
+        { name: 'FREQ', label: 'FREQ (Radio frequency MHz)', unit: 'MHz' },
       ];
       for (const sm of standardMetrics) {
         if (!fields.some((f: any) => (f.name || f).toUpperCase() === sm.name)) {
@@ -928,12 +928,12 @@ async function fetchRefDeviceFields(refDev: ReferenceDeviceFormItem) {
         }
       }
       refDev.fields = fields;
-      cyberToast.success(`Đã nạp ${fields.length} trường (gồm decoder, RSSI, SNR, FCNT, FREQ) cho ${refDev.reference_name || 'thiết bị tham chiếu'}`);
+      cyberToast.success(`Loaded ${fields.length} fields (including decoder, RSSI, SNR, FCnt, FREQ) for ${refDev.reference_name || 'reference device'}`);
     } else {
       refDev.fields = [];
     }
   } catch {
-    cyberToast.warning(`Không tìm thấy decoder cho thiết bị tham chiếu ${code}`);
+    cyberToast.warning(`No decoder found for reference device ${code}`);
   } finally {
     refDev.loading = false;
   }
@@ -986,10 +986,10 @@ async function fetchSimulatorFields() {
     const payload = res?.data?.fields !== undefined ? res.data : (res?.fields !== undefined ? res : res?.data || {});
     let fields: Array<{ name: string; label?: string; unit?: string }> = payload.fields ?? payload.data?.fields ?? [];
     const standardMetrics = [
-      { name: 'RSSI', label: 'RSSI (Chỉ số sóng dBm)', unit: 'dBm' },
-      { name: 'SNR', label: 'SNR (Tỷ số tín hiệu/nhiễu dB)', unit: 'dB' },
-      { name: 'FCNT', label: 'FCNT (Bộ đếm gói uplink)' },
-      { name: 'FREQ', label: 'FREQ (Tần số vô tuyến MHz)', unit: 'MHz' },
+      { name: 'RSSI', label: 'RSSI (Signal strength dBm)', unit: 'dBm' },
+      { name: 'SNR', label: 'SNR (Signal-to-noise ratio dB)', unit: 'dB' },
+      { name: 'FCNT', label: 'FCnt (Uplink packet counter)' },
+      { name: 'FREQ', label: 'FREQ (Radio frequency MHz)', unit: 'MHz' },
     ];
     const merged = Array.isArray(fields) ? [...fields] : [];
     for (const sm of standardMetrics) {
@@ -998,13 +998,13 @@ async function fetchSimulatorFields() {
       }
     }
     simulatorForm.fields = merged;
-    cyberToast.success(`Đã tự động nạp ${merged.length} trường cho thiết bị mô phỏng`);
+    cyberToast.success(`Auto-loaded ${merged.length} fields for simulator device`);
   } catch {
     simulatorForm.fields = [
-      { name: 'RSSI', label: 'RSSI (Chỉ số sóng dBm)', unit: 'dBm' },
-      { name: 'SNR', label: 'SNR (Tỷ số tín hiệu/nhiễu dB)', unit: 'dB' },
-      { name: 'FCNT', label: 'FCNT (Bộ đếm gói uplink)' },
-      { name: 'FREQ', label: 'FREQ (Tần số vô tuyến MHz)', unit: 'MHz' },
+      { name: 'RSSI', label: 'RSSI (Signal strength dBm)', unit: 'dBm' },
+      { name: 'SNR', label: 'SNR (Signal-to-noise ratio dB)', unit: 'dB' },
+      { name: 'FCNT', label: 'FCnt (Uplink packet counter)' },
+      { name: 'FREQ', label: 'FREQ (Radio frequency MHz)', unit: 'MHz' },
     ];
   } finally {
     simulatorForm.loading = false;
@@ -1068,7 +1068,7 @@ const simulationVariables = computed<SimulationVariableInfo[]>(() => {
           sourceType: 'average',
           blockIndex: idx + 1,
           target: b.targetDevice || 'DUT',
-          details: `Average [${b.averageMode || 'WINDOW'}] của '${b.metric || 'metric'}'`,
+          details: `Average [${b.averageMode || 'WINDOW'}] of '${b.metric || 'metric'}'`,
         });
       }
     } else if (fnType === 'calculate_linear') {
@@ -1082,7 +1082,7 @@ const simulationVariables = computed<SimulationVariableInfo[]>(() => {
             sourceType: 'calculate_linear',
             blockIndex: idx + 1,
             target: 'SIMU',
-            details: `Hệ số góc (Slope) a từ 2 điểm`,
+            details: `Slope coefficient a from 2 points`,
           });
         }
       }
@@ -1096,7 +1096,7 @@ const simulationVariables = computed<SimulationVariableInfo[]>(() => {
             sourceType: 'calculate_linear',
             blockIndex: idx + 1,
             target: 'SIMU',
-            details: `Hệ số bù (Offset) b từ 2 điểm`,
+            details: `Offset coefficient b from 2 points`,
           });
         }
       }
@@ -1110,7 +1110,7 @@ const simulationVariables = computed<SimulationVariableInfo[]>(() => {
           sourceType: 'convert_to_hex',
           blockIndex: idx + 1,
           target: 'DUT',
-          details: `HEX [${b.dataType || 'float32_be'}] của '${b.sourceVar || 'biến'}'`,
+          details: `HEX [${b.dataType || 'float32_be'}] of '${b.sourceVar || 'variable'}'`,
         });
       }
     } else if ((fnType === 'start_measurement' || fnType === 'stop_measurement') && b.windowId && b.windowId.trim()) {
@@ -1123,7 +1123,7 @@ const simulationVariables = computed<SimulationVariableInfo[]>(() => {
           sourceType: 'window',
           blockIndex: idx + 1,
           target: b.targetDevice || 'DUT',
-          details: `Cửa sổ đo lường FIELD_DATA [${b.metric || 'fcnt'}]`,
+          details: `Measurement window FIELD_DATA [${b.metric || 'fcnt'}]`,
         });
       }
     } else if (b.outputVar && b.outputVar.trim()) {
@@ -1136,7 +1136,7 @@ const simulationVariables = computed<SimulationVariableInfo[]>(() => {
           sourceType: fnType,
           blockIndex: idx + 1,
           target: b.targetDevice || 'DUT',
-          details: `Output var từ block ${fnType}`,
+          details: `Output var from block ${fnType}`,
         });
       }
     }
@@ -1253,7 +1253,7 @@ function addRuleForVariable(varName: string) {
     min_count: 1,
     max_count: 100,
   });
-  cyberToast.info(`Đã thêm quy tắc kiểm tra cho biến '${varName}'`);
+  cyberToast.info(`Added check rule for variable '${varName}'`);
 }
 
 // Tolerance Comparisons State
@@ -1341,7 +1341,7 @@ function resetForm(notify = true) {
   flowBlocks.value = [];
   dutRules.value = [];
   comparisons.value = [];
-  if (notify) cyberToast.info('Đã làm mới form');
+  if (notify) cyberToast.info('Form reset');
 }
 
 function cancelEditMode() {
@@ -1388,7 +1388,7 @@ function loadFlowData(flow: any) {
   if (profileForm.itemCode || profileForm.fwVersion) {
     fetchDutFields();
   }
-  cyberToast.info(`Đã nạp thông tin kịch bản: ${profileForm.name || editingFlowId.value}`);
+  cyberToast.info(`Loaded profile: ${profileForm.name || editingFlowId.value}`);
 }
 
 watch(
@@ -1444,7 +1444,7 @@ const savingProfile = ref(false);
 
 async function saveSimulationProfile() {
   if (!profileForm.itemCode.trim() && !profileForm.name.trim()) {
-    cyberToast.warning('Vui lòng nhập ITEM_CODE hoặc Tên Kịch Bản!');
+    cyberToast.warning('Please enter ITEM CODE or Profile Name!');
     return;
   }
 
@@ -1494,13 +1494,13 @@ async function saveSimulationProfile() {
   try {
     await httpClient.post('/plugins/testing/simulation/profiles', payload);
     saved.value = true;
-    cyberToast.success(editingFlowId.value ? 'Đã cập nhật kịch bản Simulation Flow thành công!' : 'Đã lưu kịch bản Unified Simulation & Auto Check thành công!');
+    cyberToast.success(editingFlowId.value ? 'Simulation Flow profile updated successfully!' : 'Unified Simulation & Auto Check profile saved successfully!');
     editingFlowId.value = '';
     emit('clear-edit-flow');
     resetForm(false);
     emit('switch-tab', 'list-flow-simulation');
   } catch (err: any) {
-    const msg = err?.response?.data?.message || err?.message || 'Lỗi khi lưu kịch bản';
+    const msg = err?.response?.data?.message || err?.message || 'Error saving profile';
     cyberToast.error(msg);
   } finally {
     savingProfile.value = false;

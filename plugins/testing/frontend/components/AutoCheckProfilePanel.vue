@@ -2,9 +2,9 @@
   <form class="space-y-4 border border-base-300 rounded-xl bg-base-200 p-4" @submit.prevent="save">
     <div class="flex items-center justify-between border-b border-base-300 pb-2">
       <div>
-        <h3 class="font-bold text-sm uppercase text-primary">Cấu hình AutoCheck Function Blocks</h3>
+        <h3 class="font-bold text-sm uppercase text-primary">AutoCheck Function Blocks Configuration</h3>
         <p class="text-xs text-base-content/60">
-          Thiết lập tiêu chuẩn kiểm tra tự động theo chuẩn hàm FUNC_AUTOCHECK (CHECKVALUE, CHECKAVG, CHECKCOUNT, PERIOD...)
+          Configure automatic validation criteria per FUNC_AUTOCHECK functions (CHECKVALUE, CHECKAVG, CHECKCOUNT, PERIOD...)
         </p>
       </div>
       <div v-if="autocheckId" class="badge badge-primary font-mono text-xs">
@@ -17,12 +17,12 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <label class="block space-y-1">
-        <span class="text-xs font-semibold">Tên AutoCheck</span>
-        <input v-model="name" required maxlength="255" placeholder="VD: Tiêu Chuẩn Đo Kiểm Cảm Biến Khí WSSFC-ATH" class="input input-sm input-bordered w-full text-xs" />
+        <span class="text-xs font-semibold">AutoCheck Name</span>
+        <input v-model="name" required maxlength="255" placeholder="e.g. Gas Sensor Measurement Standard WSSFC-ATH" class="input input-sm input-bordered w-full text-xs" />
       </label>
       <label class="block space-y-1">
-        <span class="text-xs font-semibold">Mã Cấu Hình (AUTOCHECK_ID)</span>
-        <input :value="autocheckId || 'Hệ thống tự sinh mã khi lưu (AC-...)'" readonly class="input input-sm input-bordered w-full font-mono text-xs bg-base-300/40 text-base-content/60 cursor-not-allowed" />
+        <span class="text-xs font-semibold">Configuration Code (AUTOCHECK_ID)</span>
+        <input :value="autocheckId || 'Auto-generated on save (AC-...)'" readonly class="input input-sm input-bordered w-full font-mono text-xs bg-base-300/40 text-base-content/60 cursor-not-allowed" />
       </label>
     </div>
 
@@ -35,9 +35,9 @@
           class="checkbox checkbox-sm checkbox-primary border-primary bg-base-100"
         />
         <label for="toggle-use-reference" class="cursor-pointer select-none text-xs font-semibold text-base-content flex items-center gap-1.5">
-          <span>Kích hoạt kiểm tra so sánh với Thiết Bị Tham Chiếu (Reference Device)</span>
+          <span>Enable comparison check against Reference Device</span>
           <span class="badge badge-xs font-mono font-bold" :class="useReference ? 'badge-primary' : 'badge-ghost'">
-            {{ useReference ? 'ĐÃ BẬT' : 'CHƯA BẬT' }}
+            {{ useReference ? 'ENABLED' : 'DISABLED' }}
           </span>
         </label>
       </div>
@@ -48,7 +48,7 @@
         :class="useReference ? 'btn-error btn-outline' : 'btn-primary'"
         @click="useReference = !useReference"
       >
-        <span>{{ useReference ? '✕ Bỏ Thiết Bị Tham Chiếu' : '+ Thêm Thiết Bị Tham Chiếu' }}</span>
+        <span>{{ useReference ? '✕ Remove Reference Device' : '+ Add Reference Device' }}</span>
       </button>
     </div>
 
@@ -63,69 +63,69 @@
             {{ side.label }}
           </h4>
           <span class="text-[11px] font-mono text-base-content/60">
-            {{ side.fields.length }} fields giải mã
+            {{ side.fields.length }} decoded fields
           </span>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
           <label class="block space-y-1">
             <span class="text-[11px] font-semibold">ITEM_CODE</span>
-            <input v-model="side.item_code" required placeholder="VD: WSSFC-ATH" class="input input-xs input-bordered w-full font-mono uppercase" @input="invalidate(side)" />
+            <input v-model="side.item_code" required placeholder="e.g. WSSFC-ATH" class="input input-xs input-bordered w-full font-mono uppercase" @input="invalidate(side)" />
           </label>
           <label class="block space-y-1">
             <span class="text-[11px] font-semibold">FW_VERSION (LONG_FW)</span>
-            <input v-model="side.fw_version" required placeholder="VD: 4F0505 hoặc 01.00.00" class="input input-xs input-bordered w-full font-mono uppercase" @input="invalidate(side)" />
+            <input v-model="side.fw_version" required placeholder="e.g. 4F0505 or 01.00.00" class="input input-xs input-bordered w-full font-mono uppercase" @input="invalidate(side)" />
           </label>
         </div>
 
         <button type="button" class="btn btn-xs btn-outline btn-primary w-full gap-1" :disabled="side.loading || (!side.item_code.trim() && !side.fw_version.trim())" @click="discover(side)">
           <span v-if="side.loading" class="loading loading-spinner loading-xs"></span>
-          <span>{{ side.loading ? 'Đang lấy field data từ decoder…' : 'Lấy Field Data từ Decoder' }}</span>
+          <span>{{ side.loading ? 'Fetching field data from decoder...' : 'Fetch Field Data from Decoder' }}</span>
         </button>
 
         <p v-if="side.error" role="alert" class="text-error text-[11px] bg-error/10 p-1.5 rounded">{{ side.error }}</p>
-        <p v-if="side.loaded && !side.fields.length" class="text-warning text-[11px] italic">Chưa có field giải mã cho sản phẩm này.</p>
+        <p v-if="side.loaded && !side.fields.length" class="text-warning text-[11px] italic">No decoded fields for this product.</p>
 
         <!-- Function Blocks per Side -->
         <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wide">Quy tắc kiểm tra (Function Blocks)</span>
+            <span class="text-xs font-bold uppercase tracking-wide">Validation Rules (Function Blocks)</span>
             <button type="button" class="btn btn-xs btn-ghost text-primary font-bold" :disabled="!side.fields.length" @click="side.rules.push(newRule())">
-              + Thêm Hàm
+              + Add Function
             </button>
           </div>
 
           <div v-if="!side.rules.length" class="text-center py-4 border border-dashed border-base-300 rounded-lg text-base-content/40 text-xs italic">
-            {{ side.fields.length ? 'Nhấn "+ Thêm Hàm" để gán quy tắc kiểm tra cho thiết bị' : 'Tra cứu field để thiết lập hàm kiểm tra' }}
+            {{ side.fields.length ? 'Click "+ Add Function" to assign a validation rule to the device' : 'Fetch fields to configure check functions' }}
           </div>
 
           <div v-for="(rule, index) in side.rules" :key="index" class="space-y-2 border border-base-300 rounded-lg bg-base-200/50 p-2.5">
             <div class="flex items-center justify-between border-b border-base-300/60 pb-1.5">
               <span class="text-[11px] font-mono font-bold text-primary">#{{ index + 1 }} Function Block</span>
               <button type="button" class="btn btn-ghost btn-xs text-error font-mono" @click="side.rules.splice(index, 1)">
-                ✕ Xóa
+                ✕ Remove
               </button>
             </div>
 
             <!-- Row 1: Function Type & Field Selection -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
               <label class="block space-y-0.5">
-                <span class="text-[10px] font-semibold uppercase text-base-content/70">Loại Hàm (FUNC_AUTOCHECK)</span>
+                <span class="text-[10px] font-semibold uppercase text-base-content/70">Function Type (FUNC_AUTOCHECK)</span>
                 <select v-model="rule.funcName" class="select select-xs select-bordered w-full font-mono">
-                  <option value="CHECKVALUE">CHECKVALUE (Ngưỡng giá trị)</option>
-                  <option value="CHECKAVG">CHECKAVG (Trung bình cả đợt)</option>
-                  <option value="CHECKCOUNT">CHECKCOUNT (Đếm số lần thoả)</option>
-                  <option value="CHECKVALUE_PERIOD">CHECKVALUE_PERIOD (Ngưỡng theo chu kỳ)</option>
-                  <option value="CHECKAVG_PERIOD">CHECKAVG_PERIOD (Trung bình theo chu kỳ)</option>
-                  <option value="FUNC_AVG">FUNC_AVG (Tính AVG theo thời gian)</option>
-                  <option value="FUNC_OFFSET_AVGZERO">FUNC_OFFSET_AVGZERO (Hiệu chuẩn Zero)</option>
+                  <option value="CHECKVALUE">CHECKVALUE (Value threshold)</option>
+                  <option value="CHECKAVG">CHECKAVG (Batch average)</option>
+                  <option value="CHECKCOUNT">CHECKCOUNT (Count matches)</option>
+                  <option value="CHECKVALUE_PERIOD">CHECKVALUE_PERIOD (Periodic threshold)</option>
+                  <option value="CHECKAVG_PERIOD">CHECKAVG_PERIOD (Periodic average)</option>
+                  <option value="FUNC_AVG">FUNC_AVG (Time-based AVG)</option>
+                  <option value="FUNC_OFFSET_AVGZERO">FUNC_OFFSET_AVGZERO (Zero calibration)</option>
                 </select>
               </label>
 
               <label class="block space-y-0.5">
-                <span class="text-[10px] font-semibold uppercase text-base-content/70">Tham số cần đo (Parameter / Field)</span>
+                <span class="text-[10px] font-semibold uppercase text-base-content/70">Parameter / Field to Measure</span>
                 <select v-model="rule.field" required class="select select-xs select-bordered w-full font-mono">
-                  <option value="" disabled>-- Chọn field giải mã --</option>
+                  <option value="" disabled>-- Select decoded field --</option>
                   <option v-for="field in side.fields" :key="field" :value="field">{{ field }}</option>
                 </select>
               </label>
@@ -136,11 +136,11 @@
             <div v-if="rule.funcName === 'CHECKVALUE' || rule.funcName === 'CHECKAVG'" class="grid grid-cols-2 gap-2 pt-1">
               <label class="block space-y-0.5">
                 <span class="text-[10px] font-semibold uppercase text-base-content/70">LOW_THRESHOLD</span>
-                <input v-model.number="rule.lowThreshold" type="number" step="any" placeholder="Ngưỡng dưới (min)" class="input input-xs input-bordered w-full font-mono" />
+                <input v-model.number="rule.lowThreshold" type="number" step="any" placeholder="Lower threshold (min)" class="input input-xs input-bordered w-full font-mono" />
               </label>
               <label class="block space-y-0.5">
                 <span class="text-[10px] font-semibold uppercase text-base-content/70">HIGH_THRESHOLD</span>
-                <input v-model.number="rule.highThreshold" type="number" step="any" placeholder="Ngưỡng trên (max)" class="input input-xs input-bordered w-full font-mono" />
+                <input v-model.number="rule.highThreshold" type="number" step="any" placeholder="Upper threshold (max)" class="input input-xs input-bordered w-full font-mono" />
               </label>
             </div>
 
@@ -167,12 +167,12 @@
             <!-- 3. FUNC_AVG -->
             <div v-else-if="rule.funcName === 'FUNC_AVG'" class="grid grid-cols-2 gap-2 pt-1">
               <label class="block space-y-0.5">
-                <span class="text-[10px] font-semibold uppercase text-base-content/70">START_TIME (Offset giây)</span>
-                <input v-model.number="rule.startTime" type="number" min="0" step="1" placeholder="Giây bắt đầu" class="input input-xs input-bordered w-full font-mono" />
+                <span class="text-[10px] font-semibold uppercase text-base-content/70">START_TIME (seconds offset)</span>
+                <input v-model.number="rule.startTime" type="number" min="0" step="1" placeholder="Start second" class="input input-xs input-bordered w-full font-mono" />
               </label>
               <label class="block space-y-0.5">
-                <span class="text-[10px] font-semibold uppercase text-base-content/70">DURATION (Thời lượng giây)</span>
-                <input v-model.number="rule.duration" type="number" min="1" step="1" placeholder="Thời lượng" class="input input-xs input-bordered w-full font-mono" />
+                <span class="text-[10px] font-semibold uppercase text-base-content/70">DURATION (seconds)</span>
+                <input v-model.number="rule.duration" type="number" min="1" step="1" placeholder="Duration" class="input input-xs input-bordered w-full font-mono" />
               </label>
             </div>
 
@@ -180,7 +180,7 @@
             <div v-else-if="rule.funcName === 'FUNC_OFFSET_AVGZERO'" class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
               <label class="block space-y-0.5">
                 <span class="text-[10px] font-semibold uppercase text-base-content/70">STANDARD ZERO</span>
-                <input v-model.number="rule.standardZero" type="number" step="any" placeholder="Chuẩn Zero (VD: 0)" class="input input-xs input-bordered w-full font-mono" />
+                <input v-model.number="rule.standardZero" type="number" step="any" placeholder="Zero standard (e.g. 0)" class="input input-xs input-bordered w-full font-mono" />
               </label>
               <label class="block space-y-0.5">
                 <span class="text-[10px] font-semibold uppercase text-base-content/70">START OFFSET TIME (s)</span>
@@ -224,45 +224,45 @@
     <section v-if="useReference" class="space-y-3 border border-base-300 rounded-xl bg-base-100/70 p-3.5">
       <div class="flex items-center justify-between border-b border-base-300 pb-2">
         <h4 class="font-bold text-xs uppercase tracking-wider text-base-content">
-          Đối chiếu sai số DUT với Thiết Bị Chuẩn Tham Chiếu
+          Compare DUT tolerance against Reference Device
         </h4>
         <button type="button" class="btn btn-xs btn-outline btn-primary" :disabled="!dut.fields.length || !reference.fields.length" @click="comparisons.push({ dut_field: dut.fields[0] || '', reference_field: reference.fields[0] || '', tolerance: 2 })">
-          + Thêm Cặp Đối Chiếu
+          + Add Comparison Pair
         </button>
       </div>
 
       <div v-if="!comparisons.length" class="text-center py-4 border border-dashed border-base-300 rounded-lg text-base-content/40 text-xs italic">
-        Chưa có cặp đối chiếu nào. Nhấn "+ Thêm Cặp Đối Chiếu" để so sánh sai số hai thiết bị.
+        No comparison pairs yet. Click "+ Add Comparison Pair" to compare device tolerances.
       </div>
 
       <div v-for="(comparison, index) in comparisons" :key="index" class="grid grid-cols-1 md:grid-cols-4 gap-2 items-end border border-base-300 p-2 rounded-lg bg-base-200/50">
         <label class="block space-y-0.5">
-          <span class="text-[10px] font-semibold uppercase text-base-content/70">Field DUT</span>
+          <span class="text-[10px] font-semibold uppercase text-base-content/70">DUT Field</span>
           <select v-model="comparison.dut_field" required class="select select-xs select-bordered w-full font-mono">
             <option v-for="field in dut.fields" :key="field" :value="field">{{ field }}</option>
           </select>
         </label>
         <label class="block space-y-0.5">
-          <span class="text-[10px] font-semibold uppercase text-base-content/70">Field Thiết Bị Chuẩn</span>
+          <span class="text-[10px] font-semibold uppercase text-base-content/70">Reference Device Field</span>
           <select v-model="comparison.reference_field" required class="select select-xs select-bordered w-full font-mono">
             <option v-for="field in reference.fields" :key="field" :value="field">{{ field }}</option>
           </select>
         </label>
         <label class="block space-y-0.5">
-          <span class="text-[10px] font-semibold uppercase text-base-content/70">Sai số cho phép (Tolerance: Δ)</span>
+          <span class="text-[10px] font-semibold uppercase text-base-content/70">Allowed tolerance (Δ)</span>
           <input v-model.number="comparison.tolerance" type="number" min="0" step="any" required class="input input-xs input-bordered w-full font-mono" />
         </label>
         <button type="button" class="btn btn-xs btn-ghost text-error font-mono h-7" @click="comparisons.splice(index, 1)">
-          ✕ Xóa
+          ✕ Remove
         </button>
       </div>
     </section>
 
     <div class="flex items-center justify-end gap-2 pt-2 border-t border-base-300">
-      <button v-if="profileId" type="button" class="btn btn-sm btn-ghost" :disabled="saving" @click="resetForm">Tạo cấu hình khác</button>
+      <button v-if="profileId" type="button" class="btn btn-sm btn-ghost" :disabled="saving" @click="resetForm">Create Another Configuration</button>
       <button type="submit" class="btn btn-sm btn-primary px-6 font-bold" :disabled="saving">
         <span v-if="saving" class="loading loading-spinner loading-xs"></span>
-        <span>{{ saving ? 'Đang lưu AutoCheck…' : 'Lưu Cấu Hình AutoCheck' }}</span>
+        <span>{{ saving ? 'Saving AutoCheck...' : 'Save AutoCheck Configuration' }}</span>
       </button>
     </div>
   </form>
@@ -324,8 +324,8 @@ const makeSide = (key: string, label: string): Side => ({
   revision: 0,
 });
 
-const dut = reactive(makeSide('dut', 'Thiết bị cần kiểm tra (DUT)'));
-const reference = reactive(makeSide('reference', 'Thiết bị tham chiếu'));
+const dut = reactive(makeSide('dut', 'Device Under Test (DUT)'));
+const reference = reactive(makeSide('reference', 'Reference Device'));
 const activeSides = computed(() => (useReference.value ? [dut, reference] : [dut]));
 const useReference = ref(false);
 const name = ref('');
@@ -339,19 +339,19 @@ const comparisons = reactive<{ dut_field: string; reference_field: string; toler
 function getFunctionDescription(funcName: string): string {
   switch (funcName) {
     case 'CHECKVALUE':
-      return 'Kiểm tra LOW_THRESHOLD <= Giá trị <= HIGH_THRESHOLD ở tất cả các gói tin trong suốt thời gian test.';
+      return 'Check LOW_THRESHOLD <= Value <= HIGH_THRESHOLD across all packets during the test.';
     case 'CHECKAVG':
-      return 'Kiểm tra LOW_THRESHOLD <= Giá trị trung bình (AVG) <= HIGH_THRESHOLD trong suốt thời gian test.';
+      return 'Check LOW_THRESHOLD <= Average (AVG) <= HIGH_THRESHOLD during the test.';
     case 'CHECKCOUNT':
-      return 'Đếm số gói tin thỏa ngưỡng [LOW, HIGH]. Đạt nếu MIN_COUNT <= số lần đếm <= MAX_COUNT.';
+      return 'Count packets within [LOW, HIGH]. Pass if MIN_COUNT <= count <= MAX_COUNT.';
     case 'FUNC_AVG':
-      return 'Tính giá trị trung bình của field trong khoảng thời lượng DURATION kể từ mốc START_TIME.';
+      return 'Compute the field average over DURATION starting at START_TIME.';
     case 'FUNC_OFFSET_AVGZERO':
-      return 'Tính hệ số hiệu chuẩn CONSTANT_B = STANDARD_ZERO - AVG_ZERO trong chu kỳ Zero.';
+      return 'Compute calibration coefficient CONSTANT_B = STANDARD_ZERO - AVG_ZERO during the Zero cycle.';
     case 'CHECKVALUE_PERIOD':
-      return 'Kiểm tra LOW_THRESHOLD <= Giá trị <= HIGH_THRESHOLD trong khoảng thời gian PERIOD [START_OFFSET, START_OFFSET + DURATION].';
+      return 'Check LOW_THRESHOLD <= Value <= HIGH_THRESHOLD within PERIOD [START_OFFSET, START_OFFSET + DURATION].';
     case 'CHECKAVG_PERIOD':
-      return 'Kiểm tra LOW_THRESHOLD <= AVG(Giá trị) <= HIGH_THRESHOLD trong khoảng thời gian PERIOD.';
+      return 'Check LOW_THRESHOLD <= AVG(Value) <= HIGH_THRESHOLD within PERIOD.';
     default:
       return '';
   }
@@ -367,7 +367,7 @@ function invalidate(side: Side) {
 }
 
 function message(err: any): string {
-  const value = err?.response?.data?.message || err?.message || 'Không thể thực hiện yêu cầu';
+  const value = err?.response?.data?.message || err?.message || 'Could not complete the request';
   return Array.isArray(value) ? value.join('; ') : String(value);
 }
 
@@ -375,7 +375,7 @@ async function discover(side: Side) {
   const itemCode = side.item_code.trim();
   const fwVersion = side.fw_version.trim();
   if (!itemCode && !fwVersion) {
-    side.error = 'Vui lòng nhập ITEM_CODE hoặc FW_VERSION (LONG_FW) để lấy field data';
+    side.error = 'Please enter ITEM CODE or FW_VERSION (LONG_FW) to fetch field data';
     return;
   }
 
@@ -393,7 +393,7 @@ async function discover(side: Side) {
 
     const payload = res?.data?.fields !== undefined ? res.data : (res?.fields !== undefined ? res : res?.data || {});
     const fields = payload.fields ?? payload.data?.fields ?? [];
-    if (!Array.isArray(fields)) throw new Error('API field discovery trả dữ liệu không hợp lệ');
+    if (!Array.isArray(fields)) throw new Error('API field discovery returned invalid data');
     if (revision !== side.revision) return;
 
     side.fields = fields
@@ -402,9 +402,9 @@ async function discover(side: Side) {
     side.loaded = true;
 
     if (side.fields.length === 0) {
-      side.error = payload.message || `Không tìm thấy decoder script hoặc telemetry fields cho ITEM_CODE='${itemCode}' / FW='${fwVersion}'`;
+      side.error = payload.message || `No decoder script or telemetry fields found for ITEM CODE='${itemCode}' / FW='${fwVersion}'`;
     } else {
-      cyberToast.success(`Đã lấy thành công ${side.fields.length} field data từ Decoder!`);
+      cyberToast.success(`Successfully fetched ${side.fields.length} field data from Decoder!`);
     }
   } catch (err) {
     if (revision === side.revision) side.error = message(err);
@@ -414,13 +414,13 @@ async function discover(side: Side) {
 }
 
 function buildCriteria(side: Side) {
-  if (!side.rules.length) throw new Error(`${side.label}: cần ít nhất một Function Block kiểm tra`);
+  if (!side.rules.length) throw new Error(`${side.label}: requires at least one validation Function Block`);
   return {
     item_code: side.item_code.trim(),
     fw_version: side.fw_version.trim(),
     rules: side.rules.map((rule) => {
       if (!side.fields.includes(rule.field)) {
-        throw new Error(`${side.label}: field '${rule.field}' không hợp lệ hoặc chưa được chọn`);
+        throw new Error(`${side.label}: field '${rule.field}' is invalid or not selected`);
       }
 
       const item: any = {
@@ -495,7 +495,7 @@ async function save() {
   error.value = '';
   notice.value = '';
   try {
-    if (!name.value.trim()) throw new Error('Vui lòng nhập tên cấu hình AutoCheck');
+    if (!name.value.trim()) throw new Error('Please enter an AutoCheck configuration name');
     const rules: any = { dut: buildCriteria(dut) };
     if (useReference.value) {
       rules.reference = buildCriteria(reference);
@@ -506,7 +506,7 @@ async function save() {
           !Number.isFinite(comparison.tolerance) ||
           comparison.tolerance < 0
         ) {
-          throw new Error('Mapping so sánh hoặc sai số không hợp lệ');
+          throw new Error('Invalid comparison mapping or tolerance');
         }
         return { ...comparison };
       });
@@ -526,10 +526,10 @@ async function save() {
       ? await httpClient.put(`/plugins/testing/autocheck/profiles/${encodeURIComponent(profileId.value)}`, payload)
       : await httpClient.post('/plugins/testing/autocheck/profiles', payload);
     const data = res?.data || res;
-    if (!data.id || !data.autocheckId) throw new Error('API chưa trả mã AutoCheck đã lưu');
+    if (!data.id || !data.autocheckId) throw new Error('API did not return the saved AutoCheck ID');
     profileId.value = data.id;
     autocheckId.value = data.autocheckId;
-    notice.value = 'Đã lưu cấu hình AutoCheck Function Blocks thành công.';
+    notice.value = 'AutoCheck Function Blocks configuration saved successfully.';
   } catch (err) {
     error.value = message(err);
   } finally {

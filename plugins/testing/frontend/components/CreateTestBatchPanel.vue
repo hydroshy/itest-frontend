@@ -524,8 +524,8 @@ function formatDuration(seconds: number): string {
   if (!seconds || seconds <= 0) return '0 giây';
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  if (m > 0 && s > 0) return `${seconds}s (${m} phút ${s}s)`;
-  if (m > 0) return `${seconds}s (${m} phút)`;
+  if (m > 0 && s > 0) return `${seconds}s (${m} min ${s}s)`;
+  if (m > 0) return `${seconds}s (${m} min)`;
   return `${seconds} giây`;
 }
 

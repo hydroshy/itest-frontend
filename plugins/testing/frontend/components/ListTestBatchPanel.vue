@@ -13,10 +13,10 @@
               <span class="badge badge-xs badge-outline font-mono">BATCH HISTORY</span>
             </div>
             <h3 class="font-bold text-lg text-base-content mt-0.5">
-              LIST TEST BATCH (DANH SÁCH TEST BATCH)
+              LIST TEST BATCH
             </h3>
             <p class="text-xs text-base-content/70">
-              Tra cứu, theo dõi tiến độ và quản lý lịch sử các đợt kiểm thử hàng loạt (Test Batch)
+              Search, track progress and manage Test Batch history
             </p>
           </div>
         </div>
@@ -27,17 +27,17 @@
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Tìm mã batch, tên..."
+              placeholder="Search batch code, name..."
               class="input input-xs input-bordered w-full pl-8 font-mono text-xs bg-base-100"
             />
           </div>
           <button class="btn btn-xs btn-ghost gap-1" @click="loadBatches">
             <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': loadingBatches }" />
-            <span>Làm Mới</span>
+            <span>Refresh</span>
           </button>
           <button class="btn btn-xs btn-primary gap-1" @click="$emit('switch-tab', 'create-test-batch')">
             <FolderPlus class="w-3.5 h-3.5" />
-            <span>Tạo Test Batch</span>
+            <span>Create Test Batch</span>
           </button>
         </div>
       </div>
@@ -49,10 +49,10 @@
         <div class="flex items-center gap-2">
           <ListFilter class="w-4 h-4 text-primary" />
           <h4 class="font-bold text-xs uppercase tracking-wider text-base-content">
-            Danh Sách Test Batch Đã Thiết Lập
+            Configured Test Batches
           </h4>
           <span class="badge badge-sm badge-ghost font-mono">
-            {{ filteredBatches.length }} đợt
+            {{ filteredBatches.length }} batches
           </span>
         </div>
       </div>
@@ -61,28 +61,28 @@
         <table class="table table-xs w-full">
           <thead>
             <tr class="text-base-content/70 border-b border-base-300">
-              <th>Mã Batch</th>
-              <th>Tên Đợt Test</th>
+              <th>Batch Code</th>
+              <th>Batch Name</th>
               <th>ITEM-CODE</th>
               <th>FW_VERSION</th>
-              <th>Số DUTs</th>
-              <th>Kịch Bản SIMU</th>
-              <th>Tiêu Chí AutoCheck</th>
-              <th>Trạng Thái</th>
-              <th>Ngày Tạo</th>
-              <th class="text-right">Thao Tác</th>
+              <th>DUT Count</th>
+              <th>SIMU Profile</th>
+              <th>AutoCheck Criteria</th>
+              <th>Status</th>
+              <th>Created At</th>
+              <th class="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loadingBatches">
               <td colspan="10" class="text-center py-6 text-base-content/60">
                 <span class="loading loading-spinner loading-sm text-primary"></span>
-                <span class="ml-2 font-mono text-xs">Đang tải danh sách batch...</span>
+                <span class="ml-2 font-mono text-xs">Loading batches...</span>
               </td>
             </tr>
             <tr v-else-if="filteredBatches.length === 0">
               <td colspan="10" class="text-center py-6 text-base-content/50 font-mono text-xs">
-                Không tìm thấy đợt test batch nào
+                No test batches found
               </td>
             </tr>
             <tr
@@ -131,15 +131,15 @@
                 <div class="flex items-center justify-end gap-1">
                   <button
                     class="btn btn-ghost btn-xs text-primary"
-                    title="Chuyển đến màn hình chạy Test Batch"
+                    title="Open Test Batch execution"
                     @click="executeBatch(b)"
                   >
                     <Play class="w-3.5 h-3.5" />
-                    <span class="hidden sm:inline">Chạy</span>
+                    <span class="hidden sm:inline">Run</span>
                   </button>
                   <button
                     class="btn btn-ghost btn-xs text-error"
-                    title="Xóa Batch này"
+                    title="Delete this batch"
                     @click="deleteBatch(b)"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ async function loadBatches() {
     const data = Array.isArray(res) ? res : res?.data || [];
     batches.value = data;
   } catch (err: any) {
-    cyberToast.error(err?.message || 'Không thể tải danh sách Test Batch');
+    cyberToast.error(err?.message || 'Failed to load Test Batch list');
   } finally {
     loadingBatches.value = false;
   }
@@ -239,16 +239,16 @@ function executeBatch(batch: any) {
 async function deleteBatch(batch: any) {
   try {
     await cyberConfirm.confirm(
-      `Bạn có chắc chắn muốn xóa Test Batch "${batch.batchName || batch.batchCode}"?`,
-      'Xác nhận xóa Test Batch',
-      { type: 'warning', confirmButtonText: 'Xóa', cancelButtonText: 'Hủy' }
+      `Delete Test Batch "${batch.batchName || batch.batchCode}"?`,
+      'Confirm Delete Test Batch',
+      { type: 'warning', confirmButtonText: 'Delete', cancelButtonText: 'Cancel' }
     );
     await httpClient.delete(`/plugins/testing/test-batches/${batch.id}`);
-    cyberToast.success('Đã xóa Test Batch');
+    cyberToast.success('Test Batch deleted');
     await loadBatches();
   } catch (err: any) {
     if (err !== 'cancel') {
-      cyberToast.error(err?.message || 'Không thể xóa Test Batch');
+      cyberToast.error(err?.message || 'Failed to delete Test Batch');
     }
   }
 }

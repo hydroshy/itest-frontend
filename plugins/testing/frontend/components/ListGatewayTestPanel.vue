@@ -16,7 +16,7 @@
               </span>
             </h3>
             <p class="text-xs text-base-content/60">
-              Danh sách Gateway đã đăng ký kiểm thử và các phiên đo kiểm kết nối ChirpStack
+              Registered gateways for testing and ChirpStack connectivity measurement sessions
             </p>
           </div>
         </div>
@@ -48,11 +48,11 @@
             class="select select-bordered select-sm text-xs font-semibold"
             @change="loadSessions(1)"
           >
-            <option value="">-- Tất cả trạng thái --</option>
-            <option value="RUNNING">RUNNING (Đang chạy)</option>
+            <option value="">-- All statuses --</option>
+            <option value="RUNNING">RUNNING (Running)</option>
             <option value="IN_PROGRESS">IN_PROGRESS</option>
-            <option value="COMPLETED">COMPLETED (Hoàn tất)</option>
-            <option value="FAILED">FAILED (Thất bại)</option>
+            <option value="COMPLETED">COMPLETED (Completed)</option>
+            <option value="FAILED">FAILED (Failed)</option>
           </select>
 
           <!-- Refresh button -->
@@ -60,24 +60,24 @@
             type="button"
             class="btn btn-sm btn-outline btn-square"
             :disabled="loading"
-            title="Làm mới danh sách"
+            title="Refresh list"
             @click="loadSessions(currentPage)"
           >
             <span v-if="loading" class="loading loading-spinner loading-xs"></span>
             <RefreshCw v-else class="w-3.5 h-3.5" />
           </button>
 
-          <!-- Chuyển sang Create Gateway Testing -->
+          <!-- Link to Create Gateway Testing -->
           <button
             type="button"
             class="btn btn-sm btn-primary gap-1.5 font-bold"
             @click="emit('switch-tab', 'create-gateway-testing')"
           >
             <Plus class="w-4 h-4" />
-            Tạo Gateway Mới
+            Create New Gateway
           </button>
 
-          <!-- Chuyển sang Gateway Test Batch -->
+          <!-- Link to Gateway Test Batch -->
           <button
             type="button"
             class="btn btn-sm btn-secondary gap-1.5 font-bold"
@@ -103,18 +103,18 @@
               <th>Gateway EUI / Serial</th>
               <th>SO Number / WA / Item</th>
               <th>IP Gateway / Port</th>
-              <th>Băng Tần / Mạng</th>
-              <th class="text-center">Trạng Thái</th>
-              <th>Thống Kê Gói Uplink</th>
-              <th>Bắt Đầu</th>
-              <th>Kết Thúc</th>
-              <th class="text-center">Thao Tác</th>
+              <th>Band / Network</th>
+              <th class="text-center">Status</th>
+              <th>Uplink Packet Statistics</th>
+              <th>Start</th>
+              <th>Finish</th>
+              <th class="text-center">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="sessionList.length === 0 && !loading">
               <td colspan="9" class="text-center py-10 text-base-content/50 italic">
-                Chưa có Gateway hoặc phiên test nào. Nhấn <b>"Tạo Gateway Mới"</b> để bắt đầu.
+                No Gateway or test session yet. Click <b>"Create New Gateway"</b> to begin.
               </td>
             </tr>
             <tr v-for="row in sessionList" :key="row.id" class="hover text-xs">
@@ -150,7 +150,7 @@
               </td>
               <td>
                 <div class="font-mono text-xs">
-                  Tổng gói: <b class="text-primary">{{ row.total_packets ?? row.totalPackets ?? row.summary?.uplink_count ?? 0 }}</b>
+                  Total packets: <b class="text-primary">{{ row.total_packets ?? row.totalPackets ?? row.summary?.uplink_count ?? 0 }}</b>
                 </div>
                 <div class="text-[10px] text-base-content/60">
                   Uplink: {{ row.uplink_packets ?? row.uplinkPackets ?? row.summary?.uplink_count ?? 0 }}
@@ -168,7 +168,7 @@
                   <button
                     type="button"
                     class="btn btn-ghost btn-xs text-primary"
-                    title="Xem chi tiết"
+                    title="View details"
                     @click="viewDetail(row)"
                   >
                     <Eye class="w-3.5 h-3.5" />
@@ -176,7 +176,7 @@
                   <button
                     type="button"
                     class="btn btn-ghost btn-xs text-secondary"
-                    title="Đưa vào Gateway Test Batch"
+                    title="Add to Gateway Test Batch"
                     @click="addToBatch(row)"
                   >
                     <Boxes class="w-3.5 h-3.5" />
@@ -191,7 +191,7 @@
       <!-- Pagination -->
       <div v-if="totalPages > 1" class="flex items-center justify-between pt-3 border-t border-base-content/10 mt-3 text-xs">
         <span class="text-base-content/60">
-          Trang {{ currentPage }} / {{ totalPages }} (Tổng {{ totalItems }} bản ghi)
+          Page {{ currentPage }} / {{ totalPages }} ({{ totalItems }} records total)
         </span>
         <div class="join">
           <button
@@ -200,7 +200,7 @@
             :disabled="currentPage <= 1"
             @click="loadSessions(currentPage - 1)"
           >
-            Trước
+            Previous
           </button>
           <button
             type="button"
@@ -208,19 +208,19 @@
             :disabled="currentPage >= totalPages"
             @click="loadSessions(currentPage + 1)"
           >
-            Sau
+            Next
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Modal Chi Tiết Session -->
+    <!-- Modal Details Session -->
     <dialog class="modal" :class="{ 'modal-open': detailModalVisible }">
       <div v-if="selectedSession" class="modal-box w-11/12 max-w-2xl border border-base-content/10 bg-base-100 p-5">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-base-content/10">
           <h3 class="font-bold text-base flex items-center gap-2">
             <Radio class="w-5 h-5 text-primary" />
-            Chi Tiết Gateway Test Session: {{ selectedSession.gateway_id || selectedSession.gatewayId }}
+            Details Gateway Test Session: {{ selectedSession.gateway_id || selectedSession.gatewayId }}
           </h3>
           <button class="btn btn-ghost btn-xs btn-circle" @click="detailModalVisible = false">
             <X class="w-4 h-4" />
@@ -250,38 +250,38 @@
               <span>{{ selectedSession.gateway_ip || selectedSession.gatewayIp || '—' }}:4050</span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Băng Tần:</span>
+              <span class="text-base-content/60 block">Band:</span>
               <span>{{ selectedSession.region_test || selectedSession.regionTest || '—' }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Trạng Thái:</span>
+              <span class="text-base-content/60 block">Status:</span>
               <span class="badge badge-xs font-bold" :class="getStatusBadgeClass(selectedSession.status)">
                 {{ selectedSession.status }}
               </span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Tổng Gói:</span>
+              <span class="text-base-content/60 block">Total Packets:</span>
               <span class="font-bold text-primary">{{ selectedSession.total_packets ?? selectedSession.totalPackets ?? 0 }}</span>
             </div>
           </div>
 
           <div v-if="selectedSession.hardware_specs" class="space-y-1">
-            <div class="font-bold text-primary">Thông Số Phần Cứng</div>
+            <div class="font-bold text-primary">Hardware Specifications</div>
             <pre class="bg-base-200/80 p-2 rounded text-[11px] font-mono overflow-x-auto">{{ JSON.stringify(selectedSession.hardware_specs, null, 2) }}</pre>
           </div>
 
           <div v-if="selectedSession.summary" class="space-y-1">
-            <div class="font-bold text-primary">Thống Kê Đo Kiểm (Summary)</div>
+            <div class="font-bold text-primary">Measurement Statistics (Summary)</div>
             <pre class="bg-base-200/80 p-2 rounded text-[11px] font-mono overflow-x-auto">{{ JSON.stringify(selectedSession.summary, null, 2) }}</pre>
           </div>
         </div>
 
         <div class="modal-action border-t border-base-content/10 pt-3 mt-4">
-          <button type="button" class="btn btn-sm btn-ghost" @click="detailModalVisible = false">Đóng</button>
+          <button type="button" class="btn btn-sm btn-ghost" @click="detailModalVisible = false">Close</button>
         </div>
       </div>
       <form method="dialog" class="modal-backdrop" @click="detailModalVisible = false">
-        <button>close</button>
+        <button>Close</button>
       </form>
     </dialog>
   </div>
@@ -356,7 +356,7 @@ async function loadSessions(page: number = 1) {
     totalPages.value = Math.max(1, Math.ceil(totalItems.value / 20));
   } catch (err: any) {
     console.warn('Load gateway sessions error:', err);
-    cyberToast.error('Không thể tải danh sách phiên test Gateway.');
+    cyberToast.error('Could not load Gateway test session list.');
   } finally {
     loading.value = false;
   }

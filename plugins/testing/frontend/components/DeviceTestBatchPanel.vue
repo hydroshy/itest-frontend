@@ -1,8 +1,8 @@
 <template>
   <div class="device-test-batch-panel w-full">
-    <!-- KHỐI LIỀN MẠCH DUY NHẤT (UNIFIED SINGLE CONTAINER) -->
+    <!-- UNIFIED SINGLE CONTAINER -->
     <div class="card bg-base-200/60 border border-base-300 rounded-xl p-4 md:p-5 shadow-sm space-y-4 backdrop-blur-md">
-      <!-- 1. Header Tinh Gọn -->
+      <!-- 1. Compact header -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-base-300/80">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary font-bold">
@@ -26,12 +26,12 @@
 
         <!-- Running Batch Quick Control -->
         <div v-if="runningBatches.length > 0 && !isTesting" class="flex items-center gap-2">
-          <span class="text-xs text-warning font-medium">Batch đang chạy:</span>
+          <span class="text-xs text-warning font-medium">Running batch:</span>
           <select
             class="select select-xs select-bordered font-mono font-bold text-warning"
             @change="onSelectRunningBatch(($event.target as HTMLSelectElement).value)"
           >
-            <option value="" disabled selected>Chọn batch đang chạy...</option>
+            <option value="" disabled selected>Select running batch...</option>
             <option v-for="rb in runningBatches" :key="rb.id" :value="rb.id">
               {{ rb.batch_code || rb.batchCode || rb.id }} {{ rb.so_number || rb.soNumber ? `(${rb.so_number || rb.soNumber})` : '' }}
             </option>
@@ -39,31 +39,31 @@
         </div>
       </div>
 
-      <!-- 2. THANH TIẾN TRÌNH & ĐIỀU KHIỂN KIỂM THỬ (ĐẶT TRÊN PHẦN CHỌN SO_NUMBER) -->
+      <!-- 2. Progress bar & test controls (above SO_NUMBER selector) -->
       <div class="bg-base-100/70 p-3 rounded-lg border border-base-300/80 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- Trạng thái & Bộ đếm thời gian -->
+          <!-- Status & timer -->
           <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
             <div
               class="flex items-center gap-1.5 font-bold"
               :class="isTesting ? 'text-warning' : testFinished ? 'text-success' : 'text-base-content/70'"
             >
               <Timer class="w-4 h-4" :class="{ 'animate-spin': isTesting }" />
-              <span>{{ isTesting ? 'ĐANG CHẠY TEST' : testFinished ? `KẾT QUẢ: ${batchVerdict || 'XONG'}` : 'SẴN SÀNG' }}</span>
+              <span>{{ isTesting ? 'TEST RUNNING' : testFinished ? `RESULT: ${batchVerdict || 'DONE'}` : 'READY' }}</span>
             </div>
             <span>|</span>
-            <span>Còn lại: <b class="text-primary font-bold">{{ formattedRemaining }}</b></span>
+            <span>Remaining: <b class="text-primary font-bold">{{ formattedRemaining }}</b></span>
             <span>|</span>
-            <span>Đã chạy: <b class="text-base-content/80">{{ formattedElapsed }}</b></span>
+            <span>Elapsed: <b class="text-base-content/80">{{ formattedElapsed }}</b></span>
             <span v-if="isTesting || testFinished">|</span>
             <span v-if="isTesting || testFinished" class="text-info font-medium">
-              Tiến độ: {{ Math.round((elapsedSeconds / Math.max(1, totalDurationSeconds)) * 100) }}%
+              Progress: {{ Math.round((elapsedSeconds / Math.max(1, totalDurationSeconds)) * 100) }}%
             </span>
           </div>
 
-          <!-- Các Nút Hành Động Kiểm Thử Chính (Đưa lên trên đỉnh) -->
+          <!-- Primary test action buttons -->
           <div class="flex items-center gap-2">
-            <!-- Nút Bắt Đầu Test Batch Chính -->
+            <!-- Start Test Batch button -->
             <button
               v-if="!isTesting && !testFinished"
               class="btn btn-sm btn-primary gap-1.5 px-4 font-bold shadow-sm"
@@ -71,10 +71,10 @@
               @click="startBatchTest"
             >
               <Play class="w-4 h-4 fill-current" />
-              Bắt Đầu Test Batch ({{ selectedDevices.length }})
+              Start Test Batch ({{ selectedDevices.length }})
             </button>
 
-            <!-- Nút Hoàn Thành Test Batch -->
+            <!-- Complete Test Batch button -->
             <button
               v-if="isTesting || testFinished"
               class="btn btn-sm btn-success gap-1.5 px-3 font-bold"
@@ -82,10 +82,10 @@
               @click="openCompleteModal"
             >
               <CheckCircle2 class="w-4 h-4" />
-              {{ completingBatch ? 'Đang Hoàn Thành...' : 'Hoàn Thành Test Batch' }}
+              {{ completingBatch ? 'Completing...' : 'Complete Test Batch' }}
             </button>
 
-            <!-- Nút Hủy Batch -->
+            <!-- Cancel Batch button -->
             <button
               v-if="isTesting"
               class="btn btn-sm btn-error gap-1 px-3"
@@ -93,12 +93,12 @@
               @click="cancelSelectedBatch"
             >
               <Square class="w-3.5 h-3.5" />
-              Hủy Batch
+              Cancel Batch
             </button>
           </div>
         </div>
 
-        <!-- Thanh progress luôn hiển thị trực quan phía trên SO_NUMBER -->
+        <!-- Progress bar always visible above SO_NUMBER -->
         <progress
           class="progress w-full h-2"
           :class="testFinished ? 'progress-success' : isTesting ? 'progress-primary' : 'progress-ghost'"
@@ -107,23 +107,23 @@
         ></progress>
       </div>
 
-      <!-- 3. Hàng Điều Khiển Chính: SO_NUMBER, TEST BATCH, ITEM_CODE, FW_VERSION -->
+      <!-- 3. Main controls: SO_NUMBER, TEST BATCH, ITEM CODE, FW VERSION -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-base-100/50 p-3 rounded-lg border border-base-300/60">
-        <!-- SO_NUMBER: Điền và tìm kiếm được (Chỉ hiển thị SO_NUMBER) - 3 cols -->
+        <!-- SO_NUMBER: searchable input - 3 cols -->
         <div class="form-control md:col-span-3">
           <label class="label py-0.5">
             <span class="label-text text-xs font-bold text-primary flex items-center gap-1.5">
               <Layers class="w-3.5 h-3.5" />
               SO_NUMBER <span class="text-error">*</span>
             </span>
-            <span v-if="selectedSoNumber" class="badge badge-xs badge-primary font-mono font-bold">Đã chọn</span>
+            <span v-if="selectedSoNumber" class="badge badge-xs badge-primary font-mono font-bold">Selected</span>
           </label>
           <div class="relative">
             <input
               v-model="selectedSoNumber"
               type="text"
               list="so-datalist"
-              placeholder="Nhập hoặc chọn SO..."
+              placeholder="Enter or select SO..."
               class="input input-sm input-bordered w-full text-xs font-mono font-bold bg-base-100 pr-8"
               :disabled="isTesting || loadingSos"
               @change="onSoChange"
@@ -135,7 +135,7 @@
           </div>
         </div>
 
-        <!-- TEST BATCH (Bỏ chữ Readonly) - 3 cols -->
+        <!-- TEST BATCH - 3 cols -->
         <div class="form-control md:col-span-3">
           <label class="label py-0.5 flex items-center justify-between">
             <span class="label-text text-xs font-bold flex items-center gap-1.5 text-base-content">
@@ -148,11 +148,11 @@
             type="text"
             readonly
             class="input input-sm input-bordered w-full font-mono text-xs font-bold bg-base-300/40 border-base-300 text-base-content cursor-not-allowed select-all"
-            title="Tự động nhận diện theo SO"
+            title="Auto-detected from SO"
           />
         </div>
 
-        <!-- ITEM_CODE riêng biệt - 3 cols -->
+        <!-- Separate ITEM CODE - 3 cols -->
         <div class="form-control md:col-span-3">
           <label class="label py-0.5">
             <span class="label-text text-xs font-bold text-base-content">
@@ -165,12 +165,12 @@
             :disabled="!selectedSoNumber || loadingDevices || itemCodeOptions.length === 0"
             @change="onItemCodeChange"
           >
-            <option value="" disabled>{{ selectedSoNumber ? 'Chọn ITEM_CODE' : 'Chọn SO_NUMBER trước' }}</option>
+            <option value="" disabled>{{ selectedSoNumber ? 'Select ITEM_CODE' : 'Select SO_NUMBER first' }}</option>
             <option v-for="code in itemCodeOptions" :key="code" :value="code">{{ code }}</option>
           </select>
         </div>
 
-        <!-- FW_VERSION riêng biệt - 3 cols -->
+        <!-- Separate FW VERSION - 3 cols -->
         <div class="form-control md:col-span-3">
           <label class="label py-0.5 flex items-center justify-between">
             <span class="label-text text-xs font-bold text-base-content">
@@ -189,7 +189,7 @@
             />
             <button
               class="btn btn-sm btn-square btn-ghost"
-              title="Tải lại dữ liệu SO & Batch"
+              title="Reload SO & Batch data"
               :disabled="loadingSos || isTesting"
               @click="loadSosWithBatches"
             >
@@ -199,26 +199,26 @@
         </div>
       </div>
 
-      <!-- Cảnh báo nếu SO chưa cấu hình -->
+      <!-- Warning when SO is not configured -->
       <div
         v-if="selectedSoNumber && !selectedBatchConfig && !loadingSos"
         class="alert alert-warning py-2 px-3 text-xs flex items-center gap-2 rounded-lg font-medium"
       >
         <AlertCircle class="w-4 h-4 flex-shrink-0" />
         <div>
-          <b>{{ selectedSoNumber }}</b> chưa được cấu hình vui lòng liên hệ ENGINEERING.
+          <b>{{ selectedSoNumber }}</b> is not configured, please contact ENGINEERING.
         </div>
       </div>
 
-      <!-- 4. KHU VỰC 2 TABULATOR & NÚT ĐIỀU HƯỚNG Ở GIỮA -->
+      <!-- 4. Two tabulators & middle transfer controls -->
       <div class="flex flex-col lg:flex-row gap-3 items-stretch justify-center">
-        <!-- CỘT 1: TABULATOR 1 - Danh Sách Thiết Bị Trong SO (Chưa test) -->
+        <!-- COLUMN 1: TABULATOR 1 - Devices in SO (untested) -->
         <div class="flex-1 flex flex-col bg-base-100/40 p-3 rounded-xl border border-base-300 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-base-content flex items-center gap-1.5">
                 <Layers class="w-3.5 h-3.5 text-primary" />
-                1. Thiết Bị Trong SO ({{ availableDevicesDisplayCount }})
+                1. Device Trong SO ({{ availableDevicesDisplayCount }})
               </span>
               <span v-if="loadingDevices" class="loading loading-spinner loading-xs text-primary"></span>
             </div>
@@ -228,7 +228,7 @@
               <input
                 v-model="searchDeviceText"
                 type="text"
-                placeholder="Tìm Serial, DevEUI..."
+                placeholder="Search Serial, DevEUI..."
                 class="input input-xs input-bordered w-full pl-8 font-mono text-xs"
                 @input="applyAvailableFilter"
               />
@@ -240,12 +240,12 @@
             <div ref="availableTableRef" class="w-full text-xs h-[350px]"></div>
           </div>
           <div class="text-[11px] text-base-content/60 flex items-center justify-between pt-1">
-            <span>💡 Chọn hàng và bấm nút chuyển giữa 2 bảng</span>
-            <span v-if="selectedAvailableRows.length > 0" class="text-primary font-bold">Đã chọn: {{ selectedAvailableRows.length }} thiết bị</span>
+            <span>💡 Select rows and click the transfer button between the two tables</span>
+            <span v-if="selectedAvailableRows.length > 0" class="text-primary font-bold">Selected: {{ selectedAvailableRows.length }} devices</span>
           </div>
         </div>
 
-        <!-- CỘT GIỮA: 2 NÚT CHUYỂN QUA LẠI GIỮA 2 TABULATOR -->
+        <!-- MIDDLE COLUMN: transfer buttons between the two tabulators -->
         <div class="flex flex-row lg:flex-col items-center justify-center gap-3 p-2 self-center">
           <button
             type="button"
@@ -256,7 +256,7 @@
               isTesting ||
               selectedDevices.length >= maxAllowedDevices
             "
-            title="Chuyển thiết bị đã chọn từ SO sang Batch"
+            title="Move selected devices from SO to Batch"
             @click="addSelectedAvailableRowsToBatch"
           >
             <span class="hidden lg:inline text-base font-black">➔</span>
@@ -271,7 +271,7 @@
               selectedBatchRows.length === 0 ||
               isTesting
             "
-            title="Trả thiết bị đã chọn từ Batch về lại SO"
+            title="Return selected devices from Batch to SO"
             @click="removeSelectedBatchRows"
           >
             <span class="hidden lg:inline text-base font-black">⬅</span>
@@ -279,26 +279,26 @@
           </button>
         </div>
 
-        <!-- CỘT 2: TABULATOR 2 - Thiết Bị Trong Test Batch -->
+        <!-- COLUMN 2: TABULATOR 2 - Devices in Test Batch -->
         <div class="flex-1 flex flex-col bg-base-100/40 p-3 rounded-xl border border-base-300 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-primary flex items-center gap-1.5">
                 <Cpu class="w-3.5 h-3.5 text-primary" />
-                2. Thiết Bị Trong Test Batch ({{ selectedDevices.length }}/{{ maxAllowedDevices }})
+                2. Device Trong Test Batch ({{ selectedDevices.length }}/{{ maxAllowedDevices }})
               </span>
               <span
                 v-if="selectedDevices.length >= maxAllowedDevices"
                 class="badge badge-xs badge-info font-mono font-bold"
               >
-                TỐI ĐA
+                MAX
               </span>
               <span
                 v-if="isSharedReferenceDevice"
                 class="badge badge-xs badge-secondary font-mono font-bold"
-                title="Đợt test này cấu hình dùng chung 1 thiết bị simulation cho tất cả DUT"
+                title="This test run is configured to share one simulation device across all DUTs"
               >
-                DÙNG CHUNG REF
+                SHARED REF
               </span>
             </div>
 
@@ -308,19 +308,19 @@
                 class="btn btn-xs btn-outline btn-success gap-1"
                 :disabled="selectedDevices.length === 0 || isTesting"
                 @click="autoAssignReferenceDevices"
-                title="Tự động gán thiết bị chuẩn"
+                title="Auto-assign reference device"
               >
                 <Sparkles class="w-3 h-3" />
-                Gán Chuẩn
+                Assign Ref
               </button>
               <button
                 class="btn btn-xs btn-ghost text-error gap-1"
                 :disabled="selectedDevices.length === 0 || isTesting"
                 @click="clearBatchDevices"
-                title="Trả tất cả thiết bị về lại danh sách SO"
+                title="Return all devices to SO list"
               >
                 <Trash2 class="w-3 h-3" />
-                Xóa Hết
+                Delete All
               </button>
             </div>
           </div>
@@ -330,15 +330,15 @@
             <div ref="batchTableRef" class="w-full text-xs h-[350px]"></div>
           </div>
           <div class="text-[11px] text-base-content/60 flex items-center justify-between pt-1">
-            <span>💡 Chọn hàng và bấm nút chuyển để trả về SO</span>
-            <span v-if="isTesting" class="text-info font-bold animate-pulse">Đang đo kiểm telemetry...</span>
+            <span>💡 Select rows and click the transfer button to return to SO</span>
+            <span v-if="isTesting" class="text-info font-bold animate-pulse">Measuring telemetry...</span>
           </div>
         </div>
       </div>
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODAL PHÂN LOẠI KẾT QUẢ TEST BATCH (FAIL / PASS) & XÁC NHẬN HOÀN THÀNH   -->
+    <!-- MODAL: CLASSIFY TEST BATCH RESULTS (FAIL / PASS) & CONFIRM COMPLETION -->
     <!-- ========================================================================= -->
     <div class="modal" :class="{ 'modal-open': showCompleteModal }">
       <div class="modal-box max-w-4xl bg-base-200 border border-base-300 p-6 flex flex-col max-h-[90vh]">
@@ -347,7 +347,7 @@
           <div class="flex items-center gap-2">
             <CheckCircle2 class="w-5 h-5 text-primary" />
             <h3 class="text-base font-bold text-base-content uppercase">
-              Phân Loại Kết Quả Test Batch & Xác Nhận Hoàn Thành
+              Classify Test Batch Results & Confirm Completion
             </h3>
           </div>
           <button
@@ -362,37 +362,37 @@
         <!-- Description / Instructions -->
         <div class="text-xs text-base-content/70 mb-3 flex items-center justify-between">
           <span>
-            Vui lòng kiểm tra và phân loại thiết bị theo kết quả test.
+            Please review and classify devices by test result.
           </span>
           <div class="flex items-center gap-2">
-            <span class="badge badge-sm badge-neutral">Tổng: {{ failClassifiedDevices.length + passClassifiedDevices.length }} thiết bị</span>
+            <span class="badge badge-sm badge-neutral">Total: {{ failClassifiedDevices.length + passClassifiedDevices.length }} devices</span>
           </div>
         </div>
 
         <!-- Warning if testing is still active -->
         <div v-if="isTesting" class="alert alert-warning py-2 px-3 text-xs mb-3">
           <AlertCircle class="w-4 h-4 shrink-0" />
-          <span>Đợt test đang chạy. Xác nhận hoàn thành sẽ kết thúc đợt test, đồng bộ kết quả sang Traceability và xóa thiết bị khỏi hệ thống đo kiểm.</span>
+          <span>The test run is still running. Confirming completion will end the run, sync results to Traceability and remove devices from the measurement system.</span>
         </div>
 
-        <!-- 2 Cột FAIL và PASS -->
+        <!-- 2 columns: FAIL and PASS -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0 overflow-hidden mb-4">
-          <!-- CỘT 1: FAIL (Không cho phép chuyển sang PASS) -->
+          <!-- COLUMN 1: FAIL (cannot move to PASS) -->
           <div class="flex flex-col rounded-lg border border-error/30 bg-base-300/40 p-3 overflow-hidden">
             <div class="flex items-center justify-between border-b border-error/20 pb-2 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="badge badge-error badge-sm font-bold text-white">FAIL</span>
-                <span class="text-xs font-bold text-error">THIẾT BỊ KHÔNG ĐẠT ({{ failClassifiedDevices.length }})</span>
+                <span class="text-xs font-bold text-error">FAILED DEVICES ({{ failClassifiedDevices.length }})</span>
               </div>
             </div>
 
-            <!-- Danh sách thiết bị FAIL -->
+            <!-- FAIL devices -->
             <div class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[180px] max-h-[300px]">
               <div
                 v-if="failClassifiedDevices.length === 0"
                 class="h-full flex flex-col items-center justify-center text-xs text-base-content/40 py-8"
               >
-                <span>Không có thiết bị FAIL</span>
+                <span>No  devices FAIL</span>
               </div>
 
               <div
@@ -405,7 +405,7 @@
                     <span>{{ item.serialNumber || item.devEui || 'N/A' }}</span>
                   </div>
                   <div class="text-[11px] text-base-content/60 truncate">
-                    {{ item.name || item.itemCode || 'Thiết bị test' }}
+                    {{ item.name || item.itemCode || 'Device test' }}
                   </div>
                   <div class="text-[10px] text-base-content/50 flex items-center gap-2 mt-0.5">
                     <span v-if="item.avgRssi != null">RSSI: {{ item.avgRssi }}</span>
@@ -424,31 +424,31 @@
             </div>
           </div>
 
-          <!-- CỘT 2: PASS -->
+          <!-- COLUMN 2: PASS -->
           <div class="flex flex-col rounded-lg border border-success/30 bg-base-300/40 p-3 overflow-hidden">
             <div class="flex items-center justify-between border-b border-success/20 pb-2 mb-2">
               <div class="flex items-center gap-1.5">
                 <span class="badge badge-success badge-sm font-bold text-white">PASS</span>
-                <span class="text-xs font-bold text-success">THIẾT BỊ ĐẠT CHUẨN ({{ passClassifiedDevices.length }})</span>
+                <span class="text-xs font-bold text-success">PASSED DEVICES ({{ passClassifiedDevices.length }})</span>
               </div>
               <button
                 v-if="passClassifiedDevices.length > 0"
                 class="btn btn-ghost btn-xs text-error hover:bg-error/10 gap-1 text-[11px]"
                 @click="moveAllToFail"
-                title="Chuyển toàn bộ sang FAIL"
+                title="Move all to FAIL"
               >
                 <ArrowLeft class="w-3 h-3" />
-                Chuyển hết sang FAIL
+                Move all to FAIL
               </button>
             </div>
 
-            <!-- Danh sách thiết bị PASS -->
+            <!-- PASS devices -->
             <div class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[180px] max-h-[300px]">
               <div
                 v-if="passClassifiedDevices.length === 0"
                 class="h-full flex flex-col items-center justify-center text-xs text-base-content/40 py-8"
               >
-                <span>Không có thiết bị PASS</span>
+                <span>No  devices PASS</span>
               </div>
 
               <div
@@ -459,7 +459,7 @@
                 <button
                   class="btn btn-xs btn-outline btn-error gap-1 shrink-0 font-medium"
                   @click="moveToFail(item)"
-                  title="Chuyển sang FAIL"
+                  title="Move to FAIL"
                 >
                   <ArrowLeft class="w-3 h-3" />
                   <span>FAIL</span>
@@ -470,7 +470,7 @@
                     <span>{{ item.serialNumber || item.devEui || 'N/A' }}</span>
                   </div>
                   <div class="text-[11px] text-base-content/60 truncate">
-                    {{ item.name || item.itemCode || 'Thiết bị test' }}
+                    {{ item.name || item.itemCode || 'Device test' }}
                   </div>
                   <div class="text-[10px] text-base-content/50 flex items-center justify-end gap-2 mt-0.5">
                     <span v-if="item.avgRssi != null">RSSI: {{ item.avgRssi }}</span>
@@ -482,14 +482,14 @@
           </div>
         </div>
 
-        <!-- Field Nhập OK: Placeholder để trống, tự động in hoa chữ khi nhập vào -->
+        <!-- OK input field: empty placeholder, auto-uppercase on typing -->
         <div class="bg-base-100 border border-base-300 rounded-lg p-3 mb-4">
           <div class="text-xs font-semibold text-base-content mb-2 flex items-center justify-between">
-            <span>Xác nhận hoàn thành (Nhập chữ <strong class="text-primary font-mono text-sm">OK</strong> để kích hoạt nút xác nhận):</span>
+            <span>Confirm completion (type <strong class="text-primary font-mono text-sm">OK</strong> to enable the confirm button):</span>
             <span v-if="confirmOkText.trim() === 'OK'" class="badge badge-success badge-sm font-bold gap-1">
-              <CheckCircle2 class="w-3 h-3" /> HỢP LỆ
+              <CheckCircle2 class="w-3 h-3" /> VALID
             </span>
-            <span v-else class="text-[11px] text-warning font-medium">Chưa nhập đúng OK</span>
+            <span v-else class="text-[11px] text-warning font-medium">OK not entered correctly</span>
           </div>
           <div class="flex items-center gap-2">
             <input
@@ -511,7 +511,7 @@
             :disabled="completingBatch"
             @click="closeCompleteModal"
           >
-            Hủy Bỏ
+            Cancel
           </button>
 
           <button
@@ -520,7 +520,7 @@
             @click="confirmCompleteBatch"
           >
             <CheckCircle2 class="w-4 h-4" />
-            {{ completingBatch ? 'Đang Hoàn Thành...' : 'Xác Nhận Hoàn Thành' }}
+            {{ completingBatch ? 'Completing...' : 'Confirm Completion' }}
           </button>
         </div>
       </div>
@@ -528,13 +528,13 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODAL LÝ DO FAIL THEO RULE (failed_rules từ comparisonResult)            -->
+    <!-- MODAL: FAIL REASON BY RULE (failed_rules from comparisonResult) -->
     <!-- ========================================================================= -->
     <div class="modal" :class="{ 'modal-open': showFailReasonModal }">
       <div class="modal-box max-w-2xl bg-base-200 border border-base-300 p-5">
         <div class="flex items-center justify-between border-b border-base-300 pb-3 mb-3">
           <div class="min-w-0">
-            <h3 class="text-sm font-bold text-error uppercase">Lý Do FAIL Theo Rule</h3>
+            <h3 class="text-sm font-bold text-error uppercase">FAIL Reason by Rule</h3>
             <p class="text-xs text-base-content/60 font-mono truncate mt-0.5">
               {{ failReasonDevice.serialNumber || failReasonDevice.devEui || 'N/A' }}
               <span v-if="failReasonDevice.itemCode"> · {{ failReasonDevice.itemCode }}</span>
@@ -544,14 +544,14 @@
         </div>
 
         <div v-if="failReasonRules.length === 0" class="text-xs text-base-content/60 py-4">
-          Thiết bị FAIL nhưng API không trả rule chi tiết (không có failed_rules hoặc rule_results lỗi).
+          Device FAILED but the API returned no rule details (no failed_rules or failing rule_results).
         </div>
 
         <div v-else class="overflow-x-auto">
           <table class="table table-xs table-zebra">
             <thead>
               <tr class="text-[11px] uppercase">
-                <th>Thông số</th>
+                <th>Parameter</th>
                 <th>Expected</th>
                 <th>Actual</th>
                 <th>Rule</th>
@@ -569,7 +569,7 @@
         </div>
 
         <div class="modal-action mt-3 pt-2 border-t border-base-300">
-          <button class="btn btn-sm btn-ghost" @click="closeFailReasonModal">Đóng</button>
+          <button class="btn btn-sm btn-ghost" @click="closeFailReasonModal">Close</button>
         </div>
       </div>
       <div class="modal-backdrop bg-black/60" @click="closeFailReasonModal"></div>
@@ -641,7 +641,7 @@ const runningBatches = ref<any[]>([]);
 const cancellingBatch = ref(false);
 const completingBatch = ref(false);
 
-// Modal Phân Loại Kết Quả (FAIL/PASS) & Xác Nhận Hoàn Thành
+// Modal: classify results (FAIL/PASS) & confirm completion
 const showCompleteModal = ref(false);
 const failClassifiedDevices = ref<any[]>([]);
 const passClassifiedDevices = ref<any[]>([]);
@@ -657,7 +657,7 @@ const batchStartedAt = ref('');
 const batchFinishedAt = ref('');
 const batchVerdict = ref('');
 
-// FAIL reason modal (failed_rules từ comparisonResult của API)
+// FAIL reason modal (failed_rules from API comparisonResult)
 const showFailReasonModal = ref(false);
 const failReasonDevice = ref<any>({});
 const failReasonRules = computed<any[]>(() => {
@@ -729,8 +729,8 @@ const itemCodeOptions = computed(() => {
 });
 
 const activeBatchDisplayName = computed(() => {
-  if (!selectedSoNumber.value) return 'Vui lòng nhập/chọn SO_NUMBER';
-  if (!selectedBatchConfig.value) return 'Chưa được cấu hình';
+  if (!selectedSoNumber.value) return 'Please enter/select SO_NUMBER';
+  if (!selectedBatchConfig.value) return 'Not configured';
   const code = selectedBatchConfig.value.batchCode || selectedBatchConfig.value.code || '';
   const name = selectedBatchConfig.value.batchName || selectedBatchConfig.value.name || '';
   return code ? (name ? `[${code}] ${name}` : code) : (name || 'Test Batch');
@@ -761,7 +761,7 @@ const requiresReferenceDevice = computed(() => {
 const isSharedRefBatch = computed(() => {
   const b = selectedBatchConfig.value;
   if (!b) return false;
-  // Chỉ chia sẻ REF khi cấu hình batch yêu cầu, không suy ra từ danh sách simulationDevices.
+  // Only share REF when the batch config requires it; do not infer from simulationDevices.
   return Boolean(
     b.shareReferenceDevice ||
     b.sharedReferenceDevEui ||
@@ -961,7 +961,7 @@ async function loadSosWithBatches() {
 }
 
 // ============================================================================
-// 2. ON SO CHANGE: TỰ ĐỘNG MAP TEST BATCH & LOAD DEVICES
+// 2. ON SO CHANGE: auto-map Test Batch & load devices
 // ============================================================================
 let soInputTimeout: any = null;
 function onSoInput() {
@@ -1116,7 +1116,7 @@ function initAvailableTabulator() {
   availableTabulator = new Tabulator(availableTableRef.value, {
     data: getFilteredAvailableDevices(),
     layout: 'fitColumns',
-    placeholder: 'Không có thiết bị chưa test trong SO.',
+    placeholder: 'No untested devices in SO.',
     height: '350px',
     selectableRows: true,
     selectableRowsCheck: (row) => {
@@ -1133,7 +1133,7 @@ function initAvailableTabulator() {
         headerSort: false,
       },
       {
-        title: 'STT',
+        title: 'No.',
         formatter: 'rownum',
         width: 45,
         hozAlign: 'center',
@@ -1255,7 +1255,7 @@ function buildReferenceDeviceColumns(): any[] {
 
         const defaultOpt = document.createElement('option');
         defaultOpt.value = '';
-        defaultOpt.textContent = `-- Chọn ${refDef.name} --`;
+        defaultOpt.textContent = `-- Select ${refDef.name} --`;
         select.appendChild(defaultOpt);
 
         refListOptions.forEach((ref) => {
@@ -1308,7 +1308,7 @@ function buildReferenceDeviceColumns(): any[] {
             });
             updateTabulatorData();
             if (chosen?.devEui) {
-              cyberToast.info(`Đã gán ${refDef.name}: ${chosen.devEui} cho toàn bộ ${selectedDevices.value.length} thiết bị.`);
+              cyberToast.info(`Assigned ${refDef.name}: ${chosen.devEui} to all ${selectedDevices.value.length} devices.`);
             }
           } else {
             const dutId = getDeviceIdentifier(row.device || row);
@@ -1355,7 +1355,7 @@ function initBatchTabulator() {
   batchTabulator = new Tabulator(batchTableRef.value, {
     data: selectedDevices.value,
     layout: 'fitColumns',
-    placeholder: 'Chưa có thiết bị nào trong Test Batch. Chọn từ bảng bên trái và nhấn nút chuyển.',
+    placeholder: 'No devices in Test Batch yet. Select from the left table and click the transfer button.',
     height: '350px',
     selectableRows: true,
     columns: [
@@ -1368,7 +1368,7 @@ function initBatchTabulator() {
         headerSort: false,
       },
       {
-        title: 'STT',
+        title: 'No.',
         formatter: 'rownum',
         width: 45,
         hozAlign: 'center',
@@ -1390,7 +1390,7 @@ function initBatchTabulator() {
         formatter: (cell) => `<span class="font-mono text-xs text-base-content/80">${cell.getValue() || '—'}</span>`,
       },
       {
-        title: 'KẾT QUẢ',
+        title: 'RESULT',
         field: 'verdict',
         minWidth: 150,
         formatter: (cell) => {
@@ -1421,7 +1421,7 @@ function initBatchTabulator() {
             const link = document.createElement('button');
             link.type = 'button';
             link.className = 'link link-error text-xs font-bold whitespace-nowrap';
-            link.textContent = ruleLines.length ? `Lý do (${ruleLines.length})` : 'Chi tiết';
+            link.textContent = ruleLines.length ? `Reason (${ruleLines.length})` : 'Details';
             if (ruleLines.length) link.title = ruleLines.join('\n');
             link.onclick = (event) => {
               event.stopPropagation();
@@ -1487,7 +1487,7 @@ function initBatchTabulator() {
     ],
     rowDblClick: (_e, row) => {
       if (isTesting.value) {
-        cyberToast.warning('Batch đang chạy kiểm thử!');
+        cyberToast.warning('Batch is running a test!');
         return;
       }
       const rowData = row.getData();
@@ -1511,7 +1511,7 @@ function getFilteredAvailableDevices() {
     });
   }
 
-  // 1. Chỉ hiển thị thiết bị CHƯA TEST
+  // 1. Only show untested devices
   list = list.filter((d) => {
     const st = (d.status || '').toUpperCase();
     const tr = (d.testResult || d.raw?.testResult || d.raw?.test_result || d.raw?.status || '').toUpperCase();
@@ -1520,13 +1520,13 @@ function getFilteredAvailableDevices() {
     return true;
   });
 
-  // 2. Khi chuyển sang Tabulator 2 thì thiết bị ở Tabulator 1 biến mất
+  // 2. When switching to Tabulator 2, devices leave Tabulator 1
   const selectedIdentifiers = new Set(
     selectedDevices.value.map((s) => getDeviceIdentifier(s.device || s))
   );
   list = list.filter((d) => !selectedIdentifiers.has(getDeviceIdentifier(d.raw || d)));
 
-  // 3. Lọc tìm kiếm nếu có
+  // 3. Apply search filter if present
   if (searchDeviceText.value.trim()) {
     const q = searchDeviceText.value.trim().toLowerCase();
     list = list.filter((d) => {
@@ -1565,20 +1565,20 @@ function addSingleDeviceToBatch(deviceRow: any) {
     const devItem = (deviceRow.itemCode || deviceRow.raw?.itemCode || deviceRow.raw?.item_code || '').trim().toUpperCase();
     const batchItem = filterItemCode.value.trim().toUpperCase();
     if (devItem && devItem !== '—' && devItem !== batchItem) {
-      cyberToast.error('Thiết bị có mã hàng ' + devItem + ' không khớp với ITEM_CODE của Test Batch (' + batchItem + ')!');
+      cyberToast.error('Device with item code ' + devItem + ' does not match Test Batch ITEM CODE (' + batchItem + ')!');
       return;
     }
   }
   if (isTesting.value) {
-    cyberToast.warning('Batch đang chạy kiểm thử!');
+    cyberToast.warning('Batch is running a test!');
     return;
   }
   if (deviceRow.isRunningBatch) {
-    cyberToast.warning(`Thiết bị ${deviceRow.serialNumber} đang chạy test batch khác, không thể thêm!`);
+    cyberToast.warning(`Device ${deviceRow.serialNumber} is running in another test batch and cannot be added!`);
     return;
   }
   if (selectedDevices.value.length >= maxAllowedDevices.value) {
-    cyberToast.warning(`Batch này chỉ cho phép tối đa ${maxAllowedDevices.value} thiết bị!`);
+    cyberToast.warning(`This batch allows a maximum of ${maxAllowedDevices.value} devices!`);
     return;
   }
 
@@ -1612,13 +1612,13 @@ function addSingleDeviceToBatch(deviceRow: any) {
     (r) => getDeviceIdentifier(r.raw || r) !== devId
   );
 
-  cyberToast.success(`Đã chuyển ${deviceRow.serialNumber} vào Test Batch`);
+  cyberToast.success(`Moved ${deviceRow.serialNumber} into Test Batch`);
   updateTabulatorData();
 }
 
 function addSelectedAvailableRowsToBatch() {
   if (isTesting.value) {
-    cyberToast.warning('Batch đang chạy kiểm thử!');
+    cyberToast.warning('Batch is running a test!');
     return;
   }
   if (selectedAvailableRows.value.length === 0) return;
@@ -1630,12 +1630,12 @@ function addSelectedAvailableRowsToBatch() {
       const devItem = (row.itemCode || row.raw?.itemCode || row.raw?.item_code || '').trim().toUpperCase();
       const batchItem = filterItemCode.value.trim().toUpperCase();
       if (devItem && devItem !== '—' && devItem !== batchItem) {
-        cyberToast.error('Thiết bị ' + row.serialNumber + ' (' + devItem + ') không khớp với ITEM_CODE của Test Batch (' + batchItem + ')!');
+        cyberToast.error('Device ' + row.serialNumber + ' (' + devItem + ') does not match Test Batch ITEM CODE (' + batchItem + ')!');
         continue;
       }
     }
     if (selectedDevices.value.length >= maxAllowedDevices.value) {
-      cyberToast.warning(`Đã đạt giới hạn tối đa ${maxAllowedDevices.value} thiết bị của đợt test!`);
+      cyberToast.warning(`Reached the maximum limit of ${maxAllowedDevices.value} devices for this test run!`);
       break;
     }
     const rawDev = row.raw || row;
@@ -1671,13 +1671,13 @@ function addSelectedAvailableRowsToBatch() {
   selectedAvailableRows.value = [];
   updateTabulatorData();
   if (addedCount > 0) {
-    cyberToast.success(`Đã chuyển ${addedCount} thiết bị vào Test Batch.`);
+    cyberToast.success(`Moved ${addedCount} devices into Test Batch.`);
   }
 }
 
 function removeDeviceFromBatch(deviceId: string) {
   if (isTesting.value) {
-    cyberToast.warning('Batch đang chạy kiểm thử!');
+    cyberToast.warning('Batch is running a test!');
     return;
   }
   const removed = selectedDevices.value.find((s) => getDeviceIdentifier(s.device || s) === deviceId);
@@ -1687,13 +1687,13 @@ function removeDeviceFromBatch(deviceId: string) {
   });
   updateTabulatorData();
   if (removed) {
-    cyberToast.info(`Đã trả thiết bị ${removed.serialNumber} về danh sách SO`);
+    cyberToast.info(`Returned device ${removed.serialNumber} to the SO list`);
   }
 }
 
 function removeSelectedBatchRows() {
   if (isTesting.value) {
-    cyberToast.warning('Batch đang chạy kiểm thử!');
+    cyberToast.warning('Batch is running a test!');
     return;
   }
   if (selectedBatchRows.value.length === 0) return;
@@ -1704,22 +1704,22 @@ function removeSelectedBatchRows() {
   );
   selectedBatchRows.value = [];
   updateTabulatorData();
-  cyberToast.info(`Đã trả ${removeIds.size} thiết bị về lại danh sách SO`);
+  cyberToast.info(`Returned ${removeIds.size} devices to the SO list`);
 }
 
 function clearBatchDevices() {
   if (isTesting.value) {
-    cyberToast.warning('Batch đang chạy kiểm thử!');
+    cyberToast.warning('Batch is running a test!');
     return;
   }
   selectedDevices.value = [];
   updateTabulatorData();
-  cyberToast.info('Đã trả tất cả thiết bị về lại danh sách SO');
+  cyberToast.info('Returned all devices to the SO list');
 }
 
 function autoAssignReferenceDevices() {
   if (availableRefDevices.value.length === 0) {
-    cyberToast.warning('Không tìm thấy thiết bị chuẩn phù hợp trong LIST DEVICE SIMULATION.');
+    cyberToast.warning('No suitable reference device found in LIST DEVICE SIMULATION.');
     return;
   }
 
@@ -1753,7 +1753,7 @@ function autoAssignReferenceDevices() {
     });
   });
   updateTabulatorData();
-  cyberToast.success('Đã tự động gán thiết bị tham chiếu cho các thiết bị trong batch');
+  cyberToast.success('Auto-assigned reference devices to devices in the batch');
 }
 
 // ============================================================================
@@ -1761,15 +1761,15 @@ function autoAssignReferenceDevices() {
 // ============================================================================
 async function startBatchTest() {
   if (selectedDevices.value.length === 0) {
-    cyberToast.warning('Vui lòng thêm ít nhất 1 thiết bị vào Test Batch!');
+    cyberToast.warning('Please add at least 1 device to the Test Batch!');
     return;
   }
   if (!selectedBatchId.value) {
-    cyberToast.warning('Không tìm thấy cấu hình Test Batch!');
+    cyberToast.warning('No Test Batch configuration found!');
     return;
   }
 
-  // Nếu flow yêu cầu thiết bị tham chiếu (REF), mỗi DUT phải chọn thiết bị tham chiếu với DevEUI hợp lệ
+  // If the flow requires reference devices (REF), each DUT must select one with a valid DevEUI
   if (requiresReferenceDevice.value) {
     const refDefs = configuredFlowReferenceDevices.value;
     if (refDefs.length > 0) {
@@ -1781,7 +1781,7 @@ async function startBatchTest() {
         });
         if (invalidDev) {
           cyberToast.warning(
-            `Thiết bị ${invalidDev.serialNumber} chưa chọn thiết bị tham chiếu [${refDef.name}] với DevEUI hợp lệ (16 ký tự HEX)!`
+            `Device ${invalidDev.serialNumber} has no valid reference device [${refDef.name}] with a DevEUI (16 HEX chars)!`
           );
           return;
         }
@@ -1792,7 +1792,7 @@ async function startBatchTest() {
       );
       if (invalidRefDev) {
         cyberToast.warning(
-          `Thiết bị ${invalidRefDev.serialNumber} chưa chọn thiết bị tham chiếu với DevEUI hợp lệ (16 ký tự HEX)!`
+          `Device ${invalidRefDev.serialNumber} has no reference device with a valid DevEUI (16 HEX chars)!`
         );
         return;
       }
@@ -1857,7 +1857,7 @@ async function startBatchTest() {
       startPayload
     );
     batchStartedAt.value = res?.data?.startedAt || new Date().toISOString();
-    cyberToast.success(`Bắt đầu chạy Test Batch với ${selectedDevices.value.length} thiết bị song song`);
+    cyberToast.success(`Started Test Batch with ${selectedDevices.value.length} devices in parallel`);
 
     // Timer Interval
     clearInterval(timerInterval);
@@ -1878,7 +1878,7 @@ async function startBatchTest() {
 
     await loadRunningBatches();
   } catch (err: any) {
-    cyberToast.error(err?.response?.data?.message || 'Không thể bắt đầu Test Batch');
+    cyberToast.error(err?.response?.data?.message || 'Unable to start Test Batch');
     isTesting.value = false;
     selectedDevices.value.forEach((d) => {
       d.status = 'PENDING';
@@ -1941,7 +1941,7 @@ function finishBatchTest(statusData?: any) {
   batchVerdict.value = statusData?.status === 'STOPPED' ? 'STOPPED' : 'DONE';
   updateTabulatorData();
   loadRunningBatches();
-  cyberToast.success(`Test Batch hoàn thành! Kết quả: ${batchVerdict.value}`);
+  cyberToast.success(`Test Batch completed! Result: ${batchVerdict.value}`);
 }
 
 function getDeviceKey(item: any): string {
@@ -1951,16 +1951,16 @@ function getDeviceKey(item: any): string {
 function openCompleteModal() {
   const id = selectedBatchId.value;
   if (!id) {
-    cyberToast.warning('Vui lòng chọn hoặc bắt đầu một Test Batch trước.');
+    cyberToast.warning('Please select or start a Test Batch first.');
     return;
   }
   if (selectedDevices.value.length === 0) {
-    cyberToast.warning('Test Batch không có thiết bị nào để hoàn thành.');
+    cyberToast.warning('Test Batch has no devices to complete.');
     return;
   }
 
   if (selectedDevices.value.some((d) => d.verdict !== 'PASS' && d.verdict !== 'FAIL')) {
-    cyberToast.warning('Chưa có kết quả từ API cho tất cả thiết bị. Vui lòng đợi hoặc kiểm tra lại.');
+    cyberToast.warning('No API results for all devices yet. Please wait or check again.');
     return;
   }
 
@@ -2036,7 +2036,7 @@ function closeCompleteModal() {
 
 async function confirmCompleteBatch() {
   if (confirmOkText.value.trim() !== 'OK') {
-    cyberToast.warning('Vui lòng nhập chính xác chữ "OK" để xác nhận hoàn thành.');
+    cyberToast.warning('Please enter exactly "OK" to confirm completion.');
     return;
   }
   const id = selectedBatchId.value;
@@ -2074,7 +2074,7 @@ async function confirmCompleteBatch() {
       failDeviceIds,
     });
 
-    cyberToast.success('Đã thực hiện confirm test batch.');
+    cyberToast.success('Test batch confirmation completed.');
 
     showCompleteModal.value = false;
     confirmOkText.value = '';
@@ -2083,7 +2083,7 @@ async function confirmCompleteBatch() {
     await loadRunningBatches();
     await loadSosWithBatches();
   } catch (err: any) {
-    cyberToast.error(err?.response?.data?.message || 'Không thể hoàn thành Test Batch');
+    cyberToast.error(err?.response?.data?.message || 'Unable to complete Test Batch');
   } finally {
     completingBatch.value = false;
   }
@@ -2123,15 +2123,15 @@ function resetBatchInterface() {
 
 async function cancelSelectedBatch() {
   const id = selectedBatchId.value;
-  if (!id || !window.confirm('Bạn có chắc chắn muốn hủy Test Batch đang chạy?')) return;
+  if (!id || !window.confirm('Are you sure you want to cancel the running Test Batch?')) return;
   cancellingBatch.value = true;
   try {
     await httpClient.post(`/plugins/testing/test-batches/${id}/cancel`);
     resetBatchInterface();
     await loadRunningBatches();
-    cyberToast.success('Đã hủy Test Batch');
+    cyberToast.success('Test Batch cancelled');
   } catch (err: any) {
-    cyberToast.error(err?.response?.data?.message || 'Không thể hủy Test Batch');
+    cyberToast.error(err?.response?.data?.message || 'Unable to cancel Test Batch');
   } finally {
     cancellingBatch.value = false;
   }
@@ -2242,15 +2242,15 @@ async function onSelectRunningBatch(id: string) {
       const user = authStore.user?.username || 'default';
       sessionStorage.setItem(`device_test_batch_active_${user}`, id);
     } catch {}
-    cyberToast.success(`Đã khôi phục trạng thái Test Batch ${statusData.batchCode}`);
+    cyberToast.success(`Restored Test Batch state ${statusData.batchCode}`);
   } catch (err: any) {
-    cyberToast.error(err?.response?.data?.message || 'Không thể khôi phục Test Batch');
+    cyberToast.error(err?.response?.data?.message || 'Unable to restore Test Batch');
   }
 }
 
 async function loadReferenceDevices() {
   try {
-    // Ưu tiên nạp danh sách thiết bị từ LIST DEVICE SIMULATION theo yêu cầu
+    // Prefer loading devices from LIST DEVICE SIMULATION when required
     const res: any = await httpClient.get('/plugins/testing/devices/simulation').catch(() =>
       httpClient.get('/plugins/testing/simulation-devices')
     );
@@ -2265,7 +2265,7 @@ async function loadReferenceDevices() {
           id: it.id,
           serialNumber: it.serialNumber || it.serial_number || cleanEui,
           devEui: cleanEui,
-          name: it.deviceName || it.name || it.serialNumber || `Thiết bị ${cleanEui.slice(-4)}`,
+          name: it.deviceName || it.name || it.serialNumber || `Device ${cleanEui.slice(-4)}`,
           itemCode: it.itemCode || it.item_code,
         };
       }).filter((it: any) => it.devEui.length === 16);
@@ -2279,7 +2279,7 @@ async function loadReferenceDevices() {
           id: it.id,
           serialNumber: it.serialNumber || it.serial_number || cleanEui,
           devEui: cleanEui,
-          name: it.deviceName || it.name || it.serialNumber || `Thiết bị ${cleanEui.slice(-4)}`,
+          name: it.deviceName || it.name || it.serialNumber || `Device ${cleanEui.slice(-4)}`,
           itemCode: it.itemCode || it.item_code,
         };
       }).filter((it: any) => it.devEui.length === 16);
