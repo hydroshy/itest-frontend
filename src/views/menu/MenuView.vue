@@ -3,7 +3,7 @@
     <!-- Main Content Area: 4-Column x 3-Row Grid Auto-Fitted -->
     <div class="flex-1 flex flex-col justify-center w-full min-h-0 overflow-hidden py-1">
       <div class="w-full h-full min-w-0 flex flex-col justify-center overflow-hidden">
-          <!-- Loading Skeleton Grid (3 cột x 3 hàng giãn đều) -->
+          <!-- Loading skeleton grid -->
           <div
             v-if="loading"
             :key="'loading'"
@@ -28,20 +28,20 @@
             <div class="w-14 h-14 rounded-2xl bg-blue-600/10 border border-blue-500/20 text-blue-500 flex items-center justify-center mb-3 text-xl">
               <font-awesome-icon :icon="['fas', 'magnifying-glass']" />
             </div>
-            <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">Không tìm thấy phân hệ phù hợp</h3>
+            <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">No matching subsystem found</h3>
             <p class="text-xs font-semibold text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
-              Vui lòng kiểm tra lại từ khóa tìm kiếm hoặc chuyển sang bộ lọc danh mục khác.
+              Check your search keyword or switch to another category filter.
             </p>
             <button
               type="button"
               class="btn btn-xs mt-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white border-none font-bold text-xs px-3 py-1.5"
               @click="resetFilters"
             >
-              Đặt lại bộ lọc
+              Reset filters
             </button>
           </div>
 
-          <!-- Folder overview: CHỈ folder-card được phép xem. Read-only. -->
+          <!-- Folder overview: only permitted folder cards. Read-only. -->
           <div v-else class="w-full h-full min-w-0 overflow-y-auto max-w-[1560px] mx-auto py-3 px-2 sm:px-4">
             <!-- Folder child view -->
             <template v-if="hasFolders && selectedFolder">
@@ -49,11 +49,11 @@
                 <button
                   type="button"
                   class="h-9 px-3 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] text-[var(--owl-text-primary)] text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
-                  aria-label="Quay lại tất cả folder"
+                  aria-label="Back to all folders"
                   @click="backToFolders"
                 >
                   <font-awesome-icon :icon="['fas', 'arrow-left']" />
-                  Tất cả folder
+                  All folders
                 </button>
                 <h2 class="text-sm font-bold font-display text-[var(--owl-text-primary)] flex items-center gap-2">
                   <font-awesome-icon :icon="['fas', 'folder-open']" class="text-[var(--owl-teal)]" />
@@ -67,9 +67,9 @@
                 class="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-[var(--owl-bg-surface)] border border-dashed border-[var(--owl-border)]"
               >
                 <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-[var(--owl-teal)] mb-3" />
-                <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">Folder này chưa có thẻ nào</h3>
+                <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">This folder has no cards</h3>
                 <p class="text-xs text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
-                  Gán thẻ vào folder từ tab Quản lý Folder Launcher trên Bảng điều khiển.
+                  Assign cards to this folder from the Folder Launcher tab on the Dashboard.
                 </p>
               </div>
               <div
@@ -93,9 +93,9 @@
                 class="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-[var(--owl-bg-surface)] border border-dashed border-[var(--owl-border)]"
               >
                 <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-[var(--owl-teal)] mb-3" />
-                <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">Không có folder nào để hiển thị</h3>
+                <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">No folders to display</h3>
                 <p class="text-xs text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
-                  Folder cần được admin gán quyền xem cho tài khoản của bạn.
+                  An admin must grant your account view access to a folder.
                 </p>
               </div>
               <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full auto-rows-fr">
@@ -104,7 +104,7 @@
                   :key="folder.id"
                   type="button"
                   class="bg-[var(--owl-bg-surface)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] hover:border-[var(--owl-border-focus)] rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] min-h-[112px] w-full max-w-[360px] mx-auto"
-                  :aria-label="`Mở folder ${folder.name}, ${folderCardCount(folder.id)} thẻ`"
+                  :aria-label="`Open folder ${folder.name}, ${folderCardCount(folder.id)} cards`"
                   @click="openFolder(folder.id)"
                 >
                   <div class="w-11 h-11 rounded-2xl bg-[var(--owl-primary-soft)] border border-[var(--owl-border)] text-[var(--owl-teal)] flex items-center justify-center text-xl mb-2.5 shrink-0">
@@ -114,7 +114,7 @@
                     {{ folder.name }}
                   </h3>
                   <span class="text-[10px] font-mono font-semibold text-[var(--owl-text-secondary)] mt-1">
-                    {{ folderCardCount(folder.id) }} thẻ
+                    {{ folderCardCount(folder.id) }} cards
                   </span>
                 </button>
               </div>
@@ -141,7 +141,7 @@
     >
       <div class="text-xs font-semibold text-[var(--owl-text-secondary)]">
         Trang <span class="font-bold text-[var(--owl-text-primary)] font-mono">{{ currentPage }}</span> / {{ totalPages }}
-        (Tổng số {{ filteredCards.length }} phân hệ)
+        (Total {{ filteredCards.length }} subsystems)
       </div>
 
       <div class="flex items-center gap-2">
@@ -152,7 +152,7 @@
           @click="prevPage"
         >
           <font-awesome-icon :icon="['fas', 'chevron-left']" class="mr-1" />
-          Trước
+          Previous
         </button>
 
         <div class="join bg-[var(--owl-bg-card)] rounded-lg border border-[var(--owl-border)] p-0.5">
@@ -198,7 +198,7 @@
           @click="openCardDetails(contextMenu.card)"
         >
           <font-awesome-icon :icon="['fas', 'circle-info']" class="text-blue-500" />
-          <span>Hiển thị chi tiết</span>
+          <span>View details</span>
         </button>
         <button
           type="button"
@@ -206,7 +206,7 @@
           @click="navigateTo(contextMenu.card); closeContextMenu()"
         >
           <font-awesome-icon :icon="['fas', 'arrow-up-right-from-square']" class="text-[var(--owl-text-muted)]" />
-          <span>Mở phân hệ</span>
+          <span>Open subsystem</span>
         </button>
         <button
           type="button"
@@ -214,7 +214,7 @@
           @click="openInNewTab(contextMenu.card); closeContextMenu()"
         >
           <font-awesome-icon :icon="['fas', 'layer-group']" class="text-[var(--owl-text-muted)]" />
-          <span>Mở trong tab mới</span>
+          <span>Open in new tab</span>
         </button>
       </div>
     </Teleport>
@@ -272,12 +272,12 @@ function resolveCardGroup(c: any): MenuSectionGroup {
   const pluginId = (c.pluginId || '').toLowerCase();
   const route = (c.route || c.path || '').toLowerCase();
 
-  // 1. Quản trị hệ thống
+  // 1. System administration
   if (c.category === 'system' || ['dashboard', 'users', 'roles', 'plugins'].includes(id) || route.startsWith('/users') || route.startsWith('/roles') || route === '/dashboard') {
     return 'system';
   }
 
-  // 2. Kiểm thử & Đo đạc IoT (Testing Suite)
+  // 2. Testing & IoT measurement (Testing Suite)
   if (
     pluginId === 'testing' ||
     pluginId === 'rd-testing' ||
@@ -292,7 +292,7 @@ function resolveCardGroup(c: any): MenuSectionGroup {
     return 'testing';
   }
 
-  // 3. Cấu hình phần cứng & Thiết bị (Device Config)
+  // 3. Hardware & device configuration
   if (
     pluginId === 'final-config' ||
     pluginId === 'memmap-manager' ||
@@ -305,15 +305,15 @@ function resolveCardGroup(c: any): MenuSectionGroup {
     return 'devices';
   }
 
-  // 4. Giao tiếp, Mạng IoT & Phân loại dữ liệu (Connectors & Decoders)
+  // 4. IoT connectivity, networking & data classification
   return 'connectors';
 }
 
 const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'dashboard',
-    title: 'Bảng điều khiển',
-    description: 'Thống kê tổng quan hệ thống, tiện ích mở rộng và quản trị phân quyền.',
+    title: 'Dashboard',
+    description: 'System overview, extensions and role management.',
     icon: 'dashboard',
     route: '/dashboard',
     category: 'system',
@@ -321,8 +321,8 @@ const defaultStaticCards: MenuCardItemDef[] = [
   },
   {
     id: 'users',
-    title: 'Quản lý Tài khoản',
-    description: 'Quản lý người dùng, kích hoạt tài khoản và gán vai trò truy cập.',
+    title: 'User Management',
+    description: 'Manage users, activate accounts and assign access roles.',
     icon: 'users',
     route: '/users',
     category: 'system',
@@ -330,8 +330,8 @@ const defaultStaticCards: MenuCardItemDef[] = [
   },
   {
     id: 'roles',
-    title: 'Phân quyền Hệ thống',
-    description: 'Thiết lập nhóm vai trò và phân quyền chi tiết cho người dùng.',
+    title: 'System Roles',
+    description: 'Configure role groups and detailed user permissions.',
     icon: 'roles',
     route: '/roles',
     category: 'system',
@@ -339,8 +339,8 @@ const defaultStaticCards: MenuCardItemDef[] = [
   },
   {
     id: 'plugins',
-    title: 'Quản lý Plugin',
-    description: 'Xem danh sách plugin đã cài đặt, trạng thái nạp và thông số chẩn đoán.',
+    title: 'Plugin Management',
+    description: 'View installed plugins, load state and diagnostics.',
     icon: 'plugins',
     route: '/plugins',
     category: 'system',
@@ -348,8 +348,8 @@ const defaultStaticCards: MenuCardItemDef[] = [
   },
   {
     id: 'device:manage',
-    title: 'Thiết Bị (Devices)',
-    description: 'Quản lý danh sách thiết bị IoT, liên kết dữ liệu Traceability (SO/WA/Item Code) và trạng thái hoạt động độc lập.',
+    title: 'Devices',
+    description: 'Manage IoT devices, Traceability data (SO/WA/Item Code) and standalone status.',
     icon: 'microchip',
     route: '/plugins/device',
     pluginId: 'device',
@@ -359,7 +359,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'final-config:tool',
     title: 'Final Config Tool',
-    description: 'Nạp cấu hình thiết bị tự động qua Web Serial và kiểm thử 4 công đoạn.',
+    description: 'Load device configuration via Web Serial and run four test stages.',
     icon: 'wrench',
     route: '/plugins/final-config?tab=tool',
     pluginId: 'final-config',
@@ -370,7 +370,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'final-config:manager',
     title: 'Final Config Manager',
-    description: 'Quản lý, tìm kiếm và tra cứu danh sách profile Final Config.',
+    description: 'Manage, search and inspect Final Config profiles.',
     icon: 'file-lines',
     route: '/plugins/final-config?tab=manager',
     pluginId: 'final-config',
@@ -380,8 +380,8 @@ const defaultStaticCards: MenuCardItemDef[] = [
   },
   {
     id: 'final-config:create',
-    title: 'Tạo Final Config',
-    description: 'Tạo mới cấu hình thiết bị từ Memmap Payload template.',
+    title: 'Create Final Config',
+    description: 'Create a device configuration from a MemMap payload template.',
     icon: 'plus',
     route: '/plugins/final-config?tab=create',
     pluginId: 'final-config',
@@ -392,7 +392,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'device-traceability:so',
     title: 'Sales Orders & Work Orders',
-    description: 'Quản lý cây đơn hàng SO, chỉ thị xuất kho WA và danh sách thiết bị.',
+    description: 'Manage SO orders, WA dispatch notes and device lists.',
     icon: 'list',
     route: '/plugins/device-traceability?tab=so',
     pluginId: 'device-traceability',
@@ -403,7 +403,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'device-traceability:devices',
     title: 'Device Traceability List',
-    description: 'Tra cứu danh sách thiết bị, lịch sử kiểm tra và phân bổ đơn hàng.',
+    description: 'Inspect devices, test history and order assignments.',
     icon: 'magnifying-glass',
     route: '/plugins/device-traceability?tab=devices',
     pluginId: 'device-traceability',
@@ -414,7 +414,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'rd-testing:main',
     title: 'RD Testing',
-    description: 'Kiểm thử sản phẩm R&D linh hoạt (LoRaWAN & Sigfox, cắm cáp đọc thông tin, tự động đăng ký Network Server).',
+    description: 'Flexible R&D product testing (LoRaWAN & Sigfox, cabled inspection, automatic Network Server registration).',
     icon: 'microchip',
     route: '/plugins/rd-testing',
     pluginId: 'rd-testing',
@@ -424,7 +424,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'device-payload:main',
     title: 'Device Payload',
-    description: 'Giám sát trực tiếp dữ liệu thô hex và payload đã giải mã từ trạm testing (phân hệ độc lập).',
+    description: 'Live raw hex and decoded payload monitoring from the test station (standalone).',
     icon: 'desktop',
     route: '/plugins/device-payload',
     pluginId: 'device-payload',
@@ -434,7 +434,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'dis-manager:main',
     title: 'DIS Odoo Integration',
-    description: 'Quản trị kết nối DIS API (Odoo), kiểm thử API Sandbox và đồng bộ Sales Orders vào iTest.',
+    description: 'Manage DIS API (Odoo) connectivity, Sandbox API testing and Sales Order sync into iTest.',
     icon: 'truck-ramp-box',
     route: '/plugins/dis-manager',
     pluginId: 'dis-manager',
@@ -444,7 +444,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'memmap-payload:main',
     title: 'Memmap Payload',
-    description: 'Quản lý danh sách bản đồ bộ nhớ (Memmap) và tải lên bảng thanh ghi thiết bị.',
+    description: 'Manage MemMap register templates and upload device register tables.',
     icon: 'layer-group',
     route: '/plugins/memmap-manager?tab=manager',
     pluginId: 'memmap-manager',
@@ -455,7 +455,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'decoder:scripts',
     title: 'Decoder',
-    description: 'Quản lý kịch bản giải mã Uplink payload thiết bị IoT, liên kết Item Code và FW Code.',
+    description: 'Manage IoT uplink decoder scripts linked to ITEM CODE and FW CODE.',
     icon: 'file-code',
     route: '/plugins/decoder?tab=list',
     pluginId: 'decoder',
@@ -466,7 +466,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'lorawan-chirpstack:integration',
     title: 'ChirpStack',
-    description: 'Giám sát trạm Gateway LoRaWAN, thiết bị Node và tích hợp ChirpStack v4.',
+    description: 'Monitor LoRaWAN gateways, node devices and ChirpStack v4 integration.',
     icon: 'tower-broadcast',
     route: '/plugins/lorawan-chirpstack?tab=servers',
     pluginId: 'lorawan-chirpstack',
@@ -477,7 +477,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'rd-testing:main',
     title: 'RD Testing',
-    description: 'Kiểm thử sản phẩm R&D linh hoạt (LoRaWAN & Sigfox, cắm cáp đọc thông tin, tự động đăng ký Network Server).',
+    description: 'Flexible R&D product testing (LoRaWAN & Sigfox, cabled inspection, automatic Network Server registration).',
     icon: 'cpu',
     route: '/plugins/rd-testing',
     pluginId: 'rd-testing',
@@ -488,7 +488,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'testing:operation',
     title: 'LoRaWAN Testing — Operation',
-    description: 'Vận hành lô kiểm thử thiết bị & gateway theo SO: tiến độ, Pass/Fail, kết quả từng thiết bị.',
+    description: 'Operate device and gateway test batches by SO: progress, Pass/Fail and per-device results.',
     icon: 'boxes-stacked',
     route: '/plugins/testing?tab=test-batch',
     pluginId: 'testing',
@@ -499,7 +499,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'testing:dev',
     title: 'LoRaWAN Testing — Dev',
-    description: 'Cấu hình trước, luồng mô phỏng, thiết bị mô phỏng và Auto Check.',
+    description: 'Preconfig, Flow Simulation, Device Simulation and Auto Check',
     icon: 'diagram-project',
     route: '/plugins/testing?tab=list-preconfig',
     pluginId: 'testing',
@@ -510,7 +510,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'rd-testing:register',
     title: 'RD Create Device',
-    description: 'Đăng ký thiết bị R&D.',
+    description: 'Register R&D devices.',
     icon: 'circle-plus',
     route: '/plugins/rd-testing?tab=register',
     pluginId: 'rd-testing',
@@ -521,7 +521,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'rd-testing:devices',
     title: 'RD List Device',
-    description: 'Danh sách thiết bị R&D đã đăng ký.',
+    description: 'List registered R&D devices.',
     icon: 'list-check',
     route: '/plugins/rd-testing?tab=devices',
     pluginId: 'rd-testing',
@@ -532,7 +532,7 @@ const defaultStaticCards: MenuCardItemDef[] = [
   {
     id: 'rd-testing:troubleshoot',
     title: 'RD Decode Uplink',
-    description: 'Decode uplink của thiết bị R&D.',
+    description: 'Decode R&D device uplink.',
     icon: 'chart-line',
     route: '/plugins/rd-testing?tab=troubleshoot',
     pluginId: 'rd-testing',
@@ -619,7 +619,7 @@ const filteredCards = computed(() => {
 });
 
 const cardsPerPage = computed(() => {
-  // 3 cột x 3 hàng = 9 cards cố định cho mỗi trang
+  // 3 columns x 3 rows = 9 cards per page
   return 9;
 });
 

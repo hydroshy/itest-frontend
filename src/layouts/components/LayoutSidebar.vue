@@ -10,7 +10,7 @@
     <div class="logo-box h-16 flex items-center justify-between border-b border-[var(--owl-border)] bg-[var(--owl-bg-aside)] flex-shrink-0 overflow-hidden px-3.5">
       <div
         class="flex items-center gap-3 min-w-0 cursor-pointer group"
-        :title="isCollapse ? 'Mở rộng sidebar' : 'iTEST 2.0'"
+        :title="isCollapse ? 'Expand sidebar' : 'iTEST 2.0'"
         @click="emit('toggleCollapse')"
       >
         <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 via-blue-600 to-sky-400 flex items-center justify-center shadow-md shadow-blue-500/20 flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -33,7 +33,7 @@
         v-if="!isCollapse"
         type="button"
         class="w-7 h-7 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-card)] hover:bg-[var(--owl-bg-card-hover)] hover:border-blue-500/40 text-[var(--owl-text-muted)] hover:text-blue-500 flex items-center justify-center transition-all cursor-pointer shadow-none shrink-0"
-        title="Thu gọn sidebar"
+        title="Collapse sidebar"
         @click="emit('toggleCollapse')"
       >
         <font-awesome-icon :icon="['fas', 'bars-staggered']" class="text-xs" />
@@ -73,7 +73,7 @@
         <!-- System Administration Group (ADMIN / SUPER_ADMIN) -->
         <template v-if="canAccessAdmin">
           <li v-show="!isCollapse" class="menu-title px-3 pt-4 pb-1 text-[11px] font-bold text-[var(--owl-text-muted)] tracking-wider">
-            Hệ thống
+            System
           </li>
           <div v-show="isCollapse" class="divider my-1 border-[var(--owl-border-light)]"></div>
 
@@ -83,11 +83,11 @@
               :class="activeRoute === '/users'
                 ? 'active font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30'
                 : 'font-semibold text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
-              :title="isCollapse ? 'Tài khoản người dùng' : undefined"
+              :title="isCollapse ? 'User account' : undefined"
               @click="router.push('/users')"
             >
               <CyberIcon name="users" :size="18" :color="activeRoute === '/users' ? '#2563eb' : 'currentColor'" />
-              <span v-show="!isCollapse" class="truncate">Người dùng</span>
+              <span v-show="!isCollapse" class="truncate">Users</span>
             </a>
           </li>
 
@@ -97,11 +97,11 @@
               :class="activeRoute === '/roles'
                 ? 'active font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30'
                 : 'font-semibold text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
-              :title="isCollapse ? 'Phân quyền vai trò' : undefined"
+              :title="isCollapse ? 'Role permissions' : undefined"
               @click="router.push('/roles')"
             >
               <CyberIcon name="shield" :size="18" :color="activeRoute === '/roles' ? '#2563eb' : 'currentColor'" />
-              <span v-show="!isCollapse" class="truncate">Phân quyền</span>
+              <span v-show="!isCollapse" class="truncate">Roles</span>
             </a>
           </li>
 
@@ -111,11 +111,11 @@
               :class="activeRoute === '/plugins'
                 ? 'active font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30'
                 : 'font-semibold text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
-              :title="isCollapse ? 'Trung tâm Plugin' : undefined"
+              :title="isCollapse ? 'Plugin store' : undefined"
               @click="router.push('/plugins')"
             >
               <CyberIcon name="cpu" :size="18" :color="activeRoute === '/plugins' ? '#2563eb' : 'currentColor'" />
-              <span v-show="!isCollapse" class="truncate">Quản lý Plugin</span>
+              <span v-show="!isCollapse" class="truncate">Plugin Management</span>
             </a>
           </li>
         </template>
@@ -123,7 +123,7 @@
         <!-- Dynamic Plugin Navigation Items -->
         <template v-if="filteredPluginMenus.length > 0">
           <li v-show="!isCollapse" class="menu-title px-3 pt-4 pb-1 text-[11px] font-bold text-[var(--owl-text-muted)] tracking-wider">
-            Phân hệ mở rộng
+            Extensions
           </li>
           <div v-show="isCollapse" class="divider my-1 border-[var(--owl-border-light)]"></div>
 

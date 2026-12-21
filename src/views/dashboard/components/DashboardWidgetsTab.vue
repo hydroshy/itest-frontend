@@ -34,9 +34,9 @@
       <div class="w-14 h-14 rounded-2xl bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center mx-auto mb-3 text-2xl">
         <font-awesome-icon :icon="['fas', 'cubes']" />
       </div>
-      <h3 class="text-base font-black text-[var(--owl-text-primary)] font-display">Chưa có Widget nào được nạp</h3>
+      <h3 class="text-base font-black text-[var(--owl-text-primary)] font-display">No widgets loaded</h3>
       <p class="text-xs font-semibold text-[var(--owl-text-secondary)] max-w-md mx-auto mt-1 leading-relaxed">
-        Các plugin đã cài đặt hiện không cung cấp tiện ích hiển thị trang chủ hoặc đang ở chế độ xem độc lập.
+        Installed plugins do not provide dashboard widgets or are running in isolated mode.
       </p>
     </div>
   </div>
