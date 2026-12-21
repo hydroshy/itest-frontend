@@ -180,8 +180,8 @@
                       <td class="font-mono text-[var(--owl-text-secondary)]">{{ user.email || '—' }}</td>
                       <td class="text-center">
                         <span
-                          class="badge badge-xs font-mono text-[10px] px-2 py-0.5 rounded-full"
-                          :class="user.isActive ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-500 border border-rose-500/30'"
+                          class="badge badge-xs inline-flex items-center justify-center whitespace-nowrap text-center font-mono text-[11px] leading-none px-[10px] py-0.5 min-w-[76px] rounded-full"
+                          :class="user.isActive ? 'bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 border border-emerald-500/60' : 'bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/60'"
                         >
                           {{ user.isActive ? 'Hoạt động' : 'Đã khóa' }}
                         </span>
