@@ -289,20 +289,15 @@
                       :checked="isPermissionSelected(perm.id)"
                       @click.stop="toggleSinglePermission(perm.id)"
                     />
-                    <div class="flex-1 min-w-0">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 truncate">{{ perm.code || perm.name }}</span>
-                        <span
-                          v-if="getActionTag(perm.action || perm.code)"
-                          class="badge badge-xs font-mono text-[9px] px-1.5 py-0 rounded-full"
-                          :class="getActionBadgeClass(getActionTag(perm.action || perm.code)?.type)"
-                        >
-                          {{ getActionTag(perm.action || perm.code)?.label }}
-                        </span>
-                      </div>
-                      <div class="text-[11px] text-[var(--owl-text-muted)] mt-0.5 line-clamp-1">
-                        {{ perm.description || perm.name || 'Không có mô tả chi tiết' }}
-                      </div>
+                    <div class="flex-1 min-w-0 flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 truncate">{{ perm.code || perm.name }}</span>
+                      <span
+                        v-if="getActionTag(perm.action || perm.code)"
+                        class="badge badge-xs font-mono text-[9px] px-1.5 py-0 rounded-full flex-shrink-0"
+                        :class="getActionBadgeClass(getActionTag(perm.action || perm.code)?.type)"
+                      >
+                        {{ getActionTag(perm.action || perm.code)?.label }}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -371,10 +366,7 @@
                       <div class="w-8 h-8 rounded-lg bg-[var(--owl-bg-card)] border border-[var(--owl-border)] text-blue-500 flex items-center justify-center flex-shrink-0">
                         <CyberIcon :name="menu.icon || 'Cpu'" class="w-4 h-4" />
                       </div>
-                      <div>
-                        <div class="font-bold text-[var(--owl-text-primary)] leading-tight">{{ menu.title }}</div>
-                        <div class="font-mono text-[10px] text-[var(--owl-text-muted)] truncate max-w-[150px]">{{ menu.route || menu.path || '—' }}</div>
-                      </div>
+                      <div class="font-bold text-[var(--owl-text-primary)] leading-tight">{{ menu.title }}</div>
                     </div>
 
                     <!-- Switch toggle (DaisyUI) -->
@@ -386,9 +378,6 @@
                     />
                   </div>
 
-                  <p class="text-[11px] text-[var(--owl-text-secondary)] mt-2.5 line-clamp-2 leading-relaxed">
-                    {{ menu.description || 'Truy cập và thao tác màn hình chức năng.' }}
-                  </p>
                 </div>
 
                 <!-- Card Footer Meta -->
