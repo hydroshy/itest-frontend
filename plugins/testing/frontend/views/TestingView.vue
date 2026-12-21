@@ -1,6 +1,6 @@
 <template>
   <div class="testing-view w-full max-w-[1720px] mx-auto p-4 md:p-6 space-y-4">
-    <!-- Header (Chỉ hiển thị khi không ở chế độ phân lập tab) -->
+    <!-- Header (hidden in isolated tab mode) -->
     <header v-if="!isIsolatedView" class="page-header flex flex-wrap items-center justify-between gap-4 p-4 md:p-5 bg-base-200/60 border border-base-300 rounded-xl backdrop-blur-md shadow-sm mb-4">
       <div class="header-title">
         <div class="eyebrow flex items-center gap-2 text-xs font-mono text-primary font-bold">
@@ -16,7 +16,7 @@
       </div>
     </header>
 
-    <!-- Navigation: 5 mục chính, active = chữ + gạch chân xanh -->
+    <!-- Navigation: role-based items, active = text + blue underline -->
     <nav v-if="!isIsolatedView" aria-label="LoRaWAN Testing Suite navigation" class="testing-nav flex flex-wrap items-center gap-1 md:gap-2 mb-4 pb-2 border-b border-[var(--owl-border)]">
       <button
         v-for="item in primaryNav"
@@ -34,7 +34,7 @@
 
     </nav>
 
-    <!-- Primary action bar: nút xanh đặc cho thao tác chính của màn hình danh sách -->
+    <!-- Primary action bar: primary action for the current list screen -->
     <div v-if="!isIsolatedView && primaryAction" class="flex items-center justify-end gap-2 mb-3">
       <button
         type="button"
@@ -66,7 +66,7 @@
       <ListGatewayTestPanel @switch-tab="onSwitchTabWithPayload" />
     </div>
 
-    <!-- TAB: Gateway Test Batch (Treo 12 Giờ) -->
+    <!-- TAB: Gateway Test Batch (12-hour run) -->
     <div v-if="activeTab === 'gateway-test-batch'">
       <GatewayTestBatchPanel
         :initial-payload="selectedBatchPayload"
@@ -87,7 +87,7 @@
       <DevicePayloadPanel />
     </div>
 
-    <!-- TAB: List Flow Simulation (Kịch Bản Mô Phỏng) -->
+    <!-- TAB: List Flow Simulation (profiles) -->
     <div v-if="activeTab === 'list-flow-simulation'">
       <ListFlowSimulationPanel
         @switch-tab="onSwitchTabWithPayload"
@@ -95,7 +95,7 @@
       />
     </div>
 
-    <!-- TAB 3: Device Simulation (Giả Lập Thiết Bị & Tạo Flow) -->
+    <!-- TAB 3: Device Simulation (simulated devices & flow creation) -->
     <div v-show="activeTab === 'device-simulation'">
       <DeviceSimulationPanel
         ref="deviceSimulationPanelRef"
@@ -106,57 +106,57 @@
       />
     </div>
 
-    <!-- TAB: List Device Simulation (Danh Sách Thiết Bị Simulation) -->
+    <!-- TAB: List Device Simulation -->
     <div v-if="activeTab === 'list-device-simulation' || activeTab === 'simulation-devices'">
       <SimulationDevicesPanel @select-for-flow="onSelectDeviceForFlow" />
     </div>
 
-    <!-- TAB: Create Device Testing (Tạo Kiểm Thử Thiết Bị) -->
+    <!-- TAB: Create Device Testing -->
     <div v-if="activeTab === 'create-device-testing'">
       <CreateDeviceTestPanel @select-tab="selectTab" />
     </div>
 
-    <!-- TAB: List Device Testing (Danh Sách Thiết Bị Test) -->
+    <!-- TAB: List Device Testing -->
     <div v-if="activeTab === 'list-device-testing'">
       <ListDeviceTestPanel ref="listDevicePanelRef" @switch-tab="selectTab" />
     </div>
 
-    <!-- TAB: Device Test Batch (Kiểm Thử Hàng Loạt & Đối Chiếu Chuẩn) -->
+    <!-- TAB: Device Test Batch (batch execution & comparison) -->
     <div v-if="activeTab === 'test-batch' || activeTab === 'device-test-batch'">
       <DeviceTestBatchPanel :initial-batch-payload="selectedBatchPayload" @switch-tab="selectTab" />
     </div>
 
-    <!-- TAB: Create Test Batch (Tạo Cấu Hình Test Batch) -->
+    <!-- TAB: Create Test Batch -->
     <div v-if="activeTab === 'create-test-batch'">
       <CreateTestBatchPanel @switch-tab="onSwitchTabWithPayload" />
     </div>
 
-    <!-- TAB: List Test Batch (Danh Sách Test Batch Đã Thiết Lập) -->
+    <!-- TAB: List Test Batch -->
     <div v-if="activeTab === 'list-test-batch'">
       <ListTestBatchPanel @switch-tab="onSwitchTabWithPayload" />
     </div>
 
-    <!-- TAB: SO Test Batch (Liên kết SO & Test Batch theo ITEM_CODE) -->
+    <!-- TAB: SO Test Batch (SO-to-batch linkage by ITEM CODE) -->
     <div v-if="activeTab === 'so-test-batch'">
       <SoTestBatchPanel />
     </div>
 
-    <!-- TAB: Create Preconfig (Tạo Cấu Hình Preconfig từ Memmap) -->
+    <!-- TAB: Create Preconfig (from MemMap) -->
     <div v-if="activeTab === 'create-preconfig'">
       <PreconfigView initial-tab="create" />
     </div>
 
-    <!-- TAB: List Preconfig (Danh Sách Preconfig Profiles) -->
+    <!-- TAB: List Preconfig -->
     <div v-if="activeTab === 'list-preconfig'">
       <PreconfigView initial-tab="manager" />
     </div>
 
-    <!-- TAB 4: Device Auto Check (Kiểm Tra Tự Động) -->
+    <!-- TAB 4: Device Auto Check -->
     <div v-if="activeTab === 'device-auto-check'">
       <DeviceAutoCheckPanel ref="autoCheckPanelRef" />
     </div>
 
-    <!-- Dialog Chi Tiết Gói Tin Dual Payload -->
+    <!-- Dialog: Dual Payload packet details -->
     <dialog class="modal" :class="{ 'modal-open': packetDetailVisible }">
       <div v-if="selectedPacket" class="modal-box w-11/12 max-w-3xl border border-base-content/10 bg-base-100 p-6">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-base-content/10">
@@ -228,13 +228,13 @@
       </form>
     </dialog>
 
-    <!-- Dialog Đăng Ký Gateway Testing & Tạo Phiên Mới -->
+    <!-- Dialog: Gateway testing registration & new session -->
     <GatewayRegistrationModal
       v-model="createSessionDialogVisible"
       @success="handleGatewayRegistrationSuccess"
     />
 
-    <!-- Modal Xác Nhận Rời Tab Device Simulation Khi Chưa Lưu -->
+    <!-- Modal: confirm leaving Device Simulation with unsaved changes -->
     <dialog class="modal" :class="{ 'modal-open': showTestingViewUnsavedModal }">
       <div class="modal-box max-w-md bg-base-100 border border-base-content/10 shadow-2xl rounded-2xl p-6">
         <div class="flex items-center gap-3 text-warning pb-3 border-b border-base-content/10">
@@ -346,10 +346,10 @@ const VALID_TABS = [
   'device-auto-check',
 ];
 
-// Link cũ vẫn mở đúng panel; nhóm role chỉ quyết định bộ điều hướng hiển thị.
+// Legacy links still open the right panel; role group only controls visible navigation.
 const authStore = useAuthStore();
 
-/** Menu permission id do backend định nghĩa (identity/modules/menu/menu.service.ts). */
+/** Menu permission id defined by backend (identity/modules/menu/menu.service.ts). */
 function canUseMenu(permission: string): boolean {
   return authStore.isAdmin || authStore.hasPermission(permission);
 }
@@ -364,7 +364,7 @@ const devTabs = new Set([
   'so-test-batch',
 ]);
 
-/** RBAC hiện tại: Operation = quyền lô/thiết bị/gateway; Dev = preconfig/flow/simulation. */
+/** RBAC: Operation = batch/device/gateway; Dev = preconfig/flow/simulation. */
 const canOperation = computed(() =>
   ['menu:testing-list-test-batch:view', 'menu:testing-list-device-testing:view', 'menu:testing-list-gateway-testing:view'].some((p) => canUseMenu(p))
 );
@@ -447,7 +447,7 @@ function normalizeTab(tabName: string): string {
 
 function selectTab(tabName: string) {
   const normalizedTab = normalizeTab(tabName);
-  // Nếu đang ở tab device-simulation và người dùng chuyển sang tab khác
+  // Leaving device-simulation with unsaved changes prompts confirmation
   if (activeTab.value === 'device-simulation' && normalizedTab !== 'device-simulation') {
     if (deviceSimulationPanelRef.value?.checkIsDirty && deviceSimulationPanelRef.value.checkIsDirty()) {
       pendingSwitchTab.value = normalizedTab;

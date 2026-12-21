@@ -31,7 +31,7 @@
             Refresh
           </button>
 
-          <!-- Nút Export All Flows -->
+          <!-- Export All Flows button -->
           <button
             class="btn btn-sm btn-outline btn-neutral gap-1.5"
             :disabled="loading || flowProfiles.length === 0"
@@ -42,7 +42,7 @@
             Export All
           </button>
 
-          <!-- Nút Import Flow -->
+          <!-- Import Flow button -->
           <button
             class="btn btn-sm btn-outline btn-info gap-1.5"
             title="Import profiles from JSON file or paste JSON"
@@ -253,7 +253,7 @@
       </div>
     </div>
 
-    <!-- Modal: Chi Tiết Function Blocks -->
+    <!-- Modal: Function Block Details -->
     <dialog class="modal" :class="{ 'modal-open': showDetailModal }">
       <div class="modal-box bg-base-100 border border-base-300 max-w-2xl p-5">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-base-300">
@@ -358,7 +358,7 @@
       </form>
     </dialog>
 
-    <!-- Modal: Nhập Kịch Bản Simulation (Import JSON) -->
+    <!-- Modal: Import Simulation Profile (JSON) -->
     <dialog class="modal" :class="{ 'modal-open': showImportModal }">
       <div class="modal-box bg-base-100 border border-base-300 max-w-2xl p-5 space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-base-300">

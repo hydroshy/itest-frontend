@@ -92,12 +92,12 @@ const currentRouteTitle = computed(() => {
       'device-test-batch': 'Device Test Batch',
       'tool': 'Final Config Tool',
       'manager': 'Final Config Manager',
-      'create': 'Tạo Final Config',
+      'create': 'Create Final Config',
       'so': 'Sales Orders & Work Orders',
       'devices': 'Device Traceability List',
       'scripts': 'Payload Decoder Scripts',
       'network': 'ChirpStack Network Server',
-      'memmaps': 'Bản Đồ Memmap Payload',
+      'memmaps': 'MemMap Payload Map',
       'rules': 'Auto Check Rules Engine',
     };
     if (tabMap[tab]) {
@@ -118,7 +118,7 @@ const currentRouteTitle = computed(() => {
     return 'DECODER';
   }
   if (route.path === '/plugins/device') {
-    return 'Thiết Bị (Devices)';
+    return 'Devices';
   }
   if (route.path === '/plugins/lorawan-chirpstack') {
     return 'CHIRPSTACK';
@@ -137,7 +137,7 @@ const currentRouteTitle = computed(() => {
     }
     return t;
   }
-  return 'Hệ Thống Kiểm Thử iTEST';
+  return 'iTEST Testing System';
 });
 
 const canAccessDashboard = computed(() => {
