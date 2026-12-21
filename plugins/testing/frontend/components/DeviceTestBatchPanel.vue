@@ -1,6 +1,6 @@
 <template>
   <div class="device-test-batch-panel w-full">
-    <!-- KHỐI LIỀN MẠCH DUY NHẤT (UNIFIED SINGLE CONTAINER) -->
+    <!-- UNIFIED SINGLE CONTAINER -->
     <div class="card bg-base-200/60 border border-base-300 rounded-xl p-4 md:p-5 shadow-sm space-y-4 backdrop-blur-md">
       <!-- 1. Header Tinh Gọn -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-base-300/80">
@@ -42,7 +42,7 @@
       <!-- 2. THANH TIẾN TRÌNH & ĐIỀU KHIỂN KIỂM THỬ (ĐẶT TRÊN PHẦN CHỌN SO_NUMBER) -->
       <div class="bg-base-100/70 p-3 rounded-lg border border-base-300/80 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- Trạng thái & Bộ đếm thời gian -->
+          <!-- Status & Bộ đếm thời gian -->
           <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
             <div
               class="flex items-center gap-1.5 font-bold"
@@ -63,7 +63,7 @@
 
           <!-- Các Nút Hành Động Kiểm Thử Chính (Đưa lên trên đỉnh) -->
           <div class="flex items-center gap-2">
-            <!-- Nút Bắt Đầu Test Batch Chính -->
+            <!-- Nút Start Test Batch Chính -->
             <button
               v-if="!isTesting && !testFinished"
               class="btn btn-sm btn-primary gap-1.5 px-4 font-bold shadow-sm"
@@ -71,7 +71,7 @@
               @click="startBatchTest"
             >
               <Play class="w-4 h-4 fill-current" />
-              Bắt Đầu Test Batch ({{ selectedDevices.length }})
+              Start Test Batch ({{ selectedDevices.length }})
             </button>
 
             <!-- Nút Hoàn Thành Test Batch -->
@@ -85,7 +85,7 @@
               {{ completingBatch ? 'Đang Hoàn Thành...' : 'Hoàn Thành Test Batch' }}
             </button>
 
-            <!-- Nút Hủy Batch -->
+            <!-- Nút Cancel Batch -->
             <button
               v-if="isTesting"
               class="btn btn-sm btn-error gap-1 px-3"
@@ -93,7 +93,7 @@
               @click="cancelSelectedBatch"
             >
               <Square class="w-3.5 h-3.5" />
-              Hủy Batch
+              Cancel Batch
             </button>
           </div>
         </div>
@@ -212,13 +212,13 @@
 
       <!-- 4. KHU VỰC 2 TABULATOR & NÚT ĐIỀU HƯỚNG Ở GIỮA -->
       <div class="flex flex-col lg:flex-row gap-3 items-stretch justify-center">
-        <!-- CỘT 1: TABULATOR 1 - Danh Sách Thiết Bị Trong SO (Chưa test) -->
+        <!-- CỘT 1: TABULATOR 1 - Danh Sách Device Trong SO (Chưa test) -->
         <div class="flex-1 flex flex-col bg-base-100/40 p-3 rounded-xl border border-base-300 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-base-content flex items-center gap-1.5">
                 <Layers class="w-3.5 h-3.5 text-primary" />
-                1. Thiết Bị Trong SO ({{ availableDevicesDisplayCount }})
+                1. Device Trong SO ({{ availableDevicesDisplayCount }})
               </span>
               <span v-if="loadingDevices" class="loading loading-spinner loading-xs text-primary"></span>
             </div>
@@ -279,13 +279,13 @@
           </button>
         </div>
 
-        <!-- CỘT 2: TABULATOR 2 - Thiết Bị Trong Test Batch -->
+        <!-- CỘT 2: TABULATOR 2 - Device Trong Test Batch -->
         <div class="flex-1 flex flex-col bg-base-100/40 p-3 rounded-xl border border-base-300 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-primary flex items-center gap-1.5">
                 <Cpu class="w-3.5 h-3.5 text-primary" />
-                2. Thiết Bị Trong Test Batch ({{ selectedDevices.length }}/{{ maxAllowedDevices }})
+                2. Device Trong Test Batch ({{ selectedDevices.length }}/{{ maxAllowedDevices }})
               </span>
               <span
                 v-if="selectedDevices.length >= maxAllowedDevices"
@@ -320,7 +320,7 @@
                 title="Trả tất cả thiết bị về lại danh sách SO"
               >
                 <Trash2 class="w-3 h-3" />
-                Xóa Hết
+                Delete Hết
               </button>
             </div>
           </div>
@@ -331,7 +331,7 @@
           </div>
           <div class="text-[11px] text-base-content/60 flex items-center justify-between pt-1">
             <span>💡 Chọn hàng và bấm nút chuyển để trả về SO</span>
-            <span v-if="isTesting" class="text-info font-bold animate-pulse">Đang đo kiểm telemetry...</span>
+            <span v-if="isTesting" class="text-info font-bold animate-pulse">Measuring telemetry...</span>
           </div>
         </div>
       </div>
@@ -347,7 +347,7 @@
           <div class="flex items-center gap-2">
             <CheckCircle2 class="w-5 h-5 text-primary" />
             <h3 class="text-base font-bold text-base-content uppercase">
-              Phân Loại Kết Quả Test Batch & Xác Nhận Hoàn Thành
+              Classify Test Batch Results & Confirm Completion
             </h3>
           </div>
           <button
@@ -362,7 +362,7 @@
         <!-- Description / Instructions -->
         <div class="text-xs text-base-content/70 mb-3 flex items-center justify-between">
           <span>
-            Vui lòng kiểm tra và phân loại thiết bị theo kết quả test.
+            Please kiểm tra và phân loại thiết bị theo kết quả test.
           </span>
           <div class="flex items-center gap-2">
             <span class="badge badge-sm badge-neutral">Tổng: {{ failClassifiedDevices.length + passClassifiedDevices.length }} thiết bị</span>
@@ -372,7 +372,7 @@
         <!-- Warning if testing is still active -->
         <div v-if="isTesting" class="alert alert-warning py-2 px-3 text-xs mb-3">
           <AlertCircle class="w-4 h-4 shrink-0" />
-          <span>Đợt test đang chạy. Xác nhận hoàn thành sẽ kết thúc đợt test, đồng bộ kết quả sang Traceability và xóa thiết bị khỏi hệ thống đo kiểm.</span>
+          <span>Đợt test đang chạy. Confirm hoàn thành sẽ kết thúc đợt test, đồng bộ kết quả sang Traceability và xóa thiết bị khỏi hệ thống đo kiểm.</span>
         </div>
 
         <!-- 2 Cột FAIL và PASS -->
@@ -392,7 +392,7 @@
                 v-if="failClassifiedDevices.length === 0"
                 class="h-full flex flex-col items-center justify-center text-xs text-base-content/40 py-8"
               >
-                <span>Không có thiết bị FAIL</span>
+                <span>No  thiết bị FAIL</span>
               </div>
 
               <div
@@ -405,7 +405,7 @@
                     <span>{{ item.serialNumber || item.devEui || 'N/A' }}</span>
                   </div>
                   <div class="text-[11px] text-base-content/60 truncate">
-                    {{ item.name || item.itemCode || 'Thiết bị test' }}
+                    {{ item.name || item.itemCode || 'Device test' }}
                   </div>
                   <div class="text-[10px] text-base-content/50 flex items-center gap-2 mt-0.5">
                     <span v-if="item.avgRssi != null">RSSI: {{ item.avgRssi }}</span>
@@ -448,7 +448,7 @@
                 v-if="passClassifiedDevices.length === 0"
                 class="h-full flex flex-col items-center justify-center text-xs text-base-content/40 py-8"
               >
-                <span>Không có thiết bị PASS</span>
+                <span>No  thiết bị PASS</span>
               </div>
 
               <div
@@ -470,7 +470,7 @@
                     <span>{{ item.serialNumber || item.devEui || 'N/A' }}</span>
                   </div>
                   <div class="text-[11px] text-base-content/60 truncate">
-                    {{ item.name || item.itemCode || 'Thiết bị test' }}
+                    {{ item.name || item.itemCode || 'Device test' }}
                   </div>
                   <div class="text-[10px] text-base-content/50 flex items-center justify-end gap-2 mt-0.5">
                     <span v-if="item.avgRssi != null">RSSI: {{ item.avgRssi }}</span>
@@ -485,7 +485,7 @@
         <!-- Field Nhập OK: Placeholder để trống, tự động in hoa chữ khi nhập vào -->
         <div class="bg-base-100 border border-base-300 rounded-lg p-3 mb-4">
           <div class="text-xs font-semibold text-base-content mb-2 flex items-center justify-between">
-            <span>Xác nhận hoàn thành (Nhập chữ <strong class="text-primary font-mono text-sm">OK</strong> để kích hoạt nút xác nhận):</span>
+            <span>Confirm hoàn thành (Nhập chữ <strong class="text-primary font-mono text-sm">OK</strong> để kích hoạt nút xác nhận):</span>
             <span v-if="confirmOkText.trim() === 'OK'" class="badge badge-success badge-sm font-bold gap-1">
               <CheckCircle2 class="w-3 h-3" /> HỢP LỆ
             </span>
@@ -511,7 +511,7 @@
             :disabled="completingBatch"
             @click="closeCompleteModal"
           >
-            Hủy Bỏ
+            Cancel
           </button>
 
           <button
@@ -520,7 +520,7 @@
             @click="confirmCompleteBatch"
           >
             <CheckCircle2 class="w-4 h-4" />
-            {{ completingBatch ? 'Đang Hoàn Thành...' : 'Xác Nhận Hoàn Thành' }}
+            {{ completingBatch ? 'Đang Hoàn Thành...' : 'Confirm Hoàn Thành' }}
           </button>
         </div>
       </div>
@@ -544,7 +544,7 @@
         </div>
 
         <div v-if="failReasonRules.length === 0" class="text-xs text-base-content/60 py-4">
-          Thiết bị FAIL nhưng API không trả rule chi tiết (không có failed_rules hoặc rule_results lỗi).
+          Device FAIL nhưng API không trả rule chi tiết (không có failed_rules hoặc rule_results lỗi).
         </div>
 
         <div v-else class="overflow-x-auto">
@@ -569,7 +569,7 @@
         </div>
 
         <div class="modal-action mt-3 pt-2 border-t border-base-300">
-          <button class="btn btn-sm btn-ghost" @click="closeFailReasonModal">Đóng</button>
+          <button class="btn btn-sm btn-ghost" @click="closeFailReasonModal">Close</button>
         </div>
       </div>
       <div class="modal-backdrop bg-black/60" @click="closeFailReasonModal"></div>
@@ -641,7 +641,7 @@ const runningBatches = ref<any[]>([]);
 const cancellingBatch = ref(false);
 const completingBatch = ref(false);
 
-// Modal Phân Loại Kết Quả (FAIL/PASS) & Xác Nhận Hoàn Thành
+// Modal Phân Loại Results (FAIL/PASS) & Confirm Hoàn Thành
 const showCompleteModal = ref(false);
 const failClassifiedDevices = ref<any[]>([]);
 const passClassifiedDevices = ref<any[]>([]);
@@ -729,7 +729,7 @@ const itemCodeOptions = computed(() => {
 });
 
 const activeBatchDisplayName = computed(() => {
-  if (!selectedSoNumber.value) return 'Vui lòng nhập/chọn SO_NUMBER';
+  if (!selectedSoNumber.value) return 'Please nhập/chọn SO_NUMBER';
   if (!selectedBatchConfig.value) return 'Chưa được cấu hình';
   const code = selectedBatchConfig.value.batchCode || selectedBatchConfig.value.code || '';
   const name = selectedBatchConfig.value.batchName || selectedBatchConfig.value.name || '';
@@ -1116,7 +1116,7 @@ function initAvailableTabulator() {
   availableTabulator = new Tabulator(availableTableRef.value, {
     data: getFilteredAvailableDevices(),
     layout: 'fitColumns',
-    placeholder: 'Không có thiết bị chưa test trong SO.',
+    placeholder: 'No  thiết bị chưa test trong SO.',
     height: '350px',
     selectableRows: true,
     selectableRowsCheck: (row) => {
@@ -1355,7 +1355,7 @@ function initBatchTabulator() {
   batchTabulator = new Tabulator(batchTableRef.value, {
     data: selectedDevices.value,
     layout: 'fitColumns',
-    placeholder: 'Chưa có thiết bị nào trong Test Batch. Chọn từ bảng bên trái và nhấn nút chuyển.',
+    placeholder: 'No  thiết bị nào trong Test Batch. Chọn từ bảng bên trái và nhấn nút chuyển.',
     height: '350px',
     selectableRows: true,
     columns: [
@@ -1421,7 +1421,7 @@ function initBatchTabulator() {
             const link = document.createElement('button');
             link.type = 'button';
             link.className = 'link link-error text-xs font-bold whitespace-nowrap';
-            link.textContent = ruleLines.length ? `Lý do (${ruleLines.length})` : 'Chi tiết';
+            link.textContent = ruleLines.length ? `Lý do (${ruleLines.length})` : 'Details';
             if (ruleLines.length) link.title = ruleLines.join('\n');
             link.onclick = (event) => {
               event.stopPropagation();
@@ -1565,7 +1565,7 @@ function addSingleDeviceToBatch(deviceRow: any) {
     const devItem = (deviceRow.itemCode || deviceRow.raw?.itemCode || deviceRow.raw?.item_code || '').trim().toUpperCase();
     const batchItem = filterItemCode.value.trim().toUpperCase();
     if (devItem && devItem !== '—' && devItem !== batchItem) {
-      cyberToast.error('Thiết bị có mã hàng ' + devItem + ' không khớp với ITEM_CODE của Test Batch (' + batchItem + ')!');
+      cyberToast.error('Device có mã hàng ' + devItem + ' không khớp với ITEM_CODE của Test Batch (' + batchItem + ')!');
       return;
     }
   }
@@ -1574,7 +1574,7 @@ function addSingleDeviceToBatch(deviceRow: any) {
     return;
   }
   if (deviceRow.isRunningBatch) {
-    cyberToast.warning(`Thiết bị ${deviceRow.serialNumber} đang chạy test batch khác, không thể thêm!`);
+    cyberToast.warning(`Device ${deviceRow.serialNumber} đang chạy test batch khác, không thể thêm!`);
     return;
   }
   if (selectedDevices.value.length >= maxAllowedDevices.value) {
@@ -1630,7 +1630,7 @@ function addSelectedAvailableRowsToBatch() {
       const devItem = (row.itemCode || row.raw?.itemCode || row.raw?.item_code || '').trim().toUpperCase();
       const batchItem = filterItemCode.value.trim().toUpperCase();
       if (devItem && devItem !== '—' && devItem !== batchItem) {
-        cyberToast.error('Thiết bị ' + row.serialNumber + ' (' + devItem + ') không khớp với ITEM_CODE của Test Batch (' + batchItem + ')!');
+        cyberToast.error('Device ' + row.serialNumber + ' (' + devItem + ') không khớp với ITEM_CODE của Test Batch (' + batchItem + ')!');
         continue;
       }
     }
@@ -1719,7 +1719,7 @@ function clearBatchDevices() {
 
 function autoAssignReferenceDevices() {
   if (availableRefDevices.value.length === 0) {
-    cyberToast.warning('Không tìm thấy thiết bị chuẩn phù hợp trong LIST DEVICE SIMULATION.');
+    cyberToast.warning('No  thiết bị chuẩn phù hợp trong LIST DEVICE SIMULATION.');
     return;
   }
 
@@ -1761,11 +1761,11 @@ function autoAssignReferenceDevices() {
 // ============================================================================
 async function startBatchTest() {
   if (selectedDevices.value.length === 0) {
-    cyberToast.warning('Vui lòng thêm ít nhất 1 thiết bị vào Test Batch!');
+    cyberToast.warning('Please thêm ít nhất 1 thiết bị vào Test Batch!');
     return;
   }
   if (!selectedBatchId.value) {
-    cyberToast.warning('Không tìm thấy cấu hình Test Batch!');
+    cyberToast.warning('No  cấu hình Test Batch!');
     return;
   }
 
@@ -1781,7 +1781,7 @@ async function startBatchTest() {
         });
         if (invalidDev) {
           cyberToast.warning(
-            `Thiết bị ${invalidDev.serialNumber} chưa chọn thiết bị tham chiếu [${refDef.name}] với DevEUI hợp lệ (16 ký tự HEX)!`
+            `Device ${invalidDev.serialNumber} chưa chọn thiết bị tham chiếu [${refDef.name}] với DevEUI hợp lệ (16 ký tự HEX)!`
           );
           return;
         }
@@ -1792,7 +1792,7 @@ async function startBatchTest() {
       );
       if (invalidRefDev) {
         cyberToast.warning(
-          `Thiết bị ${invalidRefDev.serialNumber} chưa chọn thiết bị tham chiếu với DevEUI hợp lệ (16 ký tự HEX)!`
+          `Device ${invalidRefDev.serialNumber} chưa chọn thiết bị tham chiếu với DevEUI hợp lệ (16 ký tự HEX)!`
         );
         return;
       }
@@ -1941,7 +1941,7 @@ function finishBatchTest(statusData?: any) {
   batchVerdict.value = statusData?.status === 'STOPPED' ? 'STOPPED' : 'DONE';
   updateTabulatorData();
   loadRunningBatches();
-  cyberToast.success(`Test Batch hoàn thành! Kết quả: ${batchVerdict.value}`);
+  cyberToast.success(`Test Batch hoàn thành! Results: ${batchVerdict.value}`);
 }
 
 function getDeviceKey(item: any): string {
@@ -1951,7 +1951,7 @@ function getDeviceKey(item: any): string {
 function openCompleteModal() {
   const id = selectedBatchId.value;
   if (!id) {
-    cyberToast.warning('Vui lòng chọn hoặc bắt đầu một Test Batch trước.');
+    cyberToast.warning('Please chọn hoặc bắt đầu một Test Batch trước.');
     return;
   }
   if (selectedDevices.value.length === 0) {
@@ -1960,7 +1960,7 @@ function openCompleteModal() {
   }
 
   if (selectedDevices.value.some((d) => d.verdict !== 'PASS' && d.verdict !== 'FAIL')) {
-    cyberToast.warning('Chưa có kết quả từ API cho tất cả thiết bị. Vui lòng đợi hoặc kiểm tra lại.');
+    cyberToast.warning('No  kết quả từ API cho tất cả thiết bị. Please đợi hoặc kiểm tra lại.');
     return;
   }
 
@@ -2036,7 +2036,7 @@ function closeCompleteModal() {
 
 async function confirmCompleteBatch() {
   if (confirmOkText.value.trim() !== 'OK') {
-    cyberToast.warning('Vui lòng nhập chính xác chữ "OK" để xác nhận hoàn thành.');
+    cyberToast.warning('Please nhập chính xác chữ "OK" để xác nhận hoàn thành.');
     return;
   }
   const id = selectedBatchId.value;
@@ -2265,7 +2265,7 @@ async function loadReferenceDevices() {
           id: it.id,
           serialNumber: it.serialNumber || it.serial_number || cleanEui,
           devEui: cleanEui,
-          name: it.deviceName || it.name || it.serialNumber || `Thiết bị ${cleanEui.slice(-4)}`,
+          name: it.deviceName || it.name || it.serialNumber || `Device ${cleanEui.slice(-4)}`,
           itemCode: it.itemCode || it.item_code,
         };
       }).filter((it: any) => it.devEui.length === 16);
@@ -2279,7 +2279,7 @@ async function loadReferenceDevices() {
           id: it.id,
           serialNumber: it.serialNumber || it.serial_number || cleanEui,
           devEui: cleanEui,
-          name: it.deviceName || it.name || it.serialNumber || `Thiết bị ${cleanEui.slice(-4)}`,
+          name: it.deviceName || it.name || it.serialNumber || `Device ${cleanEui.slice(-4)}`,
           itemCode: it.itemCode || it.item_code,
         };
       }).filter((it: any) => it.devEui.length === 16);

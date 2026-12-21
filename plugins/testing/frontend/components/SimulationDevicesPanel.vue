@@ -8,11 +8,11 @@
         </div>
         <div>
           <h2 class="text-base font-bold text-base-content uppercase tracking-wide flex items-center gap-2">
-            Danh Sách Thiết Bị Simulation
+            Simulation Device List
             <span class="badge badge-primary badge-sm font-mono">{{ simulationDevices.length }}</span>
           </h2>
           <p class="text-xs text-base-content/70">
-            Quản lý thiết bị giả lập đăng ký vào Simulation Application ID trên ChirpStack Network Server.
+            Manage simulated devices registered to the Simulation Application ID on ChirpStack Network Server.
           </p>
         </div>
       </div>
@@ -25,7 +25,7 @@
           @click="fetchSimulationDevices"
         >
           <RotateCw class="w-4 h-4" :class="{ 'animate-spin': loadingDevices }" />
-          <span>Làm Mới</span>
+          <span>Refresh</span>
         </button>
         <button
           type="button"
@@ -33,7 +33,7 @@
           @click="openRegisterModal"
         >
           <Plus class="w-4 h-4" />
-          <span>Đăng Ký Thiết Bị Mới</span>
+          <span>Register New Device</span>
         </button>
       </div>
     </div>
@@ -51,9 +51,9 @@
           />
         </div>
         <div class="flex items-center gap-2 text-xs text-base-content/60 font-mono">
-          <span>Tổng: {{ simulationDevices.length }}</span>
+          <span>Total: {{ simulationDevices.length }}</span>
           <span>|</span>
-          <span>Hiển thị: {{ filteredDevices.length }}</span>
+          <span>Showing: {{ filteredDevices.length }}</span>
         </div>
       </div>
     </div>
@@ -69,11 +69,11 @@
               <th>DevEUI</th>
               <th>AppEUI</th>
               <th>Region</th>
-              <th>Tên Thiết Bị</th>
+              <th>Device Name</th>
               <th>Item Code</th>
               <th>FW Version</th>
-              <th>Trạng Thái</th>
-              <th class="text-right">Thao Tác</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="font-mono text-xs">
@@ -89,7 +89,7 @@
               <td>
                 <span class="badge badge-outline badge-xs font-mono font-semibold">{{ dev.region || 'AS923-1' }}</span>
               </td>
-              <td class="font-sans font-medium text-base-content">{{ dev.name || 'Thiết bị simulation' }}</td>
+              <td class="font-sans font-medium text-base-content">{{ dev.name || 'Simulation device' }}</td>
               <td class="text-base-content/70">{{ dev.itemCode || '—' }}</td>
               <td class="text-base-content/70">
                 <span v-if="dev.longFw" class="badge badge-neutral badge-xs font-mono">{{ dev.longFw }}</span>
@@ -104,16 +104,16 @@
                     type="button"
                     class="btn btn-ghost btn-xs text-primary gap-1"
                     @click="$emit('select-for-flow', dev)"
-                    title="Tạo kịch bản flow cho thiết bị này"
+                    title="Create flow profile for this device"
                   >
                     <Workflow class="w-3.5 h-3.5" />
-                    <span class="hidden sm:inline">Tạo Flow</span>
+                    <span class="hidden sm:inline">Create Flow</span>
                   </button>
                   <button
                     type="button"
                     class="btn btn-ghost btn-xs text-error"
                     @click="removeDevice(dev)"
-                    title="Xóa thiết bị"
+                    title="Delete device"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
                   </button>
@@ -122,12 +122,12 @@
             </tr>
             <tr v-if="filteredDevices.length === 0 && !loadingDevices">
               <td colspan="10" class="text-center py-8 text-base-content/50 italic font-sans">
-                Không tìm thấy thiết bị simulation nào. Nhấn "Đăng Ký Thiết Bị Mới" để thêm.
+                No simulation devices found. Click "Register New Device" to add one.
               </td>
             </tr>
             <tr v-if="loadingDevices">
               <td colspan="10" class="text-center py-8 text-base-content/50 italic font-sans">
-                Đang tải danh sách thiết bị simulation...
+                Loading simulation device list...
               </td>
             </tr>
           </tbody>
@@ -135,13 +135,13 @@
       </div>
     </div>
 
-    <!-- Modal: Đăng ký thiết bị simulation mới -->
+    <!-- Modal: Register new simulation device -->
     <dialog class="modal" :class="{ 'modal-open': showRegisterModal }">
       <div class="modal-box bg-base-100 border border-base-content/10 max-w-lg p-5">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-base-content/10">
           <div class="flex items-center gap-2">
             <Radio class="w-5 h-5 text-primary" />
-            <h3 class="font-bold text-sm uppercase">Đăng Ký Thiết Bị Simulation Mới</h3>
+            <h3 class="font-bold text-sm uppercase">Register New Simulation Device</h3>
           </div>
           <button type="button" class="btn btn-xs btn-circle btn-ghost" @click="showRegisterModal = false">
             <X class="w-4 h-4" />
@@ -252,21 +252,21 @@
           </div>
 
           <div class="text-[11px] text-base-content/60 bg-base-200/50 p-2.5 rounded border border-base-content/10">
-            ℹ️ Thiết bị sẽ tự động được đăng ký vào <strong>Simulation Application ID</strong> trên ChirpStack Network Server.
+            ℹ️ The device will be automatically registered to <strong>Simulation Application ID</strong> on ChirpStack Network Server.
           </div>
 
           <div class="modal-action pt-2">
             <button type="button" class="btn btn-sm btn-ghost" @click="showRegisterModal = false">
-              Hủy
+              Cancel
             </button>
             <button type="submit" class="btn btn-sm btn-primary">
-              Đăng Ký Thiết Bị
+              Register Device
             </button>
           </div>
         </form>
       </div>
       <form method="dialog" class="modal-backdrop">
-        <button type="button" @click="showRegisterModal = false">Đóng</button>
+        <button type="button" @click="showRegisterModal = false">Close</button>
       </form>
     </dialog>
   </div>
@@ -380,17 +380,17 @@ async function submitRegisterModal() {
   const name = newDevForm.name.trim() || serial || `DEV-${eui}`;
 
   if (!serial) {
-    cyberToast.warning('Vui lòng nhập Số Serial (SERIAL_NUMBER)!');
+    cyberToast.warning('Please enter the Serial Number (SERIAL_NUMBER)!');
     return;
   }
   if (!eui || eui.length !== 16 || !/^[0-9A-F]{16}$/i.test(eui)) {
-    cyberToast.warning('Vui lòng nhập DevEUI hợp lệ (chính xác 16 ký tự HEX)!');
+    cyberToast.warning('Please enter a valid DevEUI (exactly 16 HEX characters)!');
     return;
   }
 
   const existing = simulationDevices.value.find((d) => d.devEui === eui || (d.serialNumber && d.serialNumber === serial));
   if (existing) {
-    cyberToast.warning(`Thiết bị ${eui} (hoặc SN ${serial}) đã tồn tại trong danh sách!`);
+    cyberToast.warning(`Device ${eui} (or SN ${serial}) already exists in the list!`);
     return;
   }
 
@@ -424,10 +424,10 @@ async function submitRegisterModal() {
       pluginId: 'testing',
     });
     simulationDevices.value.unshift(newDevice);
-    cyberToast.success(`Đã đăng ký thiết bị ${serial} (${eui}) vào Simulation Application ID thành công!`);
+    cyberToast.success(`Device ${serial} (${eui}) registered to Simulation Application ID successfully!`);
     showRegisterModal.value = false;
   } catch (err: any) {
-    const msg = err?.response?.data?.message || err?.message || 'Không thể đăng ký thiết bị simulation';
+    const msg = err?.response?.data?.message || err?.message || 'Could not register simulation device';
     cyberToast.error(msg);
   }
 }
@@ -435,16 +435,16 @@ async function submitRegisterModal() {
 async function removeDevice(device: SimulationDevice) {
   const id = device.id || device.devEui;
   const name = device.name || device.devEui;
-  if (!confirm(`Bạn có chắc chắn muốn xóa thiết bị simulation "${name}" không?`)) {
+  if (!confirm(`Delete simulation device "${name}"?`)) {
     return;
   }
 
   try {
     await httpClient.delete(`/plugins/testing/devices/${id}`);
     simulationDevices.value = simulationDevices.value.filter((d) => (d.id || d.devEui) !== id);
-    cyberToast.success(`Đã xóa thiết bị ${name}`);
+    cyberToast.success(`Device ${name} deleted`);
   } catch (err: any) {
-    const msg = err?.response?.data?.message || err?.message || 'Không thể xóa thiết bị';
+    const msg = err?.response?.data?.message || err?.message || 'Could not delete device';
     cyberToast.error(msg);
   }
 }

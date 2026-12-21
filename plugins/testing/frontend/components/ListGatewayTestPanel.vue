@@ -16,7 +16,7 @@
               </span>
             </h3>
             <p class="text-xs text-base-content/60">
-              Danh sách Gateway đã đăng ký kiểm thử và các phiên đo kiểm kết nối ChirpStack
+              Registered gateways for testing and ChirpStack connectivity measurement sessions
             </p>
           </div>
         </div>
@@ -48,8 +48,8 @@
             class="select select-bordered select-sm text-xs font-semibold"
             @change="loadSessions(1)"
           >
-            <option value="">-- Tất cả trạng thái --</option>
-            <option value="RUNNING">RUNNING (Đang chạy)</option>
+            <option value="">-- All statuses --</option>
+            <option value="RUNNING">RUNNING (Running)</option>
             <option value="IN_PROGRESS">IN_PROGRESS</option>
             <option value="COMPLETED">COMPLETED (Hoàn tất)</option>
             <option value="FAILED">FAILED (Thất bại)</option>
@@ -74,7 +74,7 @@
             @click="emit('switch-tab', 'create-gateway-testing')"
           >
             <Plus class="w-4 h-4" />
-            Tạo Gateway Mới
+            Create New Gateway
           </button>
 
           <!-- Chuyển sang Gateway Test Batch -->
@@ -104,17 +104,17 @@
               <th>SO Number / WA / Item</th>
               <th>IP Gateway / Port</th>
               <th>Băng Tần / Mạng</th>
-              <th class="text-center">Trạng Thái</th>
+              <th class="text-center">Status</th>
               <th>Thống Kê Gói Uplink</th>
-              <th>Bắt Đầu</th>
-              <th>Kết Thúc</th>
-              <th class="text-center">Thao Tác</th>
+              <th>Start</th>
+              <th>Finish</th>
+              <th class="text-center">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="sessionList.length === 0 && !loading">
               <td colspan="9" class="text-center py-10 text-base-content/50 italic">
-                Chưa có Gateway hoặc phiên test nào. Nhấn <b>"Tạo Gateway Mới"</b> để bắt đầu.
+                No  Gateway hoặc phiên test nào. Nhấn <b>"Create New Gateway"</b> để bắt đầu.
               </td>
             </tr>
             <tr v-for="row in sessionList" :key="row.id" class="hover text-xs">
@@ -214,13 +214,13 @@
       </div>
     </div>
 
-    <!-- Modal Chi Tiết Session -->
+    <!-- Modal Details Session -->
     <dialog class="modal" :class="{ 'modal-open': detailModalVisible }">
       <div v-if="selectedSession" class="modal-box w-11/12 max-w-2xl border border-base-content/10 bg-base-100 p-5">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-base-content/10">
           <h3 class="font-bold text-base flex items-center gap-2">
             <Radio class="w-5 h-5 text-primary" />
-            Chi Tiết Gateway Test Session: {{ selectedSession.gateway_id || selectedSession.gatewayId }}
+            Details Gateway Test Session: {{ selectedSession.gateway_id || selectedSession.gatewayId }}
           </h3>
           <button class="btn btn-ghost btn-xs btn-circle" @click="detailModalVisible = false">
             <X class="w-4 h-4" />
@@ -254,7 +254,7 @@
               <span>{{ selectedSession.region_test || selectedSession.regionTest || '—' }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Trạng Thái:</span>
+              <span class="text-base-content/60 block">Status:</span>
               <span class="badge badge-xs font-bold" :class="getStatusBadgeClass(selectedSession.status)">
                 {{ selectedSession.status }}
               </span>
@@ -277,7 +277,7 @@
         </div>
 
         <div class="modal-action border-t border-base-content/10 pt-3 mt-4">
-          <button type="button" class="btn btn-sm btn-ghost" @click="detailModalVisible = false">Đóng</button>
+          <button type="button" class="btn btn-sm btn-ghost" @click="detailModalVisible = false">Close</button>
         </div>
       </div>
       <form method="dialog" class="modal-backdrop" @click="detailModalVisible = false">

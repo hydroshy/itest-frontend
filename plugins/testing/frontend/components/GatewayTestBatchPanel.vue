@@ -1,6 +1,6 @@
 <template>
   <div class="gateway-test-batch-panel w-full space-y-4">
-    <!-- KHỐI LIỀN MẠCH DUY NHẤT (UNIFIED SINGLE CONTAINER) -->
+    <!-- UNIFIED SINGLE CONTAINER -->
     <div class="card bg-base-200/60 border border-base-300 rounded-xl p-4 md:p-5 shadow-sm space-y-4 backdrop-blur-md">
       <!-- 1. Header Tinh Gọn -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-base-300/80">
@@ -42,7 +42,7 @@
       <!-- 2. THANH TIẾN TRÌNH & ĐIỀU KHIỂN ĐẾM THỜI GIAN 12 GIỜ -->
       <div class="bg-base-100/70 p-3 rounded-lg border border-base-300/80 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- Trạng thái & Bộ đếm thời gian 12h -->
+          <!-- Status & Bộ đếm thời gian 12h -->
           <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
             <div
               class="flex items-center gap-1.5 font-bold"
@@ -63,7 +63,7 @@
 
           <!-- Các Nút Hành Động Kiểm Thử Chính -->
           <div class="flex items-center gap-2">
-            <!-- Nút Bắt Đầu Gateway Test Batch -->
+            <!-- Nút Start Gateway Test Batch -->
             <button
               v-if="!isTesting && !testFinished"
               class="btn btn-sm btn-primary gap-1.5 px-4 font-bold shadow-sm"
@@ -71,7 +71,7 @@
               @click="startBatchTest"
             >
               <Play class="w-4 h-4 fill-current" />
-              Bắt Đầu Gateway Test Batch ({{ selectedGateways.length }})
+              Start Gateway Test Batch ({{ selectedGateways.length }})
             </button>
 
             <!-- Nút Hoàn Thành Test Batch -->
@@ -85,7 +85,7 @@
               {{ completingBatch ? 'Đang Hoàn Thành...' : 'Hoàn Thành Test Batch' }}
             </button>
 
-            <!-- Nút Hủy Batch -->
+            <!-- Nút Cancel Batch -->
             <button
               v-if="isTesting"
               class="btn btn-sm btn-error gap-1 px-3 text-error-content"
@@ -93,7 +93,7 @@
               @click="cancelSelectedBatch"
             >
               <Square class="w-3.5 h-3.5" />
-              Hủy Batch
+              Cancel Batch
             </button>
           </div>
         </div>
@@ -109,7 +109,7 @@
 
       <!-- 3. Hàng Điều Khiển Chính: SO_NUMBER, GATEWAY BATCH, ITEM_CODE, REGION -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-base-100/50 p-3 rounded-lg border border-base-300/60">
-        <!-- SO_NUMBER: Tìm kiếm và chọn SO - 3 cols -->
+        <!-- SO_NUMBER: Search và chọn SO - 3 cols -->
         <div class="form-control md:col-span-3">
           <label class="label py-0.5">
             <span class="label-text text-xs font-bold text-primary flex items-center gap-1.5">
@@ -234,7 +234,7 @@
               <tbody>
                 <tr v-if="availableGateways.length === 0">
                   <td colspan="5" class="text-center py-8 text-base-content/50 italic font-sans text-xs">
-                    Không có Gateway nào khả dụng. Vui lòng chọn SO_NUMBER hoặc đăng ký thêm Gateway.
+                    No  Gateway nào khả dụng. Please chọn SO_NUMBER hoặc đăng ký thêm Gateway.
                   </td>
                 </tr>
                 <tr
@@ -287,7 +287,7 @@
           </button>
         </div>
 
-        <!-- BẢNG 2: Gateway Đang Chạy Trong Batch & Đếm Gói Uplink Thực Tế -->
+        <!-- BẢNG 2: Gateway Đang Run Trong Batch & Đếm Gói Uplink Thực Tế -->
         <div class="flex-1 flex flex-col bg-base-100/40 p-3 rounded-xl border border-base-300 space-y-2 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-bold text-xs text-base-content flex items-center gap-1.5">
@@ -314,15 +314,15 @@
                   </th>
                   <th>Gateway EUI / Serial</th>
                   <th>Gói Uplink Nhận</th>
-                  <th>Thiết Bị Gửi Qua GW</th>
+                  <th>Device Gửi Qua GW</th>
                   <th>Lần Nhận Cuối</th>
-                  <th>Trạng Thái</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-if="selectedGateways.length === 0">
                   <td colspan="6" class="text-center py-8 text-base-content/50 italic font-sans text-xs">
-                    Chưa có Gateway nào trong đợt test. Chọn Gateway ở bảng trái và nhấn mũi tên sang phải.
+                    No  Gateway nào trong đợt test. Chọn Gateway ở bảng trái và nhấn mũi tên sang phải.
                   </td>
                 </tr>
                 <tr
@@ -360,7 +360,7 @@
                     </span>
                   </td>
                   <td class="text-[10px] text-base-content/70">
-                    {{ gw.last_uplink_at ? formatTime(gw.last_uplink_at) : 'Chưa có gói' }}
+                    {{ gw.last_uplink_at ? formatTime(gw.last_uplink_at) : 'No  gói' }}
                   </td>
                   <td>
                     <span
@@ -378,13 +378,13 @@
       </div>
     </div>
 
-    <!-- MODAL HOÀN THÀNH TEST BATCH & ĐÁNH GIÁ (PASS / FAIL) -->
+    <!-- COMPLETE TEST BATCH & VERDICT MODAL (PASS / FAIL) -->
     <dialog class="modal" :class="{ 'modal-open': completeModalVisible }">
       <div class="modal-box w-11/12 max-w-2xl border border-base-content/10 bg-base-100 p-5 space-y-4">
         <div class="flex items-center justify-between pb-2 border-b border-base-content/10">
           <h3 class="font-bold text-base flex items-center gap-2">
             <CheckCircle2 class="w-5 h-5 text-success" />
-            Hoàn Thành Gateway Test Batch: {{ activeBatchDisplayName }}
+            Complete Gateway Test Batch: {{ activeBatchDisplayName }}
           </h3>
           <button class="btn btn-ghost btn-xs btn-circle" @click="completeModalVisible = false">
             <X class="w-4 h-4" />
@@ -394,24 +394,24 @@
         <div class="space-y-3 text-xs">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-base-200/50 p-3 rounded-lg font-mono">
             <div>
-              <span class="text-base-content/60 block">Tổng Gateway:</span>
+              <span class="text-base-content/60 block">Total Gateways:</span>
               <span class="font-bold text-primary">{{ selectedGateways.length }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Đạt (PASS):</span>
+              <span class="text-base-content/60 block">Passed (PASS):</span>
               <span class="font-bold text-success">{{ passCount }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Không Đạt (FAIL):</span>
+              <span class="text-base-content/60 block">Failed (FAIL):</span>
               <span class="font-bold text-error">{{ failCount }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Thời Gian Treo:</span>
+              <span class="text-base-content/60 block">Hold Duration:</span>
               <span class="font-bold">{{ formattedElapsed }}</span>
             </div>
           </div>
 
-          <!-- Yêu cầu gõ OK để xác nhận -->
+          <!-- Type OK to confirm -->
           <div class="form-control space-y-1">
             <label class="label py-0.5">
               <span class="label-text text-xs font-semibold">
@@ -429,7 +429,7 @@
 
         <div class="modal-action border-t border-base-content/10 pt-3">
           <button type="button" class="btn btn-sm btn-ghost" @click="completeModalVisible = false">
-            Hủy Bỏ
+            Cancel
           </button>
           <button
             type="button"
@@ -438,7 +438,7 @@
             @click="confirmCompleteBatch"
           >
             <Check class="w-4 h-4" />
-            Xác Nhận Hoàn Thành
+            Confirm Hoàn Thành
           </button>
         </div>
       </div>
@@ -706,7 +706,7 @@ async function pollGatewayUplinks() {
     if (!isTesting.value) {
       stopPolling();
       await loadRunningBatches().catch(() => {});
-      if (testFinished.value) cyberToast.info('Batch đã hoàn tất. Xác nhận kết quả để kết thúc phiên test.');
+      if (testFinished.value) cyberToast.info('Batch đã hoàn tất. Confirm kết quả để kết thúc phiên test.');
     }
   } catch (err: any) {
     console.warn('Không thể cập nhật trạng thái Gateway Test Batch:', err);
@@ -811,7 +811,7 @@ async function onSelectRunningBatch(batchId: string) {
   try {
     const res: any = await httpClient.get(`/plugins/testing/gateway-test-batches/${batchId}`);
     const batch = res?.data;
-    if (!batch) throw new Error('Không tìm thấy batch.');
+    if (!batch) throw new Error('No  batch.');
     activeBatchId.value = batchId;
     selectedSoNumber.value = batch.so_number || '';
     filterItemCode.value = batch.item_code || '';
