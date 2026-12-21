@@ -222,7 +222,7 @@
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-base-content flex items-center gap-1.5">
                 <Layers class="w-3.5 h-3.5 text-primary" />
-                1. DEVICE REGISTER TEST BATCH ({{ availableDevicesDisplayCount }})
+                DEVICE REGISTER TEST BATCH
               </span>
               <span v-if="loadingDevices" class="loading loading-spinner loading-xs text-primary"></span>
             </div>
@@ -288,7 +288,7 @@
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wide text-primary flex items-center gap-1.5">
                 <Cpu class="w-3.5 h-3.5 text-primary" />
-                2. DEVICE IN TESTING ({{ selectedDevices.length }}/{{ maxAllowedDevices }})
+                DEVICE IN TESTING
               </span>
               <span
                 v-if="selectedDevices.length >= maxAllowedDevices"
