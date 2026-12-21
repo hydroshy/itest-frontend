@@ -1,8 +1,8 @@
 <template>
   <header class="navbar relative shrink-0 h-16 min-h-[4rem] bg-[var(--owl-bg-surface)] backdrop-blur-xl border-b border-[var(--owl-border)] px-4 sm:px-6 justify-between z-40 transition-colors duration-250">
-    <!-- Left: Brand / Logo when standalone, or Page Title (bỏ tiêu đề Bảng điều khiển khi ở dashboard) -->
+    <!-- Left: Brand / Logo when standalone, or Page Title (hide the title on the Dashboard) -->
     <div class="flex items-center gap-3 sm:gap-4 shrink-0">
-      <!-- Khi KHÔNG có Sidebar (ví dụ ở trang /menu launcher hoặc standalone view): Hiển thị Logo iTest 2.0 hoặc nút Back -->
+      <!-- When no Sidebar (e.g. /menu launcher or standalone view): show Logo iTest 2.0 hoặc Back button -->
       <button
         v-if="!showSidebar"
         type="button"
@@ -24,7 +24,7 @@
         />
       </button>
 
-      <!-- Breadcrumb / Page Title: Bỏ tiêu đề khi ở trang /dashboard và /menu -->
+      <!-- Breadcrumb / Page Title: Hide the title on /dashboard and /menu -->
       <div v-if="currentRouteTitle && route.path !== '/menu' && route.path !== '/dashboard'" class="flex items-center gap-2">
         <span class="text-sm sm:text-base font-bold text-[var(--owl-text-primary)] tracking-wide font-display">{{ currentRouteTitle }}</span>
         <div class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
@@ -67,7 +67,7 @@
           >
             <!-- Header info in dropdown -->
             <li class="menu-title px-3 py-2 border-b border-[var(--owl-border-light)] mb-1">
-              <span class="text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Tài khoản cá nhân</span>
+              <span class="text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Personal Account</span>
               <span class="text-xs text-[var(--owl-text-primary)] font-semibold mt-0.5 truncate">{{ authStore.user?.email || authStore.user?.username }}</span>
             </li>
 
@@ -78,7 +78,7 @@
                 @click="handleCommand('dashboard')"
               >
                 <CyberIcon name="dashboard" :size="16" color="#2563eb" />
-                <span class="flex-1">Bảng điều khiển</span>
+                <span class="flex-1">Dashboard</span>
               </a>
             </li>
 
@@ -88,7 +88,7 @@
                 @click="handleCommand('profile')"
               >
                 <CyberIcon name="users" :size="16" color="#2563eb" />
-                <span class="flex-1">Hồ sơ người dùng</span>
+                <span class="flex-1">User Profile</span>
               </a>
             </li>
 
@@ -103,7 +103,7 @@
                   class="text-sm w-4 text-center transition-transform"
                   :class="isDark ? 'text-amber-400' : 'text-blue-600 dark:text-blue-400'"
                 />
-                <span class="flex-1">Giao diện: {{ isDark ? 'Tối' : 'Sáng' }}</span>
+                <span class="flex-1">Theme: {{ isDark ? 'Dark' : 'Light' }}</span>
                 <span
                   class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border"
                   :class="isDark ? 'border-amber-500/30 text-amber-400 bg-amber-500/10' : 'border-blue-500/30 text-blue-600 bg-blue-500/10'"
@@ -121,7 +121,7 @@
                 @click="handleCommand('logout')"
               >
                 <font-awesome-icon :icon="['fas', 'arrow-right-from-bracket']" class="text-sm w-4 text-center" />
-                <span class="flex-1">Đăng xuất</span>
+                <span class="flex-1">Sign Out</span>
               </a>
             </li>
           </ul>
@@ -173,9 +173,9 @@ onBeforeUnmount(() => {
 
 const buttonTitle = computed(() => {
   if (route.path === '/dashboard' || props.showSidebar) {
-    return props.isCollapse ? 'Mở rộng sidebar' : 'Thu gọn sidebar';
+    return props.isCollapse ? 'Expand sidebar' : 'Collapse sidebar';
   }
-  return 'Quay về Menu Ứng dụng';
+  return 'Back to Application Menu';
 });
 
 function handleBrandClick() {

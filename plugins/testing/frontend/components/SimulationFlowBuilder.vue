@@ -13,13 +13,13 @@
               <span class="badge badge-sm badge-primary font-mono font-bold">{{ blocks.length }} BLOCKS</span>
               <span class="badge badge-sm badge-outline font-mono">
                 <Clock class="w-3 h-3 mr-1" />
-                Tổng Thời Lượng: {{ totalDurationSeconds }}s ({{ (totalDurationSeconds / 60).toFixed(1) }} phút)
+                Total Duration: {{ totalDurationSeconds }}s ({{ (totalDurationSeconds / 60).toFixed(1) }} min)
               </span>
               <span v-if="hasReferenceDevice" class="badge badge-sm badge-warning font-mono font-bold">
-                CÓ THIẾT BỊ CHUẨN (REF)
+                HAS REFERENCE DEVICE (REF)
               </span>
               <span v-if="hasMeasurementWindow" class="badge badge-sm badge-info font-mono font-bold">
-                CÓ MEASUREMENT WINDOW
+                HAS MEASUREMENT WINDOW
               </span>
             </div>
           </div>
@@ -33,7 +33,7 @@
               class="btn btn-xs join-item font-bold gap-1 transition-all"
               :class="viewMode === 'node-red' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70'"
               @click="viewMode = 'node-red'"
-              title="Giao diện dạng khối nối Node-RED trực quan"
+              title="Visual Node-RED style block canvas"
             >
               <span>🔗 Node Canvas</span>
             </button>
@@ -42,7 +42,7 @@
               class="btn btn-xs join-item font-bold gap-1 transition-all"
               :class="viewMode === 'classic' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70'"
               @click="viewMode = 'classic'"
-              title="Giao diện danh sách tuần tự truyền thống"
+              title="Traditional sequential list view"
             >
               <span>📋 Classic List</span>
             </button>
@@ -53,17 +53,17 @@
             type="button"
             class="btn btn-sm btn-ghost text-error"
             @click="clearAllBlocks"
-            title="Xóa hết các blocks"
+            title="Clear all blocks"
           >
             <Trash2 class="w-3.5 h-3.5 mr-1" />
-            Xóa Hết
+            Clear All
           </button>
 
           <button
             type="button"
             class="btn btn-sm btn-ghost gap-1 font-mono text-xs"
             @click="showJsonModal = true"
-            title="Xem và chỉnh sửa cấu hình dạng JSON thô"
+            title="View and edit raw JSON configuration"
           >
             <Code class="w-3.5 h-3.5" />
             <span>JSON</span>
@@ -73,15 +73,15 @@
           <div class="dropdown dropdown-end">
             <label tabindex="0" role="button" class="btn btn-sm btn-primary gap-1.5">
               <Plus class="w-4 h-4" />
-              <span>Thêm Function Block</span>
+              <span>Add Function Block</span>
             </label>
             <ul tabindex="0" class="dropdown-content z-[10] menu p-2 shadow-lg bg-base-100 rounded-box w-64 border border-base-300 text-xs space-y-1">
-              <li class="menu-title text-[10px] uppercase font-bold text-primary">Điều Khiển &amp; Thời Gian</li>
+              <li class="menu-title text-[10px] uppercase font-bold text-primary">Control &amp; Timing</li>
               <li><a @click="addBlock('downlink')">📡 Downlink</a></li>
               <li><a @click="addBlock('clear_downlink')">🧹 Clear Downlink</a></li>
               <li><a @click="addBlock('delay')">⏱️ Delay</a></li>
               <li><a @click="addBlock('wait_until_offset')">🎯 Wait Until Offset</a></li>
-              <li class="menu-title text-[10px] uppercase font-bold text-primary mt-1">Đo Lường &amp; Hiệu Chuẩn</li>
+              <li class="menu-title text-[10px] uppercase font-bold text-primary mt-1">Measurement &amp; Calibration</li>
               <li><a @click="addBlock('start_measurement')">🟢 Start Measurement</a></li>
               <li><a @click="addBlock('stop_measurement')">🔴 Stop Measurement</a></li>
               <li><a @click="addBlock('average')">📊 Average</a></li>
@@ -102,21 +102,21 @@
         <Layers class="w-6 h-6" />
       </div>
       <div>
-        <h4 class="font-bold text-sm text-base-content">Chưa có Function Block nào</h4>
+        <h4 class="font-bold text-sm text-base-content">No Function Blocks yet</h4>
       </div>
       <div class="flex items-center justify-center pt-1">
         <div class="dropdown dropdown-top dropdown-center">
           <label tabindex="0" role="button" class="btn btn-sm btn-primary gap-1.5">
             <Plus class="w-4 h-4" />
-            <span>Thêm Function Block</span>
+            <span>Add Function Block</span>
           </label>
           <ul tabindex="0" class="dropdown-content z-[10] menu p-2 shadow-lg bg-base-100 rounded-box w-64 border border-base-300 text-xs space-y-1">
-            <li class="menu-title text-[10px] uppercase font-bold text-primary">Điều Khiển &amp; Thời Gian</li>
+            <li class="menu-title text-[10px] uppercase font-bold text-primary">Control &amp; Timing</li>
             <li><a @click="addBlock('downlink')">📡 Downlink</a></li>
             <li><a @click="addBlock('clear_downlink')">🧹 Clear Downlink</a></li>
             <li><a @click="addBlock('delay')">⏱️ Delay</a></li>
             <li><a @click="addBlock('wait_until_offset')">🎯 Wait Until Offset</a></li>
-            <li class="menu-title text-[10px] uppercase font-bold text-primary mt-1">Đo Lường &amp; Hiệu Chuẩn</li>
+            <li class="menu-title text-[10px] uppercase font-bold text-primary mt-1">Measurement &amp; Calibration</li>
             <li><a @click="addBlock('start_measurement')">🟢 Start Measurement</a></li>
             <li><a @click="addBlock('stop_measurement')">🔴 Stop Measurement</a></li>
             <li><a @click="addBlock('average')">📊 Average</a></li>
@@ -135,7 +135,7 @@
       <!-- Top Pipeline Quick-Navigator Bar -->
       <div class="bg-base-200/90 border-b border-base-content/10 px-4 py-2.5 flex items-center justify-between gap-3 overflow-x-auto select-none">
         <div class="flex items-center gap-2 text-xs font-semibold shrink-0">
-          <span class="text-base-content/60">Giai đoạn thực thi ({{ timelineSegments.filter(s => s.type === 'column').length }} Cột, {{ blocks.length }} bước):</span>
+          <span class="text-base-content/60">Execution stages ({{ timelineSegments.filter(s => s.type === 'column').length }} columns, {{ blocks.length }} steps):</span>
           <div class="flex items-center gap-1.5 flex-wrap">
             <template v-for="(seg, idx) in timelineSegments" :key="idx">
               <!-- Stage Column Tag -->
@@ -143,7 +143,7 @@
                 v-if="seg.type === 'column'"
                 class="badge badge-sm badge-outline font-mono font-bold text-primary border-primary/40 px-2 py-0.5 flex items-center gap-1"
               >
-                <span>Cột {{ seg.stageIndex }}</span>
+                <span>Column {{ seg.stageIndex }}</span>
                 <span class="badge badge-xs badge-primary text-[9px]">{{ seg.items.length }} func</span>
               </span>
 
@@ -161,7 +161,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0 text-xs font-mono text-base-content/60">
-          <span>Tổng: {{ (totalDurationSeconds / 60).toFixed(1) }} phút</span>
+          <span>Total: {{ (totalDurationSeconds / 60).toFixed(1) }} min</span>
         </div>
       </div>
 
@@ -260,7 +260,7 @@
           <!-- Canvas Columns & Delay Transitions -->
           <div class="flex items-start gap-4 min-w-max py-2 px-1">
             <template v-for="(seg, segIdx) in timelineSegments" :key="segIdx">
-              <!-- CASE 1: Stage Column (Các function thực thi cùng thời điểm) -->
+              <!-- CASE 1: Stage Column (functions executing at the same time) -->
               <div
                 v-if="seg.type === 'column'"
                 class="stage-column flex flex-col bg-base-200/60 border border-base-content/10 rounded-2xl p-3 w-[220px] shrink-0 shadow-sm transition-all"
@@ -271,7 +271,7 @@
                     <span class="w-6 h-6 rounded-lg bg-primary/10 text-primary font-bold font-mono text-xs flex items-center justify-center">
                       C{{ seg.stageIndex }}
                     </span>
-                    <span class="text-xs font-bold text-base-content">Giai Đoạn {{ seg.stageIndex }}</span>
+                    <span class="text-xs font-bold text-base-content">Stage {{ seg.stageIndex }}</span>
                   </div>
                   <span class="badge badge-xs font-mono font-bold text-[10px] badge-neutral">
                     {{ seg.timeLabel }}
@@ -301,7 +301,7 @@
                         type="button"
                         class="btn btn-ghost btn-xs btn-circle opacity-0 group-hover:opacity-100 text-error hover:bg-error/15 h-5 w-5 min-h-0"
                         @click.stop="removeBlock(item.originalIndex)"
-                        title="Xóa node này"
+                        title="Delete this node"
                       >
                         ✕
                       </button>
@@ -334,15 +334,15 @@
                   </div>
                 </div>
 
-                <!-- Add Function Directly into this Column (Chèn tại thời điểm này) -->
+                <!-- Add Function Directly into this Column -->
                 <div class="mt-3 pt-2 border-t border-dashed border-base-content/10">
                   <button type="button" class="btn btn-xs btn-outline btn-primary w-full border-dashed rounded-lg gap-1 font-semibold text-[11px]" @click="openColumnMenu($event, seg.items[seg.items.length - 1].originalIndex + 1)">
-                    <span>+ Thêm tại cột này</span>
+                    <span>+ Add to this column</span>
                   </button>
                 </div>
               </div>
 
-              <!-- CASE 2: Delay Arrow Transition (Mũi tên Delay nối 2 cột) -->
+              <!-- CASE 2: Delay Arrow Transition (delay arrow between two columns) -->
               <div
                 v-else-if="seg.type === 'delay'"
                 class="delay-arrow-connector flex flex-col items-center justify-center shrink-0 self-center px-1 group cursor-pointer"
@@ -354,7 +354,7 @@
                   :class="selectedNodeIndex === seg.originalIndex
                     ? 'badge-warning shadow-md ring-2 ring-warning/40 scale-105'
                     : 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'"
-                  title="Bấm để chỉnh thời gian delay"
+                  title="Click to edit delay time"
                 >
                   <span>⏱️</span>
                   <span>{{ seg.delaySeconds }}s</span>
@@ -362,7 +362,7 @@
                     type="button"
                     class="opacity-0 group-hover:opacity-100 ml-1 text-error hover:font-black text-xs"
                     @click.stop="removeBlock(seg.originalIndex)"
-                    title="Xóa delay này"
+                    title="Delete this delay"
                   >
                     ✕
                   </button>
@@ -380,17 +380,17 @@
               </div>
             </template>
 
-            <!-- Nút thêm Cột Mới (Tạo Delay mới để tách sang cột tiếp theo) -->
+            <!-- New Column button (creates a Delay to split into the next column) -->
             <div class="flex flex-col items-center justify-center self-center shrink-0 pl-2">
               <button
                 type="button"
                 class="btn btn-sm btn-circle btn-outline btn-warning border-dashed shadow-xs hover:scale-105"
                 @click="addBlock('delay')"
-                title="Thêm bước Delay để mở sang Cột thời điểm mới"
+                title="Add a Delay step to create a new time column"
               >
                 ⏱️+
               </button>
-              <span class="text-[10px] font-semibold text-warning mt-1">Tạo Cột Mới</span>
+              <span class="text-[10px] font-semibold text-warning mt-1">Create New Column</span>
             </div>
           </div>
         </div>
@@ -414,7 +414,7 @@
                 class="btn btn-xs btn-ghost btn-square"
                 :disabled="selectedNodeIndex === 0"
                 @click="moveBlockUp(selectedNodeIndex)"
-                title="Di chuyển sang trái / lên trước"
+                title="Move left / earlier"
               >
                 <ChevronUp class="w-4 h-4" />
               </button>
@@ -423,7 +423,7 @@
                 class="btn btn-xs btn-ghost btn-square"
                 :disabled="selectedNodeIndex === blocks.length - 1"
                 @click="moveBlockDown(selectedNodeIndex)"
-                title="Di chuyển sang phải / ra sau"
+                title="Move right / later"
               >
                 <ChevronDown class="w-4 h-4" />
               </button>
@@ -431,7 +431,7 @@
                 type="button"
                 class="btn btn-xs btn-ghost btn-square"
                 @click="duplicateBlock(selectedNodeIndex)"
-                title="Nhân bản node"
+                title="Duplicate node"
               >
                 <Copy class="w-3.5 h-3.5" />
               </button>
@@ -439,7 +439,7 @@
                 type="button"
                 class="btn btn-xs btn-ghost btn-square text-error"
                 @click="removeBlock(selectedNodeIndex)"
-                title="Xóa node"
+                title="Delete node"
               >
                 <Trash2 class="w-3.5 h-3.5" />
               </button>
@@ -451,7 +451,7 @@
             <!-- Target Device Selector -->
             <div v-if="hasDeviceTarget(blocks[selectedNodeIndex].functionType)">
               <div class="flex items-center justify-between py-1">
-                <label class="text-xs font-semibold">Thiết Bị Đích (Target Device):</label>
+                <label class="text-xs font-semibold">Target Device:</label>
                 <span
                   v-if="blocks[selectedNodeIndex].targetDevice"
                   class="badge badge-xs badge-info font-mono font-semibold"
@@ -464,13 +464,13 @@
                 class="select select-sm select-bordered w-full font-mono text-xs"
                 @change="onTargetSelectChange(blocks[selectedNodeIndex], ($event.target as HTMLSelectElement).value)"
               >
-                <optgroup label="Thiết Bị Cần Test (DUT)">
+                <optgroup label="Device Under Test (DUT)">
                   <option value="DUT">
-                    🎯 {{ props.dutName && props.dutName !== 'DUT' ? `${props.dutName} (DUT)` : 'DUT (Thiết Bị Cần Test)' }}
+                    🎯 {{ props.dutName && props.dutName !== 'DUT' ? `${props.dutName} (DUT)` : 'DUT (Device Under Test)' }}
                   </option>
                 </optgroup>
 
-                <optgroup v-if="availableRefDeviceNames.length > 0" label="Thiết Bị Tham Chiếu Đã Khai Báo (REF)">
+                <optgroup v-if="availableRefDeviceNames.length > 0" label="Declared Reference Device (REF)">
                   <option
                     v-for="refName in availableRefDeviceNames"
                     :key="refName"
@@ -479,8 +479,8 @@
                     ⭐ {{ refName }}
                   </option>
                 </optgroup>
-                <optgroup v-else label="Thiết Bị Mô Phỏng">
-                  <option value="SIMU">🤖 SIMU (Mô Phỏng Tự Do)</option>
+                <optgroup v-else label="Simulated Devices">
+                  <option value="SIMU">🤖 SIMU (Free Simulation)</option>
                 </optgroup>
               </select>
             </div>
@@ -500,14 +500,14 @@
                   />
                 </div>
                 <div>
-                  <label class="label py-1 text-xs font-semibold">Loại Downlink:</label>
+                  <label class="label py-1 text-xs font-semibold">Downlink Type:</label>
                   <select
                     v-model="blocks[selectedNodeIndex].confirmed"
                     class="select select-sm select-bordered w-full font-mono text-xs"
                     @change="emitUpdate"
                   >
-                    <option :value="false">Unconfirmed (Mặc định)</option>
-                    <option :value="true">Confirmed (Có ACK)</option>
+                    <option :value="false">Unconfirmed (Default)</option>
+                    <option :value="true">Confirmed (ACK)</option>
                   </select>
                 </div>
               </div>
@@ -527,7 +527,7 @@
             <!-- Delay Parameters -->
             <template v-else-if="blocks[selectedNodeIndex].functionType === 'delay'">
               <div>
-                <label class="label py-1 text-xs font-semibold">Thời Gian Chờ (Giây):</label>
+                <label class="label py-1 text-xs font-semibold">Delay (seconds):</label>
                 <div class="flex items-center gap-2">
                   <input
                     v-model.number="blocks[selectedNodeIndex].delaySeconds"
@@ -544,7 +544,7 @@
             <!-- Wait Until Offset -->
             <template v-else-if="blocks[selectedNodeIndex].functionType === 'wait_until_offset'">
               <div>
-                <label class="label py-1 text-xs font-semibold">Mốc Thời Gian Offset (Giây):</label>
+                <label class="label py-1 text-xs font-semibold">Offset Time (seconds):</label>
                 <div class="flex items-center gap-2">
                   <input
                     v-model.number="blocks[selectedNodeIndex].offsetSeconds"
@@ -561,7 +561,7 @@
             <!-- Measurement Window (Start/Stop) -->
             <template v-else-if="blocks[selectedNodeIndex].functionType === 'start_measurement' || blocks[selectedNodeIndex].functionType === 'stop_measurement'">
               <div>
-                <label class="label py-1 text-xs font-semibold">Mã Cửa Sổ Đo (Window ID):</label>
+                <label class="label py-1 text-xs font-semibold">Measurement Window ID:</label>
                 <input
                   v-model="blocks[selectedNodeIndex].windowId"
                   type="text"
@@ -572,31 +572,31 @@
               </div>
 
               <div v-if="blocks[selectedNodeIndex].functionType === 'start_measurement'">
-                <label class="label py-1 text-xs font-semibold">Trường Dữ Liệu Đo (FIELD_DATA):</label>
+                <label class="label py-1 text-xs font-semibold">FIELD_DATA to Measure:</label>
                 <input
                   v-model="blocks[selectedNodeIndex].metric"
                   type="text"
                   :list="`node-field-options-${blocks[selectedNodeIndex].id}`"
-                  placeholder="Chọn hoặc nhập FIELD_DATA"
+                  placeholder="Select or enter FIELD_DATA"
                   class="input input-sm input-bordered w-full font-mono"
                   @input="emitUpdate"
                 />
                 <datalist :id="`node-field-options-${blocks[selectedNodeIndex].id}`">
                   <option v-for="field in getFieldDataOptions(blocks[selectedNodeIndex].targetDevice)" :key="field.name" :value="field.name">{{ field.label }}</option>
                 </datalist>
-                <button v-if="getFieldDataOptions(blocks[selectedNodeIndex].targetDevice).length" type="button" class="btn btn-xs mt-1" @click="blocks[selectedNodeIndex].metric = getFieldDataOptions(blocks[selectedNodeIndex].targetDevice)[0].name; emitUpdate()">Lấy Field Data từ Decoder</button>
+                <button v-if="getFieldDataOptions(blocks[selectedNodeIndex].targetDevice).length" type="button" class="btn btn-xs mt-1" @click="blocks[selectedNodeIndex].metric = getFieldDataOptions(blocks[selectedNodeIndex].targetDevice)[0].name; emitUpdate()">Fetch Field Data from Decoder</button>
               </div>
             </template>
 
             <!-- Average Block -->
             <template v-else-if="blocks[selectedNodeIndex].functionType === 'average'">
               <div>
-                <label class="label py-1 text-xs font-semibold">Trường FIELD_DATA:</label>
+                <label class="label py-1 text-xs font-semibold">FIELD_DATA:</label>
                 <input
                   v-model="blocks[selectedNodeIndex].metric"
                   type="text"
                   :list="`node-field-options-${blocks[selectedNodeIndex].id}`"
-                  placeholder="Chọn hoặc nhập FIELD_DATA"
+                  placeholder="Select or enter FIELD_DATA"
                   class="input input-sm input-bordered w-full font-mono"
                   @input="emitUpdate"
                 />
@@ -605,7 +605,7 @@
                 </datalist>
               </div>
               <div>
-                <label class="label py-1 text-xs font-semibold">Biến Đầu Ra (Output Var):</label>
+                <label class="label py-1 text-xs font-semibold">Output Variable:</label>
                 <input
                   v-model="blocks[selectedNodeIndex].outputVar"
                   type="text"
@@ -618,11 +618,11 @@
 
             <!-- Description -->
             <div>
-              <label class="label py-1 text-xs font-semibold">Ghi Chú Bước Này:</label>
+              <label class="label py-1 text-xs font-semibold">Step Note:</label>
               <input
                 v-model="blocks[selectedNodeIndex].description"
                 type="text"
-                placeholder="Ghi chú bước thực thi..."
+                placeholder="Execution step note..."
                 class="input input-sm input-bordered w-full"
                 @input="emitUpdate"
               />
@@ -652,7 +652,7 @@
             @dragend="onDragEnd"
           >
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="cursor-grab active:cursor-grabbing p-1 -ml-1 text-base-content/40 hover:text-primary transition-colors" title="Kéo thả để di chuyển bước này">
+              <span class="cursor-grab active:cursor-grabbing p-1 -ml-1 text-base-content/40 hover:text-primary transition-colors" title="Drag to move this step">
                 <GripVertical class="w-4 h-4" />
               </span>
               <span class="badge badge-sm font-mono font-bold bg-base-300">
@@ -665,21 +665,21 @@
 
               <template v-if="block.targetDevice">
                 <span v-if="block.targetDevice === 'DUT'" class="badge badge-sm badge-accent font-mono font-semibold">
-                  🎯 DUT (Thiết Bị Cần Test)
+                  🎯 DUT (Device Under Test)
                 </span>
                 <span v-else-if="block.targetDevice === 'REF'" class="badge badge-sm badge-warning font-mono font-semibold">
-                  ⭐ REF (Thiết Bị Chuẩn)
+                  ⭐ REF (Reference Device)
                 </span>
                 <span v-else-if="block.targetDevice === 'SIMU'" class="badge badge-sm badge-info font-mono font-semibold">
-                  🤖 SIMU (Thiết Bị Mô Phỏng)
+                  🤖 SIMU (Simulated Device)
                 </span>
               </template>
 
               <span v-if="block.functionType === 'delay'" class="badge badge-sm badge-outline font-mono">
-                ⏱️ Chờ {{ block.delaySeconds || 0 }}s
+                ⏱️ Wait {{ block.delaySeconds || 0 }}s
               </span>
               <span v-else-if="block.functionType === 'wait_until_offset'" class="badge badge-sm badge-outline font-mono">
-                🎯 Mốc {{ block.offsetSeconds || 0 }}s
+                🎯 Offset {{ block.offsetSeconds || 0 }}s
               </span>
               <span v-else-if="block.windowId" class="badge badge-sm badge-ghost font-mono text-[10px]">
                 Window: {{ block.windowId }}<template v-if="block.metric"> ({{ block.metric }})</template>
@@ -693,7 +693,7 @@
                 class="btn btn-xs btn-ghost btn-square"
                 :disabled="index === 0"
                 @click="moveBlockUp(index)"
-                title="Di chuyển lên trên"
+                title="Move up"
               >
                 <ChevronUp class="w-4 h-4" />
               </button>
@@ -702,7 +702,7 @@
                 class="btn btn-xs btn-ghost btn-square"
                 :disabled="index === blocks.length - 1"
                 @click="moveBlockDown(index)"
-                title="Di chuyển xuống dưới"
+                title="Move down"
               >
                 <ChevronDown class="w-4 h-4" />
               </button>
@@ -710,7 +710,7 @@
                 type="button"
                 class="btn btn-xs btn-ghost btn-square"
                 @click="duplicateBlock(index)"
-                title="Nhân bản block"
+                title="Duplicate block"
               >
                 <Copy class="w-3.5 h-3.5" />
               </button>
@@ -718,7 +718,7 @@
                 type="button"
                 class="btn btn-xs btn-ghost btn-square text-error hover:bg-error/20"
                 @click="removeBlock(index)"
-                title="Xóa block này"
+                title="Delete this block"
               >
                 <Trash2 class="w-3.5 h-3.5" />
               </button>
@@ -727,23 +727,23 @@
 
           <!-- Block Form Fields -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <!-- 1. Chọn Function Type -->
+            <!-- 1. Select Function Type -->
             <div class="form-control md:col-span-4">
               <label class="label py-0.5">
-                <span class="label-text text-xs font-semibold text-base-content/80">Hàm Thực Thi (Function)</span>
+                <span class="label-text text-xs font-semibold text-base-content/80">Function</span>
               </label>
               <select
                 v-model="block.functionType"
                 class="select select-bordered select-sm w-full font-sans"
                 @change="onFunctionTypeChanged(block)"
               >
-                <optgroup label="Điều Khiển &amp; Thời Gian">
+                <optgroup label="Control &amp; Timing">
                   <option value="downlink">Downlink</option>
                   <option value="clear_downlink">Clear Downlink</option>
                   <option value="delay">Delay</option>
                   <option value="wait_until_offset">Wait Until Offset</option>
                 </optgroup>
-                <optgroup label="Đo Lường &amp; Hiệu Chuẩn">
+                <optgroup label="Measurement &amp; Calibration">
                   <option value="start_measurement">Start Measurement</option>
                   <option value="stop_measurement">Stop Measurement</option>
                   <option value="average">Average</option>
@@ -753,13 +753,13 @@
               </select>
             </div>
 
-            <!-- 2. Thiết bị nhận lệnh: Lựa chọn theo tên thiết bị hoặc tùy chỉnh -->
+            <!-- 2. Target device: select by name or enter custom -->
             <div
               v-if="hasDeviceTarget(block.functionType)"
               class="form-control md:col-span-4"
             >
               <label class="label py-0.5 flex items-center justify-between">
-                <span class="label-text text-xs font-semibold text-base-content/80">Tên Thiết Bị Nhận Lệnh</span>
+                <span class="label-text text-xs font-semibold text-base-content/80">Target Device Name</span>
                 <span
                   v-if="block.targetDevice && block.targetDevice !== 'DUT'"
                   class="badge badge-xs badge-info font-mono font-semibold"
@@ -773,13 +773,13 @@
                   class="select select-bordered select-sm w-full font-mono text-xs"
                   @change="(e) => onTargetSelectChange(block, (e.target as HTMLSelectElement).value)"
                 >
-                  <optgroup label="Thiết Bị Kiểm Tra (DUT)">
+                  <optgroup label="Device Under Test (DUT)">
                     <option value="DUT">
-                      🎯 {{ props.dutName && props.dutName !== 'DUT' ? `${props.dutName} (DUT)` : 'DUT (Thiết bị kiểm tra)' }}
+                      🎯 {{ props.dutName && props.dutName !== 'DUT' ? `${props.dutName} (DUT)` : 'DUT (Device Under Test)' }}
                     </option>
                   </optgroup>
 
-                  <optgroup v-if="availableRefDeviceNames.length > 0" label="Thiết Bị Tham Chiếu / Mô Phỏng (REF / SIMU)">
+                  <optgroup v-if="availableRefDeviceNames.length > 0" label="Reference / Simulated Device (REF / SIMU)">
                     <option
                       v-for="refName in availableRefDeviceNames"
                       :key="refName"
@@ -788,16 +788,16 @@
                       ⭐ {{ refName }}
                     </option>
                   </optgroup>
-                  <optgroup v-else label="Thiết Bị Mô Phỏng (SIMU)">
-                    <option value="SIMU">🤖 SIMU (Thiết bị mô phỏng)</option>
+                  <optgroup v-else label="Simulated Device (SIMU)">
+                    <option value="SIMU">🤖 SIMU (Simulated Device)</option>
                   </optgroup>
 
-                  <optgroup label="Tùy Chọn Khác">
-                    <option value="__CUSTOM__">✏️ Nhập tên thiết bị khác...</option>
+                  <optgroup label="Other Options">
+                    <option value="__CUSTOM__">✏️ Enter a different device name...</option>
                   </optgroup>
                 </select>
 
-                <!-- Input nhập text trực tiếp khi chọn Tùy Chọn Khác hoặc tên custom -->
+                <!-- Direct text input when Other Options or a custom name is selected -->
                 <div v-if="isCustomTarget(block.targetDevice)" class="join w-full">
                   <input
                     v-model="block.targetDevice"
@@ -809,7 +809,7 @@
                   <button
                     type="button"
                     class="btn btn-sm btn-ghost join-item text-xs text-base-content/60"
-                    title="Đặt lại về DUT"
+                    title="Reset to DUT"
                     @click="() => { block.targetDevice = 'DUT'; emitUpdate(); }"
                   >
                     DUT
@@ -818,12 +818,12 @@
               </div>
             </div>
 
-            <!-- 3. Form fields riêng cho từng loại Block -->
+            <!-- 3. Form fields specific to each block type -->
 
             <!-- BLOCK: DELAY -->
             <div v-if="block.functionType === 'delay'" class="form-control md:col-span-8">
               <label class="label py-0.5">
-                <span class="label-text text-xs font-semibold text-base-content/80">Thời Gian Chờ (Delay)</span>
+                <span class="label-text text-xs font-semibold text-base-content/80">Delay</span>
               </label>
               <div class="join w-full">
                 <input
@@ -835,11 +835,11 @@
                   placeholder=""
                   @input="emitUpdate"
                 />
-                <span class="join-item btn btn-sm btn-neutral no-animation text-xs">giây</span>
+                <span class="join-item btn btn-sm btn-neutral no-animation text-xs">sec</span>
               </div>
               <label class="label py-0.5">
                 <span class="label-text-alt text-[10px] text-base-content/60">
-                  Khoảng {{ ((block.delaySeconds || 0) / 60).toFixed(1) }} phút chờ ổn định.
+                  About {{ ((block.delaySeconds || 0) / 60).toFixed(1) }} min stabilization wait.
                 </span>
               </label>
             </div>
@@ -847,7 +847,7 @@
             <!-- BLOCK: WAIT_UNTIL_OFFSET -->
             <div v-if="block.functionType === 'wait_until_offset'" class="form-control md:col-span-8">
               <label class="label py-0.5">
-                <span class="label-text text-xs font-semibold text-base-content/80">Mốc Thời Gian Offset (Từ Bắt Đầu Simulation)</span>
+                <span class="label-text text-xs font-semibold text-base-content/80">Offset Time (From Simulation Start)</span>
               </label>
               <div class="join w-full">
                 <input
@@ -859,11 +859,11 @@
                   placeholder=""
                   @input="emitUpdate"
                 />
-                <span class="join-item btn btn-sm btn-neutral no-animation text-xs">giây</span>
+                <span class="join-item btn btn-sm btn-neutral no-animation text-xs">sec</span>
               </div>
               <label class="label py-0.5">
                 <span class="label-text-alt text-[10px] text-base-content/60">
-                  Đợi cho đến phút thứ {{ ((block.offsetSeconds || 0) / 60).toFixed(1) }} tính từ lúc bắt đầu simulation, loại trừ sai lệch do thời gian xử lý step.
+                  Wait until minute {{ ((block.offsetSeconds || 0) / 60).toFixed(1) }} from simulation start, excluding step-processing drift.
                 </span>
               </label>
             </div>
@@ -900,7 +900,7 @@
               <div class="form-control md:col-span-12">
                 <div class="flex items-center justify-between py-0.5">
                   <label class="label-text text-xs font-semibold text-base-content/80 flex items-center gap-1.5">
-                    <span>Downlink Payload (HEX hoặc Dynamic Variable)</span>
+                    <span>Downlink Payload (HEX or Dynamic Variable)</span>
                     <span
                       v-if="block.payloadHex && !isDynamicPayload(block.payloadHex)"
                       class="badge badge-xs font-mono"
@@ -916,7 +916,7 @@
                     </span>
                   </label>
                   <span class="text-[10px] text-base-content/50 font-mono">
-                    Hỗ trợ Hex hoặc biến: <code class="text-primary">&#123;&#123;calib_payload_hex&#125;&#125;</code>, <code class="text-primary">&#123;&#123;a&#125;&#125; &#123;&#123;b&#125;&#125;</code>
+                    Supports HEX or variables: <code class="text-primary">&#123;&#123;calib_payload_hex&#125;&#125;</code>, <code class="text-primary">&#123;&#123;a&#125;&#125; &#123;&#123;b&#125;&#125;</code>
                   </span>
                 </div>
                 <input
@@ -933,7 +933,7 @@
             <template v-if="block.functionType === 'start_measurement'">
               <div class="form-control md:col-span-4">
                 <label class="label py-0.5">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Mã Cửa Sổ (Window ID)</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Window ID</span>
                 </label>
                 <input
                   v-model="block.windowId"
@@ -945,7 +945,7 @@
               </div>
               <div class="form-control md:col-span-4">
                 <label class="label py-0.5 flex items-center justify-between">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Trường FIELD_DATA</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">FIELD_DATA</span>
                   <span v-if="getFieldDataOptions(block.targetDevice).length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
                     {{ getFieldDataOptions(block.targetDevice).length }} fields
                   </span>
@@ -976,9 +976,9 @@
             <template v-if="block.functionType === 'stop_measurement'">
               <div class="form-control md:col-span-8">
                 <label class="label py-0.5 flex items-center justify-between">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Mã Cửa Sổ Cần Đóng (Window ID)</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Window ID to Close</span>
                   <span v-if="availableMeasurementWindows.length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
-                    {{ availableMeasurementWindows.length }} cửa sổ mở
+                    {{ availableMeasurementWindows.length }} open windows
                   </span>
                 </label>
                 <div class="space-y-1">
@@ -988,15 +988,15 @@
                     class="select select-bordered select-sm w-full font-mono text-xs uppercase"
                     @change="(e) => { const v = (e.target as HTMLSelectElement).value; block.windowId = v === '__CUSTOM__' ? '' : v; emitUpdate(); }"
                   >
-                    <option value="" disabled>-- Chọn Cửa Sổ Cần Đóng --</option>
+                    <option value="" disabled>-- Select Window to Close --</option>
                     <option
                       v-for="win in availableMeasurementWindows"
                       :key="win.windowId"
                       :value="win.windowId"
                     >
-                      🪟 {{ win.windowId }} ({{ win.targetDevice }} · {{ win.metric || 'Đo lường' }})
+                      🪟 {{ win.windowId }} ({{ win.targetDevice }} · {{ win.metric || 'Measurement' }})
                     </option>
-                    <option value="__CUSTOM__">✏️ Nhập Window ID khác...</option>
+                    <option value="__CUSTOM__">✏️ Enter another Window ID...</option>
                   </select>
                   <input
                     v-if="availableMeasurementWindows.length === 0 || isCustomAverageWindow(block.windowId)"
@@ -1014,7 +1014,7 @@
             <template v-if="block.functionType === 'average'">
               <div class="form-control md:col-span-3">
                 <label class="label py-0.5">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Chế Độ Tính Average</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Average Mode</span>
                 </label>
                 <select
                   v-model="block.averageMode"
@@ -1022,20 +1022,20 @@
                   @change="emitUpdate"
                 >
                   <option value="MEASUREMENT_WINDOW">MEASUREMENT_WINDOW (Theo Window ID)</option>
-                  <option value="SAMPLE_COUNT">SAMPLE_COUNT (Theo N mẫu)</option>
-                  <option value="TIME_WINDOW">TIME_WINDOW (Theo khoảng giây)</option>
+                  <option value="SAMPLE_COUNT">SAMPLE_COUNT (By N samples)</option>
+                  <option value="TIME_WINDOW">TIME_WINDOW (By time interval)</option>
                 </select>
               </div>
 
-              <!-- Mode: MEASUREMENT_WINDOW -> Chọn Window ID & tự động lấy FIELD_DATA -->
+              <!-- Mode: MEASUREMENT_WINDOW -> select Window ID and auto-fetch FIELD_DATA -->
               <template v-if="block.averageMode === 'MEASUREMENT_WINDOW'">
                 <div class="form-control md:col-span-3">
                   <label class="label py-0.5 flex items-center justify-between">
-                    <span class="label-text text-xs font-semibold text-base-content/80">Cửa Sổ Đo Lường (Window ID)</span>
+                    <span class="label-text text-xs font-semibold text-base-content/80">Measurement Window ID</span>
                     <span v-if="availableMeasurementWindows.length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
-                      {{ availableMeasurementWindows.length }} cửa sổ
+                      {{ availableMeasurementWindows.length }} windows
                     </span>
-                    <span v-else class="badge badge-xs badge-warning text-[9px]">Chưa tạo cửa sổ</span>
+                    <span v-else class="badge badge-xs badge-warning text-[9px]">No windows created</span>
                   </label>
                   <div class="space-y-1">
                     <select
@@ -1044,15 +1044,15 @@
                       class="select select-bordered select-sm w-full font-mono text-xs uppercase"
                       @change="(e) => onSelectAverageWindow(block, (e.target as HTMLSelectElement).value)"
                     >
-                      <option value="" disabled>-- Chọn Cửa Sổ Đo Lường --</option>
+                      <option value="" disabled>-- Select Measurement Window --</option>
                       <option
                         v-for="win in availableMeasurementWindows"
                         :key="win.windowId"
                         :value="win.windowId"
                       >
-                        🪟 {{ win.windowId }} ({{ win.targetDevice }} · {{ win.metric || 'Chưa gắn FIELD_DATA' }})
+                        🪟 {{ win.windowId }} ({{ win.targetDevice }} · {{ win.metric || 'No FIELD_DATA' }})
                       </option>
-                      <option value="__CUSTOM__">✏️ Nhập Window ID khác...</option>
+                      <option value="__CUSTOM__">✏️ Enter another Window ID...</option>
                     </select>
                     <div v-if="availableMeasurementWindows.length === 0 || isCustomAverageWindow(block.windowId)" class="join w-full">
                       <input
@@ -1066,10 +1066,10 @@
                         v-if="availableMeasurementWindows.length > 0"
                         type="button"
                         class="btn btn-sm btn-ghost join-item text-xs"
-                        title="Quay lại danh sách chọn"
+                        title="Back to selection list"
                         @click="onSelectAverageWindow(block, availableMeasurementWindows[0]?.windowId || '')"
                       >
-                        Chọn
+                        Select
                       </button>
                     </div>
                   </div>
@@ -1077,22 +1077,22 @@
 
                 <div class="form-control md:col-span-3">
                   <label class="label py-0.5 flex items-center justify-between">
-                    <span class="label-text text-xs font-semibold text-base-content/80">Trường FIELD_DATA</span>
+                    <span class="label-text text-xs font-semibold text-base-content/80">FIELD_DATA</span>
                     <span
                       v-if="getLinkedWindow(block.windowId)?.metric && block.metric === getLinkedWindow(block.windowId)?.metric"
                       class="badge badge-xs badge-success font-mono text-[9px]"
-                      title="FIELD_DATA đã liên kết chính xác từ Cửa Sổ Đo Lường"
+                      title="FIELD_DATA linked from the Measurement Window"
                     >
-                      ✓ Từ {{ block.windowId }}
+                      ✓ From {{ block.windowId }}
                     </span>
                     <button
                       v-else-if="getLinkedWindow(block.windowId)?.metric"
                       type="button"
                       class="badge badge-xs badge-warning font-mono text-[9px] cursor-pointer hover:opacity-80"
-                      title="Nhấn để tự động điền FIELD_DATA từ Cửa Sổ Đo Lường này"
+                      title="Click to auto-fill FIELD_DATA from this Measurement Window"
                       @click="() => { block.metric = getLinkedWindow(block.windowId)?.metric || ''; emitUpdate(); }"
                     >
-                      ↺ Lấy {{ getLinkedWindow(block.windowId)?.metric }}
+                      ↺ Fetch {{ getLinkedWindow(block.windowId)?.metric }}
                     </button>
                     <span v-else-if="getFieldDataOptions(block.targetDevice).length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
                       {{ getFieldDataOptions(block.targetDevice).length }} fields
@@ -1124,7 +1124,7 @@
               <template v-else-if="block.averageMode === 'SAMPLE_COUNT'">
                 <div class="form-control md:col-span-3">
                   <label class="label py-0.5">
-                    <span class="label-text text-xs font-semibold text-base-content/80">Số Mẫu (N)</span>
+                    <span class="label-text text-xs font-semibold text-base-content/80">Sample Count (N)</span>
                   </label>
                   <input
                     v-model.number="block.sampleCount"
@@ -1138,7 +1138,7 @@
 
                 <div class="form-control md:col-span-3">
                   <label class="label py-0.5 flex items-center justify-between">
-                    <span class="label-text text-xs font-semibold text-base-content/80">Trường FIELD_DATA</span>
+                    <span class="label-text text-xs font-semibold text-base-content/80">FIELD_DATA</span>
                     <span v-if="getFieldDataOptions(block.targetDevice).length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
                       {{ getFieldDataOptions(block.targetDevice).length }} fields
                     </span>
@@ -1169,7 +1169,7 @@
               <template v-else>
                 <div class="form-control md:col-span-3">
                   <label class="label py-0.5">
-                    <span class="label-text text-xs font-semibold text-base-content/80">Khoảng Giây (Duration)</span>
+                    <span class="label-text text-xs font-semibold text-base-content/80">Duration (seconds)</span>
                   </label>
                   <input
                     v-model.number="block.delaySeconds"
@@ -1183,7 +1183,7 @@
 
                 <div class="form-control md:col-span-3">
                   <label class="label py-0.5 flex items-center justify-between">
-                    <span class="label-text text-xs font-semibold text-base-content/80">Trường FIELD_DATA</span>
+                    <span class="label-text text-xs font-semibold text-base-content/80">FIELD_DATA</span>
                     <span v-if="getFieldDataOptions(block.targetDevice).length > 0" class="badge badge-xs badge-info font-mono text-[9px]">
                       {{ getFieldDataOptions(block.targetDevice).length }} fields
                     </span>
@@ -1210,11 +1210,11 @@
                 </div>
               </template>
 
-              <!-- Biến Lưu Kết Quả Output -->
+              <!-- Output result variables -->
               <div class="form-control md:col-span-3">
                 <label class="label py-0.5 flex items-center justify-between">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Lưu Vào Biến Output</span>
-                  <span class="badge badge-xs badge-ghost text-[9px] font-mono">Dùng cho Linear</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Save to Output Variable</span>
+                  <span class="badge badge-xs badge-ghost text-[9px] font-mono">For Linear</span>
                 </label>
                 <input
                   v-model="block.outputVar"
@@ -1231,7 +1231,7 @@
               <div class="md:col-span-12 grid grid-cols-2 md:grid-cols-4 gap-2 p-2.5 bg-base-100 rounded-lg border border-base-300">
                 <div class="form-control">
                   <label class="label py-0.5">
-                    <span class="label-text text-[11px] font-semibold">Điểm 1 - Raw x1 (DUT/Biến)</span>
+                    <span class="label-text text-[11px] font-semibold">Point 1 - Raw x1 (DUT/Variable)</span>
                   </label>
                   <input
                     v-model="block.point1X"
@@ -1243,7 +1243,7 @@
                 </div>
                 <div class="form-control">
                   <label class="label py-0.5">
-                    <span class="label-text text-[11px] font-semibold">Điểm 1 - Chuẩn y1 (ppm)</span>
+                    <span class="label-text text-[11px] font-semibold">Point 1 - Reference y1 (ppm)</span>
                   </label>
                   <input
                     v-model.number="block.point1Y"
@@ -1256,7 +1256,7 @@
                 </div>
                 <div class="form-control">
                   <label class="label py-0.5">
-                    <span class="label-text text-[11px] font-semibold">Điểm 2 - Raw x2 (DUT/Biến)</span>
+                    <span class="label-text text-[11px] font-semibold">Point 2 - Raw x2 (DUT/Variable)</span>
                   </label>
                   <input
                     v-model="block.point2X"
@@ -1268,7 +1268,7 @@
                 </div>
                 <div class="form-control">
                   <label class="label py-0.5">
-                    <span class="label-text text-[11px] font-semibold">Điểm 2 - Chuẩn y2 (ppm)</span>
+                    <span class="label-text text-[11px] font-semibold">Point 2 - Reference y2 (ppm)</span>
                   </label>
                   <input
                     v-model.number="block.point2Y"
@@ -1281,7 +1281,7 @@
                 </div>
                 <div class="form-control col-span-2">
                   <label class="label py-0.5">
-                    <span class="label-text text-[11px] font-semibold">Biến Output Hệ Số a (Slope)</span>
+                    <span class="label-text text-[11px] font-semibold">Output Variable - Slope (a)</span>
                   </label>
                   <input
                     v-model="block.coeffAVar"
@@ -1293,7 +1293,7 @@
                 </div>
                 <div class="form-control col-span-2">
                   <label class="label py-0.5">
-                    <span class="label-text text-[11px] font-semibold">Biến Output Hệ Số b (Offset)</span>
+                    <span class="label-text text-[11px] font-semibold">Output Variable - Offset (b)</span>
                   </label>
                   <input
                     v-model="block.coeffBVar"
@@ -1310,20 +1310,20 @@
             <template v-if="block.functionType === 'convert_to_hex'">
               <div class="form-control md:col-span-4">
                 <label class="label py-0.5">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Biến Nguồn Đầu Vào</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Input Source Variable</span>
                 </label>
                 <input
                   v-model="block.sourceVar"
                   type="text"
                   class="input input-bordered input-sm w-full font-mono text-xs"
-                  placeholder="Ví dụ: a hoặc {{a}}"
+                  placeholder="e.g. a or {{a}}"
                   @input="emitUpdate"
                 />
               </div>
 
               <div class="form-control md:col-span-4">
                 <label class="label py-0.5">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Định Dạng Mã Hóa (Data Type)</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Data Type</span>
                 </label>
                 <select
                   v-model="block.dataType"
@@ -1345,35 +1345,35 @@
 
               <div class="form-control md:col-span-4">
                 <label class="label py-0.5">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Nguồn Traceability (Optional)</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Traceability Source (Optional)</span>
                 </label>
                 <input
                   v-model="block.sourceBlock"
                   type="text"
                   class="input input-bordered input-sm w-full font-mono text-xs"
-                  placeholder="Ví dụ: Block #1"
+                  placeholder="e.g. Block #1"
                   @input="emitUpdate"
                 />
               </div>
 
               <div class="form-control md:col-span-4">
                 <label class="label py-0.5">
-                  <span class="label-text text-xs font-semibold text-base-content/80">Lưu Vào Biến HEX Output</span>
+                  <span class="label-text text-xs font-semibold text-base-content/80">Save to HEX Output Variable</span>
                 </label>
                 <input
                   v-model="block.outputVar"
                   type="text"
                   class="input input-bordered input-sm w-full font-mono text-xs text-primary font-bold"
-                  placeholder="Ví dụ: x"
+                  placeholder="e.g. x"
                   @input="emitUpdate"
                 />
               </div>
             </template>
 
-            <!-- Description / Ghi chú chung cho block -->
+            <!-- Description / general block note -->
             <div class="form-control md:col-span-12">
               <label class="label py-0.5">
-                <span class="label-text text-[11px] text-base-content/60">Ghi Chú Bước</span>
+                <span class="label-text text-[11px] text-base-content/60">Step Note</span>
               </label>
               <input
                 v-model="block.description"
@@ -1387,20 +1387,20 @@
         </div>
       </div>
 
-      <!-- Nút Thêm Function Block luôn nằm ở dưới function block cuối cùng -->
+      <!-- Add Function Block button always sits below the last block -->
       <div class="flex items-center justify-center pt-2 pb-2">
         <div class="dropdown dropdown-top dropdown-center">
           <label tabindex="0" role="button" class="btn btn-sm btn-primary gap-1.5 shadow-md">
             <Plus class="w-4 h-4" />
-            <span>Thêm Function Block</span>
+            <span>Add Function Block</span>
           </label>
           <ul tabindex="0" class="dropdown-content z-[20] menu p-2 shadow-xl bg-base-100 rounded-box w-64 border border-base-300 text-xs space-y-1 mb-2">
-            <li class="menu-title text-[10px] uppercase font-bold text-primary">Điều Khiển &amp; Thời Gian</li>
+            <li class="menu-title text-[10px] uppercase font-bold text-primary">Control &amp; Timing</li>
             <li><a @click="addBlock('downlink')">📡 Downlink</a></li>
             <li><a @click="addBlock('clear_downlink')">🧹 Clear Downlink</a></li>
             <li><a @click="addBlock('delay')">⏱️ Delay</a></li>
             <li><a @click="addBlock('wait_until_offset')">🎯 Wait Until Offset</a></li>
-            <li class="menu-title text-[10px] uppercase font-bold text-primary mt-1">Đo Lường &amp; Hiệu Chuẩn</li>
+            <li class="menu-title text-[10px] uppercase font-bold text-primary mt-1">Measurement &amp; Calibration</li>
             <li><a @click="addBlock('start_measurement')">🟢 Start Measurement</a></li>
             <li><a @click="addBlock('stop_measurement')">🔴 Stop Measurement</a></li>
             <li><a @click="addBlock('average')">📊 Average</a></li>
@@ -1417,7 +1417,7 @@
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-base-content/10">
           <h3 class="font-bold text-sm flex items-center gap-2">
             <Code class="w-4 h-4 text-primary" />
-            Cấu Hình JSON Function Blocks
+            Configure Function Blocks JSON
           </h3>
           <button
             type="button"
@@ -1430,7 +1430,7 @@
 
         <div class="space-y-3">
           <p class="text-xs text-base-content/70">
-            Bạn có thể sao chép hoặc dán JSON các function blocks chuẩn để cấu hình nhanh:
+            Copy or paste standard Function Blocks JSON for quick setup:
           </p>
 
           <textarea
@@ -1447,7 +1447,7 @@
             @click="copyJsonToClipboard"
           >
             <Copy class="w-3.5 h-3.5 mr-1" />
-            Sao Chép JSON
+            Copy JSON
           </button>
 
           <div class="flex items-center gap-2">
@@ -1456,14 +1456,14 @@
               class="btn btn-sm btn-ghost"
               @click="showJsonModal = false"
             >
-              Hủy
+              Cancel
             </button>
             <button
               type="button"
               class="btn btn-sm btn-primary"
               @click="applyJsonInput"
             >
-              Áp Dụng JSON
+              Apply JSON
             </button>
           </div>
         </div>
@@ -1475,7 +1475,7 @@
   </div>
   <Teleport to="body">
     <ul v-if="columnMenu.open" ref="columnMenuRef" class="menu p-1.5 shadow-xl bg-base-100 rounded-xl w-52 border border-base-300 text-xs space-y-0.5" :style="{ position: 'fixed', left: `${columnMenu.left}px`, top: `${columnMenu.top}px`, zIndex: 10000 }" @keydown.esc="closeColumnMenu">
-      <li class="menu-title text-[9px] uppercase font-bold text-primary px-2 py-1">Thêm vào giai đoạn này</li>
+      <li class="menu-title text-[9px] uppercase font-bold text-primary px-2 py-1">Add to this stage</li>
       <li><a @click="addBlock('downlink', columnMenu.insertAtIndex); closeColumnMenu()">📡 Downlink</a></li>
       <li><a @click="addBlock('start_measurement', columnMenu.insertAtIndex); closeColumnMenu()">🟢 Start Measure</a></li>
       <li><a @click="addBlock('stop_measurement', columnMenu.insertAtIndex); closeColumnMenu()">🔴 Stop Measure</a></li>
@@ -1594,9 +1594,9 @@ interface DelayTransition {
 type TimelineSegment = StageItem | DelayTransition;
 
 /**
- * Phân chia toàn bộ luồng FlowBlock tuần tự thành các Cột thời điểm (Stage Columns),
- * các function cùng một thời điểm được gom chung vào 1 cột đứng.
- * Chỉ chuyển sang Cột mới khi gặp khối Delay hoặc Wait Until Offset.
+ * Split the sequential FlowBlock stream into Stage Columns,
+ * functions at the same time are grouped into one column.
+ * Move to a new column only on a Delay or Wait Until Offset block.
  */
 const timelineSegments = computed<TimelineSegment[]>(() => {
   const segments: TimelineSegment[] = [];
@@ -1710,7 +1710,7 @@ function onDrop(dropIndex: number, event: DragEvent) {
     blocks.value.splice(dropIndex, 0, item);
     selectedNodeIndex.value = dropIndex;
     emitUpdate();
-    cyberToast.info(`Đã di chuyển block #${sourceIndex + 1} tới vị trí #${dropIndex + 1}`);
+    cyberToast.info(`Moved block #${sourceIndex + 1} to position #${dropIndex + 1}`);
   }
   draggedIndex.value = null;
 }
@@ -1745,9 +1745,9 @@ function getFieldDataOptions(targetDevice?: string): Array<{ name: string; label
 
   // Standard RF/network telemetry fields always available
   const standardMetrics = [
-    { name: 'rssi', label: 'rssi (Chất lượng sóng RSSI dBm)' },
-    { name: 'snr', label: 'snr (Tỷ số tín hiệu / nhiễu SNR dB)' },
-    { name: 'fcnt', label: 'fcnt (Frame Counter / Bộ đếm gói)' },
+    { name: 'rssi', label: 'rssi (RSSI signal quality dBm)' },
+    { name: 'snr', label: 'snr (SNR signal-to-noise ratio dB)' },
+    { name: 'fcnt', label: 'fcnt (Frame Counter / packet counter)' },
   ];
 
   const merged = [...baseFields];
@@ -1826,9 +1826,9 @@ function formatTargetDevice(target?: string): string {
     return '';
   }
   if (t === 'SIMU') {
-    return 'Thiết Bị Mô Phỏng (SIMU)';
+    return 'Simulated Device (SIMU)';
   }
-  // Nếu target khớp với một tên trong danh sách tham chiếu
+  // If target matches a name in the reference list
   const found = availableRefDeviceNames.value.find((name) => name.toLowerCase() === t.toLowerCase());
   if (found) return found;
   return t;
@@ -1931,7 +1931,7 @@ function onSelectAverageWindow(block: FlowBlock, selectedWinId: string) {
     if (win.targetDevice) {
       block.targetDevice = win.targetDevice;
     }
-    cyberToast.success(`Đã lấy Cửa Sổ '${win.windowId}' với FIELD_DATA '${win.metric || 'fcnt'}' (${win.targetDevice})`);
+    cyberToast.success(`Loaded Window '${win.windowId}' with FIELD_DATA '${win.metric || 'fcnt'}' (${win.targetDevice})`);
   }
   emitUpdate();
 }
@@ -2094,7 +2094,7 @@ function onFunctionTypeChanged(block: FlowBlock) {
       block.windowId = lastWin.windowId;
       block.targetDevice = lastWin.targetDevice || 'DUT';
       block.metric = lastWin.metric || 'gas_raw';
-      cyberToast.info(`Hàm Average: Tự động nhận Cửa Sổ '${lastWin.windowId}' với FIELD_DATA '${block.metric}'`);
+      cyberToast.info(`Average function: auto-selected Window '${lastWin.windowId}' with FIELD_DATA '${block.metric}'`);
     } else {
       block.targetDevice = block.targetDevice || 'DUT';
       block.windowId = block.windowId || 'WINDOW_01';
@@ -2234,11 +2234,11 @@ function duplicateBlock(index: number) {
   const clone: FlowBlock = {
     ...JSON.parse(JSON.stringify(source)),
     id: `block-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-    description: source.description ? `${source.description} (Bản sao)` : '',
+    description: source.description ? `${source.description} (Copy)` : '',
   };
   blocks.value.splice(index + 1, 0, clone);
   emitUpdate();
-  cyberToast.info('Đã nhân bản block thành công');
+  cyberToast.info('Block duplicated');
 }
 
 function moveBlockUp(index: number) {
@@ -2264,7 +2264,7 @@ function moveBlockDown(index: number) {
 function clearAllBlocks() {
   blocks.value = [];
   emitUpdate();
-  cyberToast.info('Đã xóa toàn bộ function blocks');
+  cyberToast.info('All Function Blocks cleared');
 }
 
 // JSON Modal helpers
@@ -2276,7 +2276,7 @@ watch(showJsonModal, (open) => {
 
 function copyJsonToClipboard() {
   navigator.clipboard.writeText(rawJsonInput.value);
-  cyberToast.success('Đã sao chép JSON vào bộ nhớ đệm');
+  cyberToast.success('JSON copied to clipboard');
 }
 
 function applyJsonInput() {
@@ -2286,12 +2286,12 @@ function applyJsonInput() {
       blocks.value = parsed.map((b) => normalizeBlock(b));
       emitUpdate();
       showJsonModal.value = false;
-      cyberToast.success('Đã áp dụng cấu hình JSON vào Flow Blocks');
+      cyberToast.success('JSON configuration applied to Flow Blocks');
     } else {
-      cyberToast.error('Dữ liệu JSON phải là một mảng (array) các blocks');
+      cyberToast.error('JSON must be an array of blocks');
     }
   } catch {
-    cyberToast.error('Cấu trúc JSON không hợp lệ');
+    cyberToast.error('Invalid JSON structure');
   }
 }
 </script>
