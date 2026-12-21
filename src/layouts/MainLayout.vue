@@ -248,14 +248,44 @@ const filteredPluginMenus = computed(() => {
     children: rdChildren,
   });
 
+  // Gộp mọi menu con Testing còn sót lại thành đúng 2 mục theo vai trò.
+  // Link ?tab=... cũ vẫn mở được qua thanh điều hướng bên trong TestingView.
+  const canTesting = (permission: string) => authStore.isAdmin || authStore.hasPermission(permission);
+  list = list.filter((m: any) => {
+    const id = String(m.id || '').toLowerCase();
+    const path = String(m.path || '').toLowerCase();
+    return !(id.startsWith('testing:') || path.startsWith('/plugins/testing'));
+  });
+
+  if (canTesting('menu:testing-operation:view')) {
+    list.push({
+      id: 'testing:operation',
+      title: 'LoRaWAN Testing — Operation',
+      icon: 'boxes-stacked',
+      path: '/plugins/testing?tab=test-batch',
+      order: 17,
+    });
+  }
+  if (canTesting('menu:testing-dev:view')) {
+    list.push({
+      id: 'testing:dev',
+      title: 'LoRaWAN Testing — Dev',
+      icon: 'diagram-project',
+      path: '/plugins/testing?tab=list-preconfig',
+      order: 18,
+    });
+  }
+
   const hasPayloadMenu = list.some((m: any) => m.id === 'device-payload:main' || m.path === '/plugins/device-payload');
-  if (!hasPayloadMenu) {
+  if (!canTesting('menu:device-payload:view')) {
+    list = list.filter((m: any) => !(m.id === 'device-payload:main' || m.path === '/plugins/device-payload'));
+  } else if (!hasPayloadMenu) {
     list.push({
       id: 'device-payload:main',
       title: 'Device Payload',
       icon: 'desktop',
       path: '/plugins/device-payload',
-      order: 18,
+      order: 19,
     });
   } else {
     const dp = list.find((m: any) => m.id === 'device-payload:main' || m.path === '/plugins/device-payload');

@@ -31,9 +31,31 @@ defineEmits<{
   (e: 'contextmenu', ev: MouseEvent, card: any): void;
 }>();
 
+/** Acronym nghiệp vụ phải giữ hoa/kiểu viết chuẩn dù đi qua Title Case. */
+const ACRONYMS: Record<string, string> = {
+  lorawan: 'LoRaWAN',
+  chirpstack: 'ChirpStack',
+  so: 'SO',
+  rd: 'RD',
+  id: 'ID',
+  api: 'API',
+  iot: 'IoT',
+  fw: 'FW',
+  sf: 'SF',
+  fcnt: 'FCnt',
+  deveui: 'DevEUI',
+};
+
+function formatWord(word: string): string {
+  const canonical = ACRONYMS[word.toLowerCase()];
+  if (canonical) return canonical;
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
 /**
  * Format string: Capitalize first letter of each word (Title Case)
- * and normalize ALL-CAPS words (e.g. "DECODER" -> "Decoder", "SO TEST BATCH" -> "So Test Batch")
+ * and normalize ALL-CAPS words (e.g. "DECODER" -> "Decoder", "SO TEST BATCH" -> "SO Test Batch")
+ * protected acronyms keep their canonical casing (LoRaWAN, ChirpStack, ...).
  */
 function toTitleCase(str: string): string {
   if (!str) return '';
@@ -41,10 +63,7 @@ function toTitleCase(str: string): string {
     .toLowerCase()
     .split(' ')
     .filter(Boolean)
-    .map(word => {
-      // Keep special acronyms readable if needed, or capitalize first letter
-      return word.charAt(0).toUpperCase() + word.slice(1);
-    })
+    .map(formatWord)
     .join(' ');
 }
 
@@ -56,8 +75,11 @@ const formattedTitle = computed(() => {
   if (hasMultipleUpper) {
     return toTitleCase(raw);
   }
-  // Otherwise ensure at least first letter is capitalized
-  return raw.charAt(0).toUpperCase() + raw.slice(1);
+  // Otherwise ensure at least first letter is capitalized (acronyms keep canonical casing)
+  const words = raw.split(' ').filter(Boolean);
+  if (!words.length) return '';
+  words[0] = formatWord(words[0]);
+  return words.join(' ');
 });
 
 function resolveIcon(card: any): string {
