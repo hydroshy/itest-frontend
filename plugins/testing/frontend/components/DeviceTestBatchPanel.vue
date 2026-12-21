@@ -484,6 +484,28 @@
           </div>
         </div>
 
+        <!-- OK input field: empty placeholder, auto-uppercase on typing -->
+        <div class="bg-base-100 border border-base-300 rounded-lg p-3 mb-4">
+          <div class="text-xs font-semibold text-base-content mb-2 flex items-center justify-between">
+            <span>Confirm completion (type <strong class="text-primary font-mono text-sm">OK</strong> to enable the confirm button):</span>
+            <span v-if="confirmOkText.trim() === 'OK'" class="badge badge-success badge-sm font-bold gap-1">
+              <CheckCircle2 class="w-3 h-3" /> VALID
+            </span>
+            <span v-else class="text-[11px] text-warning font-medium">OK not entered correctly</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              :value="confirmOkText"
+              placeholder=""
+              autocomplete="off"
+              class="input input-bordered input-sm flex-1 font-mono font-bold tracking-widest text-base uppercase text-center"
+              style="text-transform: uppercase;"
+              @input="onConfirmOkInput"
+            />
+          </div>
+        </div>
+
         <!-- Footer Actions -->
         <div class="modal-action mt-0 pt-2 border-t border-base-300 flex items-center justify-end gap-2">
           <button
@@ -496,7 +518,7 @@
 
           <button
             class="btn btn-sm btn-success font-bold gap-1.5 px-4"
-            :disabled="completingBatch"
+            :disabled="confirmOkText.trim() !== 'OK' || completingBatch"
             @click="confirmCompleteBatch"
           >
             <CheckCircle2 class="w-4 h-4" />
@@ -627,6 +649,7 @@ const completingBatch = ref(false);
 const showCompleteModal = ref(false);
 const failClassifiedDevices = ref<any[]>([]);
 const passClassifiedDevices = ref<any[]>([]);
+const confirmOkText = ref('');
 
 // Test Execution State
 const isTesting = ref(false);
@@ -1971,6 +1994,7 @@ function openCompleteModal() {
 
   failClassifiedDevices.value = failList;
   passClassifiedDevices.value = passList;
+  confirmOkText.value = '';
   showCompleteModal.value = true;
 }
 
@@ -2002,12 +2026,23 @@ function moveAllToFail() {
   passClassifiedDevices.value = [];
 }
 
+function onConfirmOkInput(e: Event) {
+  const target = e.target as HTMLInputElement;
+  confirmOkText.value = (target.value || '').toUpperCase();
+  target.value = confirmOkText.value;
+}
+
 function closeCompleteModal() {
   if (completingBatch.value) return;
   showCompleteModal.value = false;
+  confirmOkText.value = '';
 }
 
 async function confirmCompleteBatch() {
+  if (confirmOkText.value.trim() !== 'OK') {
+    cyberToast.warning('Please enter exactly "OK" to confirm completion.');
+    return;
+  }
   const id = selectedBatchId.value;
   if (!id) return;
 
@@ -2046,7 +2081,8 @@ async function confirmCompleteBatch() {
     cyberToast.success('Test batch confirmation completed.');
 
     showCompleteModal.value = false;
-  
+    confirmOkText.value = '';
+
     resetBatchInterface();
     await loadRunningBatches();
     await loadSosWithBatches();
