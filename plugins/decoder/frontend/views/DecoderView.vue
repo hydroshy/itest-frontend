@@ -59,16 +59,6 @@
         <Link2 class="w-4 h-4" />
         MemMap Linking
       </button>
-      <button
-        role="tab"
-        type="button"
-        class="tab font-semibold transition-all flex items-center gap-2 rounded-lg"
-        :class="{ 'tab-active !bg-primary !text-primary-content shadow-sm': activeTab === 'sandbox' }"
-        @click="activeTab = 'sandbox'"
-      >
-        <Terminal class="w-4 h-4" />
-        Decoder Sandbox
-      </button>
     </div>
 
     <!-- TAB 1: Decoder Scripts -->
@@ -292,108 +282,6 @@
               </tr>
             </tbody>
           </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: Interactive Sandbox -->
-    <div v-else-if="activeTab === 'sandbox'" class="space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Configuration / Script column -->
-        <div class="lg:col-span-6 card bg-base-200/60 border border-base-content/10 shadow-sm p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-base-content/10 pb-3">
-            <span class="font-bold text-sm flex items-center gap-2 text-base-content">
-              <FileCode class="w-4 h-4 text-primary" />
-              LoRaWAN JavaScript Script
-            </span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" class="btn min-h-11" @click="loadSampleScript('daviteq')">WSLRW-DI FW 3</button>
-              <button
-                type="button"
-                class="btn btn-xs btn-outline"
-                @click="loadSampleScript('chirpstack_v4')"
-              >
-                ChirpStack v4 template
-              </button>
-              <button
-                type="button"
-                class="btn btn-xs btn-outline"
-                @click="loadSampleScript('ttn_v3')"
-              >
-                TTN v3 template
-              </button>
-            </div>
-          </div>
-
-          <!-- Script Textarea -->
-          <div class="form-control">
-            <textarea
-              v-model="sandboxForm.script"
-              rows="12"
-              class="textarea textarea-bordered bg-base-300 font-mono text-xs text-base-content leading-relaxed w-full focus:outline-none"
-              placeholder="// Enter decodeUplink(input) function..."
-            ></textarea>
-          </div>
-
-          <!-- Payload & Port Form -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="form-control sm:col-span-2">
-              <label class="label py-1"><span class="label-text text-xs font-medium">Sample HEX payload:</span></label>
-              <input
-                v-model="sandboxForm.payload"
-                type="text"
-                placeholder="09C4138805..."
-                class="input input-sm input-bordered bg-base-100 font-mono text-xs w-full"
-              />
-            </div>
-            <div class="form-control">
-              <label class="label py-1"><span class="label-text text-xs font-medium">fPort:</span></label>
-              <input
-                v-model.number="sandboxForm.fPort"
-                type="number"
-                min="1"
-                max="223"
-                class="input input-sm input-bordered bg-base-100 font-mono text-xs w-full"
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            class="btn btn-primary btn-sm w-full gap-2 mt-2"
-            :disabled="runningTest"
-            @click="runSandboxDecode"
-          >
-            <Play class="w-4 h-4" :class="{ 'animate-pulse': runningTest }" />
-            Decode Now (Execute Sandbox)
-          </button>
-        </div>
-
-        <!-- Result column -->
-        <div class="lg:col-span-6 card bg-base-200/50 border border-base-content/10 shadow-sm overflow-hidden">
-          <div class="p-3 border-b border-base-content/10 flex items-center justify-between text-xs font-semibold text-base-content">
-            <div class="flex items-center gap-2 font-mono text-cyan-400">
-              <Cpu class="w-4 h-4" />
-              <span>DECODE RESULT (TELEMETRY JSON)</span>
-            </div>
-            <span v-if="testResult" class="badge badge-success badge-sm font-mono text-success-content">
-              SUCCESS
-            </span>
-            <span v-else-if="testError" class="badge badge-error badge-sm font-mono text-error-content">
-              ERROR
-            </span>
-          </div>
-
-          <!-- Error Alert -->
-          <div v-if="testError" class="p-4 bg-error/10 border-b border-error/20 flex items-start gap-3 text-xs text-error">
-            <AlertCircle class="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <div class="font-mono">{{ testError }}</div>
-          </div>
-
-          <!-- Result Container -->
-          <div class="p-4 bg-base-300/80 font-mono text-xs overflow-x-auto min-h-[380px] max-h-[500px] overflow-y-auto">
-            <pre class="text-base-content"><code>{{ testResult ? JSON.stringify(testResult, null, 2) : '// Click "Decode Now" to see the parsed JSON result...' }}</code></pre>
-          </div>
         </div>
       </div>
     </div>
@@ -691,10 +579,10 @@ const route = useRoute();
 const router = useRouter();
 
 const isIsolatedView = computed(() => route.query.from === 'menu' || route.query.isolated === 'true');
-const activeTab = ref<'list' | 'memmap' | 'sandbox'>('list');
+const activeTab = ref<'list' | 'memmap'>('list');
 watch(() => route.query.tab, (value) => {
   const tab = value === 'memmaps' ? 'memmap' : value;
-  if (typeof tab === 'string' && ["list","memmap","sandbox"].includes(tab)) activeTab.value = tab as typeof activeTab.value;
+  if (typeof tab === 'string' && ["list","memmap"].includes(tab)) activeTab.value = tab as typeof activeTab.value;
 }, { immediate: true });
 const loading = ref(false);
 const scriptList = ref<any[]>([]);
@@ -906,13 +794,12 @@ async function confirmDelete(row: any) {
   }
 }
 
-// Sandbox test
+// Test decoder script via the result dialog (no separate sandbox tab)
 function testInSandbox(row: any) {
-  sandboxForm.script = row.script;
-  sandboxForm.payload = row.samplePayload || '09C4138805';
-  sandboxForm.fPort = row.sampleFport || 1;
-  activeTab.value = 'sandbox';
-  runSandboxDecode();
+  form.script = row.script || '';
+  form.samplePayload = row.samplePayload || '09C4138805';
+  form.sampleFport = row.sampleFport || 1;
+  void testCurrentFormScript();
 }
 
 async function loadDaviteqSample() {

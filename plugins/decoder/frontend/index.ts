@@ -28,15 +28,6 @@ export const decoderPlugin: FrontendPluginDefinition = {
         route: '/plugins/decoder?tab=memmaps',
         order: 2,
       },
-      {
-        id: 'decoder:sandbox',
-        title: 'Test Sandbox',
-        description: 'Test decoder script execution and JSON output',
-        icon: 'VideoPlay',
-        tab: 'sandbox',
-        route: '/plugins/decoder?tab=sandbox',
-        order: 3,
-      },
     ],
   },
 
@@ -71,12 +62,6 @@ export const decoderPlugin: FrontendPluginDefinition = {
           title: 'MEMMAP LOOKUP',
           icon: 'table-list',
           path: '/plugins/decoder?tab=memmaps',
-        },
-        {
-          id: 'decoder-menu-sandbox',
-          title: 'TEST SANDBOX',
-          icon: 'flask',
-          path: '/plugins/decoder?tab=sandbox',
         },
       ],
     });
