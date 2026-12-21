@@ -378,7 +378,6 @@ type NavItem = { key: string; label: string; tab: string; icon: any; action: () 
 
 const operationNav: NavItem[] = [
   { key: 'batch', label: 'Test Batch', tab: 'test-batch', icon: Boxes, action: () => selectTab('test-batch') },
-  { key: 'batch-list', label: 'Test Batch List', tab: 'list-test-batch', icon: ListFilter, action: () => selectTab('list-test-batch') },
   { key: 'device', label: 'Device Testing', tab: 'list-device-testing', icon: List, action: () => selectTab('list-device-testing') },
   { key: 'gateway', label: 'Gateway Testing', tab: 'list-gateway-testing', icon: Radio, action: () => selectTab('list-gateway-testing') },
   { key: 'gateway-batch', label: 'Gateway Test Batch', tab: 'gateway-test-batch', icon: Boxes, action: () => selectTab('gateway-test-batch') },
@@ -390,6 +389,7 @@ const devNav: NavItem[] = [
   { key: 'devices-sim', label: 'Device Simulation', tab: 'list-device-simulation', icon: Cpu, action: () => selectTab('list-device-simulation') },
   { key: 'auto-check', label: 'Simulation', tab: 'device-auto-check', icon: Activity, action: () => selectTab('device-auto-check') },
   { key: 'so-batch', label: 'SO Test Batch', tab: 'so-test-batch', icon: Layers, action: () => selectTab('so-test-batch') },
+  { key: 'batch-list', label: 'Test Batch List', tab: 'list-test-batch', icon: ListFilter, action: () => selectTab('list-test-batch') },
 ];
 
 const primaryNav = computed(() => (currentMode.value === 'dev' ? devNav : operationNav));
