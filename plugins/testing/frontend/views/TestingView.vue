@@ -354,14 +354,14 @@ function canUseMenu(permission: string): boolean {
   return authStore.isAdmin || authStore.hasPermission(permission);
 }
 const operationTabs = new Set([
-  'test-batch', 'device-test-batch', 'list-test-batch', 'so-test-batch', 'create-test-batch',
+  'test-batch', 'device-test-batch', 'create-test-batch',
   'list-device-testing', 'create-device-testing', 'list-gateway-testing', 'create-gateway-testing', 'gateway-test-batch', 'gateway-sessions',
 ]);
 
 const devTabs = new Set([
   'create-preconfig', 'list-preconfig', 'list-flow-simulation', 'device-simulation',
   'list-device-simulation', 'simulation-devices', 'simulation-flow', 'device-auto-check',
-  'so-test-batch',
+  'so-test-batch', 'list-test-batch',
 ]);
 
 /** RBAC: Operation = batch/device/gateway; Dev = preconfig/flow/simulation. */
@@ -389,7 +389,7 @@ const devNav: NavItem[] = [
   { key: 'devices-sim', label: 'Device Simulation', tab: 'list-device-simulation', icon: Cpu, action: () => selectTab('list-device-simulation') },
   { key: 'auto-check', label: 'Simulation', tab: 'device-auto-check', icon: Activity, action: () => selectTab('device-auto-check') },
   { key: 'so-batch', label: 'SO Test Batch', tab: 'so-test-batch', icon: Layers, action: () => selectTab('so-test-batch') },
-  { key: 'batch-list', label: 'Test Batch List', tab: 'list-test-batch', icon: ListFilter, action: () => selectTab('list-test-batch') },
+  { key: 'batch-list', label: 'List Test Batch', tab: 'list-test-batch', icon: ListFilter, action: () => selectTab('list-test-batch') },
 ];
 
 const primaryNav = computed(() => (currentMode.value === 'dev' ? devNav : operationNav));
