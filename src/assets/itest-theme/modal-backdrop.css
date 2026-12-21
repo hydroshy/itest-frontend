@@ -110,8 +110,9 @@ dialog[open] .modal-backdrop::before {
   background-size:
     min(1760px, 94vw) auto,
     128px 128px;
-  transform: none;
-  transform-origin: center center;
+  --tilt: perspective(700px) rotateX(32deg) scale(1.06);
+  transform: var(--tilt);
+  transform-origin: center 12vh;
   animation:
     asciiBackdropFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards,
     asciiBackdropFloat 48s cubic-bezier(0.45, 0, 0.55, 1) 0.5s infinite alternate;
@@ -135,11 +136,13 @@ dialog[open] .modal-backdrop::before {
   .modal.modal-open .modal-backdrop::before,
   .modal[open] .modal-backdrop::before,
   dialog[open] .modal-backdrop::before {
+    --tilt: perspective(300px) rotateX(72deg) scale(1.1);
+    transform-origin: center 10vh;
     background-position:
-      center 10vh,
+      center 18vh,
       center center;
     background-size:
-      min(1600px, 250vw) auto,
+      min(1200px, 150vw) auto,
       96px 96px;
   }
 }
@@ -198,22 +201,22 @@ dialog[open] .modal-backdrop::after {
 @keyframes asciiBackdropFadeIn {
   0% {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: var(--tilt) translateY(-20px);
   }
   100% {
     opacity: 0.55;
-    transform: translateY(0);
+    transform: var(--tilt);
   }
 }
 
 @keyframes asciiBackdropFadeOut {
   0% {
     opacity: 0.55;
-    transform: translateY(0);
+    transform: var(--tilt);
   }
   100% {
     opacity: 0;
-    transform: translateY(48px);
+    transform: var(--tilt) translateY(48px);
   }
 }
 
@@ -241,10 +244,10 @@ dialog[open] .modal-backdrop::after {
 /* Floating animation */
 @keyframes asciiBackdropFloat {
   0% {
-    transform: translateY(0);
+    transform: var(--tilt) translateY(0);
   }
   100% {
-    transform: translateY(-4px);
+    transform: var(--tilt) translateY(-4px);
   }
 }
 
