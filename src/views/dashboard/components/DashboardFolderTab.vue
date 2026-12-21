@@ -51,7 +51,7 @@
         <div class="flex items-center justify-between gap-3 px-4 py-3">
           <button
             type="button"
-            class="flex items-center gap-2 text-left text-sm font-bold font-display text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] rounded-lg"
+            class="folder-expand-btn bg-transparent flex items-center gap-2 text-left text-sm font-bold font-display text-[var(--owl-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] rounded-lg"
             :aria-expanded="expanded[folder.id] !== false"
             :aria-controls="`dash-folder-${folder.id}`"
             @click="toggle(folder.id)"
@@ -294,6 +294,11 @@ onMounted(async () => {
 
 /* Same global `dialog button[type=submit]` rule also hits the close button. */
 .folder-close-btn {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+.folder-expand-btn {
   background-color: transparent !important;
   border-color: transparent !important;
 }
