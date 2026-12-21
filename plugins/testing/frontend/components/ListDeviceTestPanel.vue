@@ -10,9 +10,9 @@
           </div>
           <div>
             <h3 class="font-bold text-base text-base-content flex items-center gap-2">
-              <span>Danh Sách Thiết Bị Test</span>
+              <span>Test Device List</span>
               <span class="badge badge-sm badge-primary font-mono text-[11px]">
-                {{ totalItems }} thiết bị
+                {{ totalItems }} devices
               </span>
             </h3>
           </div>
@@ -26,7 +26,7 @@
             <input
               v-model="searchTerm"
               type="text"
-              placeholder="Tìm Serial, DevEUI, Item..."
+              placeholder="Search Serial, DevEUI, Item..."
               class="input input-sm input-bordered bg-base-100 pl-8 w-full text-xs"
               @keyup.enter="loadDevices(1)"
             />
@@ -48,7 +48,7 @@
               @click="setFilterMode('mine')"
             >
               <User class="w-3 h-3" />
-              Của tôi
+              Mine
             </button>
             <button
               type="button"
@@ -57,7 +57,7 @@
               @click="setFilterMode('all')"
             >
               <Shield class="w-3 h-3" />
-              Tất cả (Admin)
+              All (Admin)
             </button>
           </div>
           <div v-else class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-base-100/50 border border-base-300 text-xs font-mono">
@@ -70,11 +70,11 @@
           <button
             class="btn btn-sm btn-outline border-base-300 gap-1.5"
             :disabled="loading"
-            title="Tải lại danh sách"
+            title="Reload list"
             @click="loadDevices(currentPage)"
           >
             <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-            <span class="hidden sm:inline text-xs">Làm mới</span>
+            <span class="hidden sm:inline text-xs">Refresh</span>
           </button>
 
           <!-- Create Device CTA Button -->
@@ -83,7 +83,7 @@
             @click="$emit('switch-tab', 'create-device-testing')"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span class="text-xs">Tạo Thiết Bị Mới</span>
+            <span class="text-xs">Create New Device</span>
           </button>
         </div>
       </div>
@@ -98,7 +98,7 @@
           class="absolute inset-0 bg-base-100/70 backdrop-blur-xs flex flex-col items-center justify-center z-20 gap-2"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="text-xs font-mono text-base-content/70">Đang tải danh sách thiết bị test...</span>
+          <span class="text-xs font-mono text-base-content/70">Loading test devices...</span>
         </div>
 
         <table class="table table-sm table-zebra w-full text-xs">
@@ -115,8 +115,8 @@
               <th class="text-center">Class</th>
               <th class="text-center">Region</th>
               <th>Created By</th>
-              <th class="text-center">Trạng Thái</th>
-              <th class="text-center w-24">Thao Tác</th>
+              <th class="text-center">Status</th>
+              <th class="text-center w-24">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -127,16 +127,16 @@
                   <div class="w-12 h-12 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/40 mb-1">
                     <Radio class="w-6 h-6" />
                   </div>
-                  <div class="font-semibold text-sm text-base-content">Chưa có thiết bị test nào</div>
+                  <div class="font-semibold text-sm text-base-content">No test devices yet</div>
                   <p class="text-xs text-base-content/50 text-center">
-                    Không tìm thấy thiết bị nào phù hợp với bộ lọc trong hệ thống.
+                    No devices match the current filters.
                   </p>
                   <button
                     class="btn btn-sm btn-primary mt-2 gap-1.5 shadow-sm"
                     @click="$emit('switch-tab', 'create-device-testing')"
                   >
                     <Plus class="w-4 h-4" />
-                    Tạo thiết bị test ngay
+                    Create test device now
                   </button>
                 </div>
               </td>
@@ -156,7 +156,7 @@
                   <button
                     v-if="dev.serialNumber"
                     class="btn btn-ghost btn-xs btn-circle opacity-0 group-hover:opacity-100 transition-opacity p-0 h-4 w-4 min-h-0"
-                    title="Sao chép Serial"
+                    title="Copy Serial"
                     @click="copyText(dev.serialNumber)"
                   >
                     <Copy class="w-3 h-3 text-base-content/60" />
@@ -195,7 +195,7 @@
                   <button
                     v-if="dev.devEui"
                     class="btn btn-ghost btn-xs btn-circle opacity-0 group-hover:opacity-100 transition-opacity p-0 h-4 w-4 min-h-0"
-                    title="Sao chép DevEUI"
+                    title="Copy DevEUI"
                     @click="copyText(dev.devEui)"
                   >
                     <Copy class="w-3 h-3 text-base-content/60" />
@@ -222,7 +222,7 @@
                   <button
                     v-if="dev.appKey"
                     class="btn btn-ghost btn-xs btn-circle p-0 h-4 w-4 min-h-0 text-base-content/40 hover:text-base-content"
-                    :title="revealedKeys[dev.id] ? 'Ẩn AppKey' : 'Hiện AppKey'"
+                    :title="revealedKeys[dev.id] ? 'Hide AppKey' : 'Show AppKey'"
                     @click="toggleKey(dev.id)"
                   >
                     <EyeOff v-if="revealedKeys[dev.id]" class="w-3 h-3" />
@@ -263,42 +263,42 @@
                 </div>
               </td>
 
-              <!-- Trạng thái tính toán từ ChirpStack API -->
+              <!-- Status computed from ChirpStack API -->
               <td class="text-center">
                 <span
                   v-if="dev.status === 'ONLINE' || dev.status === 'ACTIVE'"
                   class="badge badge-xs badge-success gap-1 text-[10px] py-1 px-1.5"
-                  :title="dev.lastSeenAt ? 'ChirpStack: Online (Gói tin gần nhất: ' + formatDate(dev.lastSeenAt) + ')' : 'ChirpStack: Online'"
+                  :title="dev.lastSeenAt ? 'ChirpStack: Online (Last seen: ' + formatDate(dev.lastSeenAt) + ')' : 'ChirpStack: Online'"
                 >
                   <Check class="w-2.5 h-2.5" /> Online
                 </span>
                 <span
                   v-else-if="dev.status === 'NEVER_SEEN'"
                   class="badge badge-xs badge-warning gap-1 text-[10px] py-1 px-1.5"
-                  title="ChirpStack: Thiết bị đã đăng ký nhưng chưa phát gói tin uplink nào"
+                  title="ChirpStack: Device is registered but has not sent any uplink"
                 >
-                  <Radio class="w-2.5 h-2.5" /> Chưa Uplink
+                  <Radio class="w-2.5 h-2.5" /> No Uplink
                 </span>
                 <span
                   v-else-if="dev.status === 'REGISTERED' || dev.status === 'SUCCESS_ATTACH_BATTERY'"
                   class="badge badge-xs badge-info gap-1 text-[10px] py-1 px-1.5"
-                  title="Đã đăng ký ChirpStack Network Server"
+                  title="Registered on ChirpStack Network Server"
                 >
-                  <Check class="w-2.5 h-2.5" /> Đã Đăng Ký
+                  <Check class="w-2.5 h-2.5" /> Registered
                 </span>
                 <span
                   v-else-if="dev.status === 'DISABLED'"
                   class="badge badge-xs badge-neutral gap-1 text-[10px] py-1 px-1.5"
-                  title="ChirpStack: Thiết bị đang bị vô hiệu hóa"
+                  title="ChirpStack: Device is disabled"
                 >
-                  <X class="w-2.5 h-2.5" /> Vô Hiệu
+                  <X class="w-2.5 h-2.5" /> Disabled
                 </span>
                 <span
                   v-else
                   class="badge badge-xs badge-error gap-1 text-[10px] py-1 px-1.5"
-                  :title="dev.message || 'Không tìm thấy trên Network Server'"
+                  :title="dev.message || 'Not found on Network Server'"
                 >
-                  <X class="w-2.5 h-2.5" /> {{ dev.status || 'Chưa ĐK' }}
+                  <X class="w-2.5 h-2.5" /> {{ dev.status || 'Not Registered' }}
                 </span>
               </td>
 
@@ -308,7 +308,7 @@
                   <!-- Quick inspect button -->
                   <button
                     class="btn btn-ghost btn-xs btn-square text-base-content/70 hover:text-primary"
-                    title="Xem chi tiết"
+                    title="View details"
                     @click="openDetailModal(dev)"
                   >
                     <Eye class="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@
                   <button
                     class="btn btn-ghost btn-xs btn-square text-base-content/50 hover:text-error hover:bg-error/10"
                     :disabled="!canDelete(dev)"
-                    :title="canDelete(dev) ? 'Xóa thiết bị (xóa cả trên ChirpStack)' : 'Chỉ người tạo hoặc Admin mới có quyền xóa'"
+                    :title="canDelete(dev) ? 'Delete device (also removes it from ChirpStack)' : 'Only the creator or an Admin can delete this device'"
                     @click="promptDelete(dev)"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -333,10 +333,10 @@
       <!-- Pagination Footer -->
       <div class="flex flex-wrap items-center justify-between gap-3 pt-3 mt-3 border-t border-base-300 text-xs">
         <div class="text-base-content/60 font-mono text-[11px]">
-          Hiển thị
+          Showing
           <span class="font-semibold text-base-content">{{ devices.length }}</span> /
-          <span class="font-semibold text-base-content">{{ totalItems }}</span> thiết bị
-          (Trang {{ currentPage }} / {{ totalPages || 1 }})
+          <span class="font-semibold text-base-content">{{ totalItems }}</span> devices
+          (Page {{ currentPage }} / {{ totalPages || 1 }})
         </div>
 
         <div class="join join-horizontal">
@@ -345,7 +345,7 @@
             :disabled="currentPage <= 1 || loading"
             @click="loadDevices(currentPage - 1)"
           >
-            « Trước
+            « Previous
           </button>
           <button
             class="btn btn-xs join-item font-mono font-bold"
@@ -357,7 +357,7 @@
             :disabled="currentPage >= totalPages || loading"
             @click="loadDevices(currentPage + 1)"
           >
-            Sau »
+            Next »
           </button>
         </div>
       </div>
@@ -373,10 +373,10 @@
             </div>
             <div>
               <h3 class="font-bold text-base text-base-content">
-                Chi Tiết Thiết Bị: {{ selectedDev.serialNumber || selectedDev.devEui }}
+                Device Details: {{ selectedDev.serialNumber || selectedDev.devEui }}
               </h3>
               <p class="text-xs text-base-content/60 font-mono">
-                Mã ĐK: {{ selectedDev.registrationCode || selectedDev.id }}
+                Registration Code: {{ selectedDev.registrationCode || selectedDev.id }}
               </p>
             </div>
           </div>
@@ -446,26 +446,26 @@
             <span>{{ selectedDev.networkServerName || 'Globiots ChirpStack Server' }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-base-content/60">Trạng Thái (Network Server):</span>
+            <span class="text-base-content/60">Status (Network Server):</span>
             <span class="font-bold text-emerald-400">{{ selectedDev.status || '—' }}</span>
           </div>
           <div v-if="selectedDev.lastSeenAt" class="flex justify-between">
-            <span class="text-base-content/60">Gói Tin Gần Nhất (Last Seen):</span>
+            <span class="text-base-content/60">Last Seen:</span>
             <span class="text-sky-400">{{ formatDate(selectedDev.lastSeenAt) }}</span>
           </div>
           <div v-if="selectedDev.message" class="flex justify-between">
-            <span class="text-base-content/60">Thông Điệp:</span>
+            <span class="text-base-content/60">Message:</span>
             <span class="text-base-content/80">{{ selectedDev.message }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-base-content/60">Thời Gian Đăng Ký:</span>
+            <span class="text-base-content/60">Registered At:</span>
             <span>{{ formatDate(selectedDev.createdAt) }}</span>
           </div>
         </div>
 
         <div class="modal-action">
           <button class="btn btn-sm btn-outline" @click="detailModalVisible = false">
-            Đóng
+            Close
           </button>
         </div>
       </div>
@@ -482,9 +482,9 @@
             <AlertTriangle class="w-5 h-5" />
           </div>
           <div>
-            <h3 class="font-bold text-base text-base-content">Xác Nhận Xóa Thiết Bị</h3>
+            <h3 class="font-bold text-base text-base-content">Delete Test Device</h3>
             <p class="text-xs text-base-content/70 mt-1">
-              Bạn có chắc chắn muốn xóa thiết bị kiểm thử này? Thiết bị sẽ bị xóa vĩnh viễn trên cả hệ thống và ChirpStack Network Server.
+              Are you sure you want to delete this test device? The device will be permanently removed from both the system and the ChirpStack Network Server.
             </p>
           </div>
         </div>
@@ -500,7 +500,7 @@
             <span class="text-sky-400">{{ devToDelete.devEui || '—' }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-base-content/60">Người Tạo:</span>
+            <span class="text-base-content/60">Creator:</span>
             <span>@{{ devToDelete.createdBy || 'tester' }}</span>
           </div>
         </div>
@@ -508,17 +508,17 @@
         <!-- Warning Callout -->
         <div class="alert alert-warning text-xs p-2.5 rounded-lg border-warning/30 flex items-start gap-2">
           <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5 text-warning" />
-          <span>Hành động này sẽ xóa dữ liệu trên hệ thống và đồng thời gửi yêu cầu hủy đăng ký DevEUI tương ứng trên ChirpStack.</span>
+          <span>This action will delete the data in the system and simultaneously send a request to deregister the corresponding DevEUI on ChirpStack.</span>
         </div>
 
         <div class="modal-action flex justify-end gap-2">
           <button class="btn btn-sm btn-ghost" :disabled="deleting" @click="deleteModalVisible = false">
-            Hủy Bỏ
+            Cancel
           </button>
           <button class="btn btn-sm btn-error gap-1.5 shadow-sm" :disabled="deleting" @click="confirmDelete">
             <span v-if="deleting" class="loading loading-spinner loading-xs"></span>
             <Trash2 v-else class="w-3.5 h-3.5" />
-            <span>Xác Nhận Xóa</span>
+            <span>Confirm Delete</span>
           </button>
         </div>
       </div>
@@ -645,9 +645,9 @@ function formatDate(dateStr?: string): string {
 async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    cyberToast.success('Đã sao chép: ' + text);
+    cyberToast.success('Copied: ' + text);
   } catch {
-    cyberToast.error('Không thể sao chép');
+    cyberToast.error('Could not copy');
   }
 }
 
@@ -705,7 +705,7 @@ async function loadDevices(page = 1) {
     }
   } catch (err: any) {
     console.error('[ListDeviceTestPanel] Error loading devices:', err);
-    cyberToast.error('Không thể tải danh sách thiết bị test: ' + (err.message || 'Lỗi mạng'));
+    cyberToast.error('Could not load test devices: ' + (err.message || 'Network error'));
     devices.value = [];
     totalItems.value = 0;
   } finally {
@@ -740,15 +740,15 @@ async function confirmDelete() {
     });
 
     if (res?.success) {
-      cyberToast.success(`Đã xóa thiết bị ${devToDelete.value.serialNumber || devToDelete.value.devEui} trên cả hệ thống và ChirpStack`);
+      cyberToast.success(`Deleted device ${devToDelete.value.serialNumber || devToDelete.value.devEui} from both the system and ChirpStack`);
       deleteModalVisible.value = false;
       devToDelete.value = null;
       await loadDevices(currentPage.value);
     } else {
-      cyberToast.error(res?.message || 'Xóa thiết bị thất bại');
+      cyberToast.error(res?.message || 'Failed to delete device');
     }
   } catch (err: any) {
-    cyberToast.error('Lỗi khi xóa thiết bị: ' + (err.response?.data?.message || err.message));
+    cyberToast.error('Error deleting device: ' + (err.response?.data?.message || err.message));
   } finally {
     deleting.value = false;
   }
