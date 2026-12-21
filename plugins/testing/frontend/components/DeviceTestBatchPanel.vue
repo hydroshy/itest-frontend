@@ -296,13 +296,6 @@
               >
                 MAX
               </span>
-              <span
-                v-if="isSharedReferenceDevice"
-                class="badge badge-xs badge-secondary font-mono font-bold"
-                title="This test run is configured to share one simulation device across all DUTs"
-              >
-                SHARED REF
-              </span>
             </div>
 
             <div class="flex items-center gap-2">
