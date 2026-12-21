@@ -8,10 +8,10 @@
         </div>
         <h2 class="text-xl md:text-2xl font-bold flex items-center gap-2.5 tracking-tight text-base-content mt-0.5">
           <Cpu class="w-6 h-6 text-primary" />
-          <span>Bộ Giải Mã LoRaWAN (Payload Decoder)</span>
+          <span>LoRaWAN Decoder (Payload Decoder)</span>
         </h2>
         <p class="subtitle text-xs text-base-content/70 mt-1">
-          Quản lý script JS giải mã payload chuẩn LoRaWAN, nhận diện tự động theo SKU &amp; LONG_FW từ MemMap.
+          Manage standard LoRaWAN payload decoder JS scripts, auto-detected by SKU &amp; LONG_FW from MemMap.
         </p>
       </div>
 
@@ -22,7 +22,7 @@
           @click="openCreateDialog"
         >
           <Plus class="w-4 h-4" />
-          Tạo Decoder Mới
+          Create New Decoder
         </button>
 
         <button
@@ -32,7 +32,7 @@
           @click="refreshData"
         >
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
-          Làm Mới
+          Refresh
         </button>
       </div>
     </header>
@@ -47,7 +47,7 @@
         @click="activeTab = 'list'"
       >
         <List class="w-4 h-4" />
-        Danh Sách Bộ Giải Mã
+        Decoder List
       </button>
       <button
         role="tab"
@@ -57,7 +57,7 @@
         @click="activeTab = 'memmap'"
       >
         <Link2 class="w-4 h-4" />
-        Khớp Nối Với MemMap
+        MemMap Linking
       </button>
       <button
         role="tab"
@@ -67,23 +67,23 @@
         @click="activeTab = 'sandbox'"
       >
         <Terminal class="w-4 h-4" />
-        Sandbox Thử Nghiệm Decode
+        Decoder Sandbox
       </button>
     </div>
 
-    <!-- TAB 1: Danh Sách Decoder Scripts -->
+    <!-- TAB 1: Decoder Scripts -->
     <div v-if="activeTab === 'list'" class="space-y-4">
       <!-- Filter Bar -->
       <div class="card bg-base-200/60 border border-base-content/10 p-4 shadow-sm backdrop-blur-md">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 items-end">
           <div class="form-control md:col-span-5">
-            <label class="label py-1"><span class="label-text text-xs font-medium">Tìm kiếm</span></label>
+            <label class="label py-1"><span class="label-text text-xs font-medium">Search</span></label>
             <div class="relative">
               <Search class="w-4 h-4 absolute left-3 top-2.5 text-base-content/40" />
               <input
                 v-model="filters.search"
                 type="text"
-                placeholder="Tìm theo Tên, ITEM_CODE, FW_VERSION..."
+                placeholder="Search by name, ITEM CODE, FW VERSION..."
                 class="input input-sm input-bordered bg-base-100 pl-9 text-xs w-full"
                 @keyup.enter="loadScripts"
               />
@@ -93,17 +93,17 @@
           <div class="form-control md:col-span-3">
             <label class="label py-1"><span class="label-text text-xs font-medium">ITEM_CODE</span></label>
             <select v-model="filters.itemCode" class="select select-sm select-bordered bg-base-100 text-xs w-full" @change="loadScripts">
-              <option value="">Tất cả ITEM_CODE</option>
+              <option value="">All ITEM CODE</option>
               <option v-for="code in uniqueItemCodes" :key="code" :value="code">{{ code }}</option>
             </select>
           </div>
 
           <div class="form-control md:col-span-2">
-            <label class="label py-1"><span class="label-text text-xs font-medium">Trạng thái</span></label>
+            <label class="label py-1"><span class="label-text text-xs font-medium">Status</span></label>
             <select v-model="filters.isActive" class="select select-sm select-bordered bg-base-100 text-xs w-full" @change="loadScripts">
-              <option value="">Tất cả</option>
-              <option value="true">Đang kích hoạt</option>
-              <option value="false">Tạm ngưng</option>
+              <option value="">All</option>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
             </select>
           </div>
 
@@ -115,7 +115,7 @@
               @click="loadScripts"
             >
               <Search class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-              Lọc
+              Filter
             </button>
             <button
               type="button"
@@ -123,7 +123,7 @@
               @click="resetFilters"
             >
               <RotateCcw class="w-3.5 h-3.5" />
-              Đặt lại
+              Reset
             </button>
           </div>
         </div>
@@ -146,12 +146,12 @@
             <tbody>
               <tr v-if="loading && scriptList.length === 0">
                 <td colspan="6" class="text-center py-8 text-base-content/50">
-                  <span class="loading loading-spinner loading-md text-primary mr-2"></span> Đang tải bộ giải mã...
+                  <span class="loading loading-spinner loading-md text-primary mr-2"></span> Loading decoders...
                 </td>
               </tr>
               <tr v-else-if="scriptList.length === 0">
                 <td colspan="6" class="text-center py-8 text-base-content/40 font-mono text-sm">
-                  Chưa có script giải mã nào. Hãy nhấn "Tạo Decoder Mới"!
+                  No decoder scripts yet. Click "Create New Decoder"!
                 </td>
               </tr>
               <tr v-for="row in scriptList" :key="row.id" class="hover:bg-base-300/30 transition-colors">
@@ -160,13 +160,13 @@
                     <span>{{ row.name }}</span>
                     <span v-if="row.version" class="badge badge-outline badge-xs font-mono">v{{ row.version }}</span>
                   </div>
-                  <div class="text-xs text-base-content/60 mt-0.5 line-clamp-1">{{ row.description || 'Chưa có mô tả' }}</div>
+                  <div class="text-xs text-base-content/60 mt-0.5 line-clamp-1">{{ row.description || 'No description' }}</div>
                 </td>
                 <td>
-                  <div class="font-mono text-xs font-bold text-primary">{{ row.itemCode || row.sku || 'Chưa đặt' }}</div>
+                  <div class="font-mono text-xs font-bold text-primary">{{ row.itemCode || row.sku || 'Not set' }}</div>
                 </td>
                 <td>
-                  <div class="font-mono text-xs text-base-content/70">{{ row.fwVersion || row.longFw || row.fwCode || 'Mặc định' }}</div>
+                  <div class="font-mono text-xs text-base-content/70">{{ row.fwVersion || row.longFw || row.fwCode || 'Default' }}</div>
                 </td>
                 <td>
                   <code class="bg-base-300/80 px-2 py-1 rounded text-xs font-mono text-cyan-400 block max-w-xs truncate">
@@ -186,7 +186,7 @@
                     <button
                       type="button"
                       class="btn btn-xs btn-ghost gap-1 text-primary"
-                      title="Chạy thử nghiệm"
+                      title="Run test"
                       @click="testInSandbox(row)"
                     >
                       <Play class="w-3.5 h-3.5" />
@@ -195,20 +195,20 @@
                     <button
                       type="button"
                       class="btn btn-xs btn-ghost gap-1 text-info"
-                      title="Chỉnh sửa"
+                      title="Edit"
                       @click="openEditDialog(row)"
                     >
                       <Edit class="w-3.5 h-3.5" />
-                      Sửa
+                      Edit
                     </button>
                     <button
                       type="button"
                       class="btn btn-xs btn-ghost gap-1 text-error"
-                      title="Xóa bộ giải mã"
+                      title="Delete decoder"
                       @click="confirmDelete(row)"
                     >
                       <Trash2 class="w-3.5 h-3.5" />
-                      Xóa
+                      Delete
                     </button>
                   </div>
                 </td>
@@ -219,7 +219,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: Khớp Nối Với MemMap -->
+    <!-- TAB 2: MemMap Linking -->
     <div v-else-if="activeTab === 'memmap'" class="space-y-4">
       <div class="card bg-base-200/60 border border-base-content/10 p-4 shadow-sm backdrop-blur-md">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -228,12 +228,12 @@
             <input
               v-model="memmapSearch"
               type="text"
-              placeholder="Tìm theo SKU, Model, LONG_FW..."
+              placeholder="Search by SKU, model, LONG FW..."
               class="input input-sm input-bordered bg-base-100 pl-9 text-xs w-full"
             />
           </div>
           <span class="text-xs text-base-content/60 font-mono">
-            Tổng cộng: {{ filteredMemmaps.length }} profile thiết bị
+            Total: {{ filteredMemmaps.length }} device profiles
           </span>
         </div>
       </div>
@@ -244,35 +244,35 @@
             <thead class="bg-base-300/60 font-mono text-xs uppercase text-base-content/70">
               <tr>
                 <th class="w-20 text-center">Profile ID</th>
-                <th>Tên Thiết Bị / Profile</th>
+                <th>Device Name / Profile</th>
                 <th>ITEM_CODE</th>
                 <th>FW_VERSION</th>
-                <th class="text-center w-36">Trạng Thái Decoder</th>
-                <th class="text-right w-36">Thao Tác</th>
+                <th class="text-center w-36">Decoder Status</th>
+                <th class="text-right w-36">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="loadingMemmaps && memmapList.length === 0">
                 <td colspan="6" class="text-center py-8 text-base-content/50">
-                  <span class="loading loading-spinner loading-md text-primary mr-2"></span> Đang tải dữ liệu MemMap...
+                  <span class="loading loading-spinner loading-md text-primary mr-2"></span> Loading MemMap data...
                 </td>
               </tr>
               <tr v-else-if="filteredMemmaps.length === 0">
                 <td colspan="6" class="text-center py-8 text-base-content/40 font-mono text-sm">
-                  Không tìm thấy cấu hình MemMap phù hợp
+                  No matching MemMap configuration found
                 </td>
               </tr>
               <tr v-for="row in filteredMemmaps" :key="row.id || row.profileId" class="hover:bg-base-300/30 transition-colors">
                 <td class="text-center font-mono text-xs text-base-content/60">{{ row.id || row.profileId || '—' }}</td>
                 <td>
-                  <div class="font-bold text-xs text-base-content">{{ row.modelName || row.name || 'Thiết bị chưa đặt tên' }}</div>
+                  <div class="font-bold text-xs text-base-content">{{ row.modelName || row.name || 'Unnamed device' }}</div>
                   <div class="text-[11px] text-base-content/50 font-mono">{{ row.description || '' }}</div>
                 </td>
                 <td>
                   <span class="badge badge-primary badge-sm font-mono font-bold">{{ row.itemCode }}</span>
                 </td>
                 <td>
-                  <span class="badge badge-ghost badge-sm font-mono">{{ row.fwVersion || 'Tất cả' }}</span>
+                  <span class="badge badge-ghost badge-sm font-mono">{{ row.fwVersion || 'All' }}</span>
                 </td>
                 <td class="text-center">
                   <span
@@ -281,7 +281,7 @@
                   >
                     <Check v-if="row.hasDecoder" class="w-3 h-3" />
                     <AlertCircle v-else class="w-3 h-3" />
-                    {{ row.hasDecoder ? 'Đã có Decoder' : 'Chưa có Decoder' }}
+                    {{ row.hasDecoder ? 'Decoder Assigned' : 'No Decoder' }}
                   </span>
                 </td>
                 <td class="text-right">
@@ -292,7 +292,7 @@
                     @click="assignDecoderFromMemmap(row)"
                   >
                     <Plus class="w-3 h-3" />
-                    Gán Decoder
+                    Assign Decoder
                   </button>
                   <button
                     v-else
@@ -311,10 +311,10 @@
       </div>
     </div>
 
-    <!-- TAB 3: Interactive Sandbox (Test Trực Tiếp) -->
+    <!-- TAB 3: Interactive Sandbox -->
     <div v-else-if="activeTab === 'sandbox'" class="space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Cột cấu hình / Script -->
+        <!-- Configuration / Script column -->
         <div class="lg:col-span-6 card bg-base-200/60 border border-base-content/10 shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-base-content/10 pb-3">
             <span class="font-bold text-sm flex items-center gap-2 text-base-content">
@@ -328,14 +328,14 @@
                 class="btn btn-xs btn-outline"
                 @click="loadSampleScript('chirpstack_v4')"
               >
-                Mẫu ChirpStack v4
+                ChirpStack v4 template
               </button>
               <button
                 type="button"
                 class="btn btn-xs btn-outline"
                 @click="loadSampleScript('ttn_v3')"
               >
-                Mẫu TTN v3
+                TTN v3 template
               </button>
             </div>
           </div>
@@ -346,14 +346,14 @@
               v-model="sandboxForm.script"
               rows="12"
               class="textarea textarea-bordered bg-base-300 font-mono text-xs text-base-content leading-relaxed w-full focus:outline-none"
-              placeholder="// Nhập hàm decodeUplink(input)..."
+              placeholder="// Enter decodeUplink(input) function..."
             ></textarea>
           </div>
 
           <!-- Payload & Port Form -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="form-control sm:col-span-2">
-              <label class="label py-1"><span class="label-text text-xs font-medium">HEX Payload mẫu:</span></label>
+              <label class="label py-1"><span class="label-text text-xs font-medium">Sample HEX payload:</span></label>
               <input
                 v-model="sandboxForm.payload"
                 type="text"
@@ -380,16 +380,16 @@
             @click="runSandboxDecode"
           >
             <Play class="w-4 h-4" :class="{ 'animate-pulse': runningTest }" />
-            Giải Mã Ngay (Execute Sandbox)
+            Decode Now (Execute Sandbox)
           </button>
         </div>
 
-        <!-- Cột kết quả -->
+        <!-- Result column -->
         <div class="lg:col-span-6 card bg-base-200/50 border border-base-content/10 shadow-sm overflow-hidden">
           <div class="p-3 border-b border-base-content/10 flex items-center justify-between text-xs font-semibold text-base-content">
             <div class="flex items-center gap-2 font-mono text-cyan-400">
               <Cpu class="w-4 h-4" />
-              <span>KẾT QUẢ GIẢI MÃ (TELEMETRY JSON)</span>
+              <span>DECODE RESULT (TELEMETRY JSON)</span>
             </div>
             <span v-if="testResult" class="badge badge-success badge-sm font-mono text-success-content">
               SUCCESS
@@ -407,19 +407,19 @@
 
           <!-- Result Container -->
           <div class="p-4 bg-base-300/80 font-mono text-xs overflow-x-auto min-h-[380px] max-h-[500px] overflow-y-auto">
-            <pre class="text-base-content"><code>{{ testResult ? JSON.stringify(testResult, null, 2) : '// Nhấn "Giải Mã Ngay" để xem kết quả phân tích JSON tại đây...' }}</code></pre>
+            <pre class="text-base-content"><code>{{ testResult ? JSON.stringify(testResult, null, 2) : '// Click "Decode Now" to see the parsed JSON result...' }}</code></pre>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- DIALOG / MODAL: Thêm / Sửa Decoder Script -->
+    <!-- DIALOG / MODAL: Add / Edit Decoder Script -->
     <dialog class="modal" :class="{ 'modal-open': editorDialogVisible }" @keydown.esc="editorDialogVisible = false">
       <div class="modal-box max-w-4xl bg-base-100 border border-base-content/15 shadow-2xl p-6 space-y-5">
         <div class="flex items-center justify-between border-b border-base-content/10 pb-3">
           <div class="flex items-center gap-2 text-lg font-bold text-base-content">
             <Cpu class="w-5 h-5 text-primary" />
-            <span>{{ isEditing ? 'Chỉnh Sửa Bộ Giải Mã' : 'Tạo Bộ Giải Mã LoRaWAN Mới' }}</span>
+            <span>{{ isEditing ? 'Edit Decoder' : 'Create New LoRaWAN Decoder' }}</span>
           </div>
           <button type="button" class="btn btn-sm btn-ghost btn-circle" @click="editorDialogVisible = false">
             <X class="w-4 h-4" />
@@ -427,9 +427,9 @@
         </div>
 
         <form @submit.prevent="submitForm" class="space-y-4">
-          <!-- Tên -->
+          <!-- Name -->
           <div class="form-control">
-            <label class="label py-1"><span class="label-text text-xs font-semibold">Tên bộ giải mã <span class="text-error">*</span></span></label>
+            <label class="label py-1"><span class="label-text text-xs font-semibold">Decoder name <span class="text-error">*</span></span></label>
             <input
               v-model="form.name"
               type="text"
@@ -478,20 +478,20 @@
             </div>
           </div>
 
-          <!-- Mô tả -->
+          <!-- Description -->
           <div class="form-control">
-            <label class="label py-1"><span class="label-text text-xs font-medium">Mô tả</span></label>
+            <label class="label py-1"><span class="label-text text-xs font-medium">Description</span></label>
             <textarea
               v-model="form.description"
               rows="2"
-              placeholder="Ghi chú về định dạng gói tin hoặc thiết bị..."
+              placeholder="Notes about packet format or device..."
               class="textarea textarea-bordered bg-base-100 text-xs w-full"
             ></textarea>
           </div>
 
           <!-- Script JS Header & Actions -->
           <div class="flex items-center justify-between border-t border-base-content/10 pt-3">
-            <span class="font-bold text-xs text-base-content">Nội Dung Script JavaScript: <span class="text-error">*</span></span>
+            <span class="font-bold text-xs text-base-content">JavaScript Script Content: <span class="text-error">*</span></span>
             <div class="flex items-center gap-2">
               <button
                 type="button"
@@ -514,7 +514,7 @@
               v-model="form.script"
               rows="10"
               class="textarea textarea-bordered bg-base-300 font-mono text-xs text-base-content leading-relaxed w-full"
-              placeholder="// Nhập code JavaScript decode..."
+              placeholder="// Enter decoder JavaScript code..."
               required
             ></textarea>
           </div>
@@ -522,7 +522,7 @@
           <!-- Sample Payload & Port -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="form-control sm:col-span-7">
-              <label class="label py-1"><span class="label-text text-xs font-medium">Payload HEX Thử Nghiệm:</span></label>
+              <label class="label py-1"><span class="label-text text-xs font-medium">Test HEX Payload:</span></label>
               <input
                 v-model="form.samplePayload"
                 type="text"
@@ -548,12 +548,12 @@
                 @click="testCurrentFormScript"
               >
                 <Play class="w-3.5 h-3.5" :class="{ 'animate-pulse': testingFormScript }" />
-                Chạy Thử Ngay
+                Run Test Now
               </button>
             </div>
           </div>
 
-          <!-- Toggle Kích hoạt -->
+          <!-- Active toggle -->
           <div class="flex items-center gap-3 pt-2">
             <input
               v-model="form.isActive"
@@ -562,7 +562,7 @@
               id="script-active-toggle"
             />
             <label for="script-active-toggle" class="text-xs font-semibold cursor-pointer select-none">
-              Kích hoạt sử dụng ngay lập tức cho các thiết bị thuộc SKU &amp; LONG_FW này
+              Enable immediately for devices with this SKU &amp; LONG FW
             </label>
           </div>
 
@@ -573,7 +573,7 @@
               class="btn btn-ghost btn-sm"
               @click="editorDialogVisible = false"
             >
-              Hủy
+              Cancel
             </button>
             <button
               type="submit"
@@ -581,7 +581,7 @@
               :disabled="submittingForm"
             >
               <span v-if="submittingForm" class="loading loading-spinner loading-xs"></span>
-              {{ isEditing ? 'Cập Nhật Bộ Giải Mã' : 'Lưu Bộ Giải Mã' }}
+              {{ isEditing ? 'Update Decoder' : 'Save Decoder' }}
             </button>
           </div>
         </form>
@@ -594,7 +594,7 @@
         <div class="flex items-center justify-between border-b border-base-content/10 pb-2">
           <div class="flex items-center gap-2 font-bold text-sm text-success">
             <Check class="w-4 h-4" />
-            <span>Kết Quả Test Script Thành Công</span>
+            <span>Script Test Passed</span>
           </div>
           <button type="button" class="btn btn-xs btn-ghost btn-circle" @click="testModalVisible = false">
             <X class="w-4 h-4" />
@@ -607,7 +607,7 @@
 
         <div class="modal-action pt-2">
           <button type="button" class="btn btn-primary btn-sm" @click="testModalVisible = false">
-            Đóng
+            Close
           </button>
         </div>
       </div>
@@ -643,7 +643,7 @@ import { cyberToast, cyberConfirm } from '@/cyber/hud';
 
 let daviteqSample = '';
 
-// Mẫu script chuẩn ChirpStack v4
+// Standard ChirpStack v4 script template
 const CHIRPSTACK_V4_SAMPLE = `// Decode uplink function for ChirpStack v4
 // Input: bytes (array of numbers), fPort (number)
 // Output: decoded object or null
@@ -769,7 +769,7 @@ const form = reactive({
 const fwVersionRegex = /^[0-9]+F[0-9]+$/i;
 const fwVersionError = computed(() => {
   if (!form.fwVersion) return '';
-  return !fwVersionRegex.test(form.fwVersion) ? 'Định dạng FW_VERSION phải là XXFXXXX (X là số, ví dụ 4F0505, 32F0505)' : '';
+  return !fwVersionRegex.test(form.fwVersion) ? 'FW VERSION must be XXFXXXX (X is a digit, e.g. 4F0505, 32F0505)' : '';
 });
 
 // Computed
@@ -861,7 +861,7 @@ async function loadScripts() {
     }));
   } catch (err: any) {
     console.error('Error loading decoder scripts:', err);
-    cyberToast.error(err?.message || 'Không thể tải danh sách decoder scripts');
+    cyberToast.error(err?.message || 'Failed to load decoder scripts');
   } finally {
     loading.value = false;
   }
@@ -899,30 +899,30 @@ async function toggleScriptStatus(row: any) {
     await requestWithFallback('put', `/scripts/${row.id}`, {
       isActive: row.isActive,
     });
-    cyberToast.success(`Đã ${row.isActive ? 'kích hoạt' : 'tạm ngưng'} script thành công`);
+    cyberToast.success(`Script ${row.isActive ? 'activated' : 'deactivated'} successfully`);
   } catch (err: any) {
     row.isActive = !row.isActive;
-    cyberToast.error(err?.message || 'Lỗi khi cập nhật trạng thái script');
+    cyberToast.error(err?.message || 'Failed to update script status');
   }
 }
 
 // Delete
 async function confirmDelete(row: any) {
   const confirmed = await cyberConfirm({
-    title: 'Xác Nhận Xóa Bộ Giải Mã',
-    message: `Bạn có chắc muốn xóa bộ giải mã "${row.name}" (SKU: ${row.sku}) không? Thao tác này không thể hoàn tác.`,
-    confirmText: 'Xóa Vĩnh Viễn',
-    cancelText: 'Hủy',
+    title: 'Confirm Delete Decoder',
+    message: `Delete decoder "${row.name}" (SKU: ${row.sku})? This cannot be undone.`,
+    confirmText: 'Delete Permanently',
+    cancelText: 'Cancel',
     type: 'error',
   });
   if (!confirmed) return;
 
   try {
     await requestWithFallback('delete', `/scripts/${row.id}`);
-    cyberToast.success('Xóa bộ giải mã thành công');
+    cyberToast.success('Decoder deleted successfully');
     loadScripts();
   } catch (err: any) {
-    cyberToast.error(err?.message || 'Lỗi khi xóa bộ giải mã');
+    cyberToast.error(err?.message || 'Failed to delete decoder');
   }
 }
 
@@ -939,10 +939,10 @@ async function loadDaviteqSample() {
   try {
     const res: any = await requestWithFallback('get', '/template');
     daviteqSample = res.defaultTemplate;
-    if (!daviteqSample) throw new Error('API chưa cung cấp template Daviteq');
+    if (!daviteqSample) throw new Error('API did not provide a Daviteq template');
     return daviteqSample;
   } catch (err: any) {
-    cyberToast.error(err.message || 'Không thể tải mẫu Daviteq');
+    cyberToast.error(err.message || 'Failed to load Daviteq template');
     return '';
   }
 }
@@ -958,12 +958,12 @@ async function loadSampleScript(type: 'chirpstack_v4' | 'ttn_v3' | 'daviteq') {
   } else {
     sandboxForm.script = TTN_V3_SAMPLE;
   }
-  cyberToast.info('Đã tải mẫu script');
+  cyberToast.info('Script template loaded');
 }
 
 async function runSandboxDecode() {
   if (!sandboxForm.script) {
-    cyberToast.warning('Vui lòng nhập script để giải mã');
+    cyberToast.warning('Enter a script to decode');
     return;
   }
   runningTest.value = true;
@@ -977,10 +977,10 @@ async function runSandboxDecode() {
       fPort: sandboxForm.fPort,
     });
     testResult.value = res?.data || res;
-    cyberToast.success('Giải mã thành công!');
+    cyberToast.success('Decoded successfully!');
   } catch (err: any) {
-    testError.value = err?.response?.data?.message || err?.message || 'Lỗi thực thi script';
-    cyberToast.error('Giải mã thất bại');
+    testError.value = err?.response?.data?.message || err?.message || 'Script execution error';
+    cyberToast.error('Decoding failed');
   } finally {
     runningTest.value = false;
   }
@@ -996,7 +996,7 @@ function assignDecoderFromMemmap(row: any) {
   form.fwVersion = row.fwVersion || row.fw_version || row.longFw || '';
   form.longFw = form.fwVersion;
   form.fwCode = form.fwVersion;
-  form.description = `Tự động tạo từ cấu hình Memmap: ${row.modelName || row.name || ''}`;
+  form.description = `Auto-generated from MemMap config: ${row.modelName || row.name || ''}`;
   form.script = daviteqSample || CHIRPSTACK_V4_SAMPLE;
   form.samplePayload = daviteqSample ? '00030000000000000000' : '09C4138805';
   form.sampleFport = 1;
@@ -1068,7 +1068,7 @@ function handleFormFwVersionChange() {
 function fillFormSampleScript(type: 'chirpstack_v4') {
   if (type === 'chirpstack_v4') {
     form.script = CHIRPSTACK_V4_SAMPLE;
-    cyberToast.info('Đã tải mẫu ChirpStack v4 vào trình soạn thảo');
+    cyberToast.info('ChirpStack v4 template loaded into the editor');
   }
 }
 
@@ -1078,7 +1078,7 @@ function handleFileUpload(event: Event) {
   if (!file) return;
 
   if (!file.name.endsWith('.js') && !file.name.endsWith('.txt')) {
-    cyberToast.error('Chỉ hỗ trợ file JavaScript (.js) hoặc Text (.txt)');
+    cyberToast.error('Only JavaScript (.js) or Text (.txt) files are supported');
     return;
   }
 
@@ -1087,7 +1087,7 @@ function handleFileUpload(event: Event) {
     const content = e.target?.result as string;
     if (content) {
       form.script = content;
-      cyberToast.success(`Đã đọc nội dung file ${file.name}`);
+      cyberToast.success(`Read file ${file.name}`);
     }
   };
   reader.readAsText(file);
@@ -1096,7 +1096,7 @@ function handleFileUpload(event: Event) {
 
 async function testCurrentFormScript() {
   if (!form.script) {
-    cyberToast.warning('Vui lòng nhập nội dung script trước khi test');
+    cyberToast.warning('Enter script content before testing');
     return;
   }
   testingFormScript.value = true;
@@ -1110,7 +1110,7 @@ async function testCurrentFormScript() {
     testModalContent.value = JSON.stringify(data, null, 2);
     testModalVisible.value = true;
   } catch (err: any) {
-    cyberToast.error(err?.message || 'Script phát sinh lỗi');
+    cyberToast.error(err?.message || 'Script produced an error');
   } finally {
     testingFormScript.value = false;
   }
@@ -1121,7 +1121,7 @@ async function submitForm() {
   const itemCode = form.itemCode?.trim() || form.sku?.trim();
   const fwVersion = form.fwVersion?.trim() || form.longFw?.trim();
   if (!form.name || !itemCode || !fwVersion || !form.script) {
-    cyberToast.warning('Vui lòng điền đầy đủ các trường bắt buộc (*)');
+    cyberToast.warning('Please fill in all required fields (*)');
     return;
   }
 
@@ -1148,16 +1148,16 @@ async function submitForm() {
 
     if (isEditing.value && editingId.value) {
       await requestWithFallback('put', `/scripts/${editingId.value}`, payload);
-      cyberToast.success('Cập nhật bộ giải mã thành công');
+      cyberToast.success('Decoder updated successfully');
     } else {
       await requestWithFallback('post', '/scripts', payload);
-      cyberToast.success('Tạo bộ giải mã mới thành công');
+      cyberToast.success('Decoder created successfully');
     }
     editorDialogVisible.value = false;
     refreshData();
   } catch (err: any) {
     console.error('Error submitting decoder script:', err);
-    cyberToast.error(err?.message || 'Lỗi khi lưu bộ giải mã');
+    cyberToast.error(err?.message || 'Failed to save decoder');
   } finally {
     submittingForm.value = false;
   }

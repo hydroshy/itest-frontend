@@ -10,13 +10,13 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-mono font-bold text-primary tracking-wider uppercase">Testing Automation</span>
-              <span class="badge badge-primary badge-xs font-mono font-bold">{{ flowProfiles.length }} KỊCH BẢN</span>
+              <span class="badge badge-primary badge-xs font-mono font-bold">{{ flowProfiles.length }} PROFILES</span>
             </div>
             <h3 class="font-bold text-lg text-base-content mt-0.5">
               Flow Simulation Profiles
             </h3>
             <p class="text-xs text-base-content/70">
-              Quản lý các quy trình function blocks tự động (Downlink, Clear Downlink FlushQueue, Delay) cho thiết bị thử nghiệm và liên kết Test Batch
+              Manage automated function block flows (Downlink, Clear Downlink FlushQueue, Delay) for test devices and Test Batch linkage
             </p>
           </div>
         </div>
@@ -35,7 +35,7 @@
           <button
             class="btn btn-sm btn-outline btn-neutral gap-1.5"
             :disabled="loading || flowProfiles.length === 0"
-            title="Xuất tất cả kịch bản ra file JSON"
+            title="Export all profiles to JSON"
             @click="exportAllFlows"
           >
             <Download class="w-3.5 h-3.5" />
@@ -45,7 +45,7 @@
           <!-- Nút Import Flow -->
           <button
             class="btn btn-sm btn-outline btn-info gap-1.5"
-            title="Nhập kịch bản từ file JSON hoặc dán mã JSON"
+            title="Import profiles from JSON file or paste JSON"
             @click="openImportModal"
           >
             <Upload class="w-3.5 h-3.5" />
@@ -102,7 +102,7 @@
             <tr v-if="loading">
               <td colspan="9" class="text-center py-10 text-base-content/60">
                 <span class="loading loading-spinner loading-md text-primary"></span>
-                <p class="mt-2 text-xs">Đang tải danh sách kịch bản mô phỏng...</p>
+                <p class="mt-2 text-xs">Loading simulation profiles...</p>
               </td>
             </tr>
 
@@ -111,9 +111,9 @@
               <td colspan="9" class="text-center py-12 text-base-content/60">
                 <div class="flex flex-col items-center justify-center gap-2">
                   <Layers class="w-8 h-8 text-base-content/30" />
-                  <p class="text-sm font-semibold">Chưa có kịch bản Flow Simulation nào</p>
+                  <p class="text-sm font-semibold">No Flow Simulation profiles yet</p>
                   <p class="text-xs text-base-content/50 max-w-sm">
-                    Nhấn nút "Create Flow" để thiết lập kịch bản hàm chức năng và gửi dữ liệu thử nghiệm.
+                    Click "Create Flow" to configure a function block flow and send test data.
                   </p>
                   <button
                     class="btn btn-sm btn-primary mt-2 gap-1.5"
@@ -137,19 +137,19 @@
               <!-- Simu ID -->
               <td>
                 <div class="font-bold text-primary">{{ flow.simuId || flow.id }}</div>
-                <div class="text-[10px] text-base-content/50">{{ flow.createdAt || 'Mới tạo' }}</div>
+                <div class="text-[10px] text-base-content/50">{{ flow.createdAt || 'New' }}</div>
               </td>
 
               <!-- Profile Name -->
               <td>
                 <div class="font-semibold text-base-content flex items-center gap-1.5">
-                  <span>{{ flow.profileName || flow.name || 'Kịch bản không tên' }}</span>
+                  <span>{{ flow.profileName || flow.name || 'Untitled profile' }}</span>
                   <span v-if="hasRefDeviceInFlow(flow)" class="badge badge-warning badge-xs font-mono">
-                    CẦN REF
+                    REF REQUIRED
                   </span>
                 </div>
                 <div class="text-[10px] text-base-content/60 line-clamp-1">
-                  {{ flow.description || 'Quy trình kiểm tra tự động function blocks' }}
+                  {{ flow.description || 'Automated function block flow' }}
                 </div>
               </td>
 
@@ -192,7 +192,7 @@
                   {{ flow.referenceDevices.length }} device
                 </span>
                 <span v-else class="text-base-content/40 text-[11px] italic">
-                  Trống
+                  Empty
                 </span>
               </td>
 
@@ -208,7 +208,7 @@
                 <div class="flex items-center justify-end gap-1.5">
                   <button
                     class="btn btn-ghost btn-xs text-info gap-1"
-                    title="Chỉnh Sửa Kịch Bản"
+                    title="Edit profile"
                     @click="onEditFlowClick(flow)"
                   >
                     <Edit3 class="w-3.5 h-3.5" />
@@ -216,7 +216,7 @@
                   </button>
                   <button
                     class="btn btn-ghost btn-xs text-primary gap-1"
-                    title="Xem Chi Tiết Blocks"
+                    title="View block details"
                     @click="viewFlowDetails(flow)"
                   >
                     <Eye class="w-3.5 h-3.5" />
@@ -224,7 +224,7 @@
                   </button>
                   <button
                     class="btn btn-ghost btn-xs text-secondary gap-1"
-                    title="Xuất kịch bản này ra file JSON"
+                    title="Export this profile to JSON"
                     @click="exportSingleFlow(flow)"
                   >
                     <Download class="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@
                   </button>
                   <button
                     class="btn btn-ghost btn-xs text-success gap-1"
-                    title="Sử Dụng Cho Test Batch"
+                    title="Use in Test Batch"
                     @click="useInBatch(flow)"
                   >
                     <FolderPlus class="w-3.5 h-3.5" />
@@ -240,7 +240,7 @@
                   </button>
                   <button
                     class="btn btn-ghost btn-xs text-error p-1"
-                    title="Xóa Kịch Bản"
+                    title="Delete profile"
                     @click="confirmDeleteFlow(flow)"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -260,7 +260,7 @@
           <div class="flex items-center gap-2">
             <Layers class="w-5 h-5 text-primary" />
             <div>
-              <h3 class="font-bold text-sm uppercase">Chi Tiết Function Blocks</h3>
+              <h3 class="font-bold text-sm uppercase">Function Block Details</h3>
               <p class="text-xs text-base-content/60 font-mono">
                 {{ selectedFlow?.simuId || selectedFlow?.id }} &bull; {{ selectedFlow?.profileName || selectedFlow?.name }}
               </p>
@@ -280,19 +280,19 @@
               <span class="font-bold">{{ selectedFlow.longFw || selectedFlow.long_fw || selectedFlow.fwVersion || '--' }}</span>
             </div>
             <div class="p-2.5 bg-base-200 rounded-lg">
-              <span class="text-base-content/60 block text-[10px]">TỔNG THỜI LƯỢNG</span>
+              <span class="text-base-content/60 block text-[10px]">TOTAL DURATION</span>
               <span class="font-bold text-warning">{{ getDurationDisplay(selectedFlow) }}</span>
             </div>
             <div class="p-2.5 bg-base-200 rounded-lg">
-              <span class="text-base-content/60 block text-[10px]">SỐ BLOCKS</span>
+              <span class="text-base-content/60 block text-[10px]">BLOCK COUNT</span>
               <span class="font-bold">{{ getBlocksList(selectedFlow).length }}</span>
             </div>
           </div>
 
           <div>
-            <h4 class="text-xs font-bold uppercase text-base-content/80 mb-2">Danh Sách Các Khối Hàm Tuần Tự:</h4>
+            <h4 class="text-xs font-bold uppercase text-base-content/80 mb-2">Sequential Function Blocks:</h4>
             <div v-if="getBlocksList(selectedFlow).length === 0" class="text-xs text-base-content/50 italic py-4 text-center">
-              Kịch bản chưa cấu hình chi tiết các khối function block.
+              No function blocks configured for this profile.
             </div>
 
             <div v-else class="space-y-2 max-h-[320px] overflow-y-auto pr-1">
@@ -319,7 +319,7 @@
                     Payload: <code class="text-primary font-bold">{{ block.payloadHex || block.payload }}</code>
                   </div>
                   <div v-if="block.functionType === 'delay' || block.type === 'delay'" class="badge badge-sm badge-accent">
-                    Chờ {{ block.delaySeconds || block.duration_seconds || block.duration || 0 }}s
+                    Wait {{ block.delaySeconds || block.duration_seconds || block.duration || 0 }}s
                   </div>
                 </div>
               </div>
@@ -328,14 +328,14 @@
         </div>
 
         <div class="modal-action">
-          <button class="btn btn-sm btn-ghost" @click="showDetailModal = false">Đóng</button>
+          <button class="btn btn-sm btn-ghost" @click="showDetailModal = false">Close</button>
           <button
             class="btn btn-sm btn-outline btn-secondary gap-1"
-            title="Xuất kịch bản ra JSON"
+            title="Export profile to JSON"
             @click="exportSingleFlow(selectedFlow)"
           >
             <Download class="w-3.5 h-3.5" />
-            Xuất JSON
+            Export JSON
           </button>
           <button
             class="btn btn-sm btn-info gap-1"
@@ -349,7 +349,7 @@
             @click="useInBatch(selectedFlow); showDetailModal = false;"
           >
             <FolderPlus class="w-3.5 h-3.5" />
-            Chọn Cho Test Batch
+            Use For Test Batch
           </button>
         </div>
       </div>
@@ -367,30 +367,30 @@
               <Upload class="w-4 h-4" />
             </div>
             <div>
-              <h3 class="font-bold text-sm uppercase">Nhập Kịch Bản Simulation (Import JSON)</h3>
+              <h3 class="font-bold text-sm uppercase">Import Simulation Profile (JSON)</h3>
               <p class="text-xs text-base-content/60">
-                Tải lên file .json hoặc dán nội dung JSON kịch bản mô phỏng
+                Upload a .json file or paste simulation profile JSON
               </p>
             </div>
           </div>
           <button class="btn btn-sm btn-circle btn-ghost" @click="showImportModal = false">✕</button>
         </div>
 
-        <!-- Mode Tabs: Chọn File vs Dán JSON -->
+        <!-- Mode Tabs: Upload File vs Paste JSON -->
         <div class="tabs tabs-boxed bg-base-200 p-1">
           <a
             class="tab tab-sm"
             :class="{ 'tab-active !bg-primary !text-primary-content font-bold': importMode === 'file' }"
             @click="importMode = 'file'"
           >
-            📁 Tải Lên File JSON
+            📁 Upload JSON File
           </a>
           <a
             class="tab tab-sm"
             :class="{ 'tab-active !bg-primary !text-primary-content font-bold': importMode === 'paste' }"
             @click="importMode = 'paste'"
           >
-            📋 Dán Nội Dung JSON
+            📋 Paste JSON
           </a>
         </div>
 
@@ -404,10 +404,10 @@
           >
             <FileJson class="w-10 h-10 text-primary/70 mx-auto mb-2" />
             <p class="text-xs font-semibold text-base-content">
-              Nhấn để chọn file <span class="text-primary font-mono font-bold">.json</span> hoặc kéo thả vào đây
+              Click to select a <span class="text-primary font-mono font-bold">.json</span> file or drag and drop here
             </p>
             <p class="text-[11px] text-base-content/50 mt-1">
-              Hỗ trợ kịch bản đơn lẻ (Single Flow) hoặc gói kịch bản (Bundle Flows)
+              Supports a single flow or a bundle of flows
             </p>
             <input
               ref="fileInputRef"
@@ -419,14 +419,14 @@
           </div>
           <div v-if="selectedFileName" class="flex items-center justify-between p-2 rounded-lg bg-base-200 text-xs font-mono">
             <span class="text-primary font-semibold truncate max-w-md">📄 {{ selectedFileName }}</span>
-            <button class="btn btn-ghost btn-xs text-error" @click="clearImportFile">Xóa</button>
+            <button class="btn btn-ghost btn-xs text-error" @click="clearImportFile">Clear</button>
           </div>
         </div>
 
         <!-- Mode 2: Paste JSON -->
         <div v-else class="space-y-2">
           <label class="label py-0 flex items-center justify-between">
-            <span class="label-text text-xs font-semibold">Nội dung JSON:</span>
+            <span class="label-text text-xs font-semibold">JSON content:</span>
             <span class="text-[10px] text-base-content/50 font-mono">JSON format</span>
           </label>
           <textarea
@@ -450,7 +450,7 @@
             <div class="flex items-center justify-between text-xs font-semibold">
               <span class="flex items-center gap-1.5 text-success">
                 <CheckCircle2 class="w-4 h-4" />
-                Hợp lệ: Sẵn sàng nhập {{ parsedProfiles.length }} kịch bản
+                Valid: ready to import {{ parsedProfiles.length }} profiles
               </span>
               <label class="label cursor-pointer gap-2 py-0">
                 <input
@@ -458,7 +458,7 @@
                   type="checkbox"
                   class="checkbox checkbox-xs checkbox-primary"
                 />
-                <span class="label-text text-[11px]">Tạo mới Simu ID (tránh ghi đè)</span>
+                <span class="label-text text-[11px]">Generate new SIMU ID (avoid overwrite)</span>
               </label>
             </div>
 
@@ -470,8 +470,8 @@
                 class="p-2.5 rounded-lg border border-base-300 bg-base-200/60 text-xs font-mono space-y-1"
               >
                 <div class="flex items-center justify-between">
-                  <span class="font-bold text-primary">{{ p.profileName || p.name || `Kịch bản #${pIdx + 1}` }}</span>
-                  <span class="badge badge-xs badge-info font-mono">{{ p.simuId || 'Tự sinh ID' }}</span>
+                  <span class="font-bold text-primary">{{ p.profileName || p.name || `Profile #${pIdx + 1}` }}</span>
+                  <span class="badge badge-xs badge-info font-mono">{{ p.simuId || 'Auto ID' }}</span>
                 </div>
                 <div class="flex items-center gap-3 text-[11px] text-base-content/70">
                   <span>ITEM: <strong>{{ p.itemCode || '--' }}</strong></span>
@@ -487,7 +487,7 @@
         <!-- Modal Actions -->
         <div class="modal-action">
           <button class="btn btn-sm btn-ghost" :disabled="importing" @click="showImportModal = false">
-            Hủy
+            Cancel
           </button>
           <button
             class="btn btn-sm btn-primary gap-1.5"
@@ -495,7 +495,7 @@
             @click="executeImport"
           >
             <Upload class="w-3.5 h-3.5" :class="{ 'animate-spin': importing }" />
-            {{ importing ? 'Đang Nhập...' : `Xác Nhận Nhập (${parsedProfiles.length} Kịch Bản)` }}
+            {{ importing ? 'Importing...' : `Confirm Import (${parsedProfiles.length} Profiles)` }}
           </button>
         </div>
       </div>
@@ -596,12 +596,12 @@ function exportSingleFlow(flow: any) {
     },
   };
   downloadJsonFile(filename, exportData);
-  cyberToast.success(`Đã xuất kịch bản "${flow.profileName || flow.simuId}" thành công!`);
+  cyberToast.success(`Exported profile "${flow.profileName || flow.simuId}" successfully!`);
 }
 
 function exportAllFlows() {
   if (flowProfiles.value.length === 0) {
-    cyberToast.warning('Không có kịch bản nào để xuất!');
+    cyberToast.warning('No profiles to export!');
     return;
   }
   const filename = `itest_simulation_flows_all_${new Date().toISOString().slice(0, 10)}.json`;
@@ -627,7 +627,7 @@ function exportAllFlows() {
     })),
   };
   downloadJsonFile(filename, exportData);
-  cyberToast.success(`Đã xuất thành công ${flowProfiles.value.length} kịch bản!`);
+  cyberToast.success(`Exported ${flowProfiles.value.length} profiles successfully!`);
 }
 
 function openImportModal() {
@@ -713,7 +713,7 @@ function parseAndValidateJson(content: string) {
 
     if (!Array.isArray(list) || list.length === 0) {
       parseStatus.value = 'error';
-      parseErrorMessage.value = 'Không tìm thấy kịch bản hợp lệ trong file JSON.';
+      parseErrorMessage.value = 'No valid profiles found in the JSON file.';
       parsedProfiles.value = [];
       return;
     }
@@ -744,7 +744,7 @@ function parseAndValidateJson(content: string) {
     parseErrorMessage.value = '';
   } catch (err: any) {
     parseStatus.value = 'error';
-    parseErrorMessage.value = `Cú pháp JSON không hợp lệ: ${err.message}`;
+    parseErrorMessage.value = `Invalid JSON syntax: ${err.message}`;
     parsedProfiles.value = [];
   }
 }
@@ -787,13 +787,13 @@ async function executeImport() {
 
   importing.value = false;
   if (successCount > 0) {
-    cyberToast.success(`Đã nhập thành công ${successCount} kịch bản simulation!`);
+    cyberToast.success(`Imported ${successCount} simulation profiles successfully!`);
     showImportModal.value = false;
     clearImportFile();
     await loadFlowProfiles();
   }
   if (errorCount > 0) {
-    cyberToast.error(`Có ${errorCount} kịch bản gặp lỗi khi lưu vào hệ thống.`);
+    cyberToast.error(`${errorCount} profiles failed to save.`);
   }
 }
 
@@ -836,11 +836,11 @@ function getDurationDisplay(flow: any): string {
 function getFunctionLabel(type: string): string {
   switch (type) {
     case 'downlink':
-      return 'GỬI DOWNLINK';
+      return 'SEND DOWNLINK';
     case 'clear_downlink':
       return 'CLEAR DOWNLINK (FLUSH)';
     case 'delay':
-      return 'DELAY (CHỜ)';
+      return 'DELAY (WAIT)';
     default:
       return type?.toUpperCase() || 'FUNCTION';
   }
@@ -887,12 +887,12 @@ function useInBatch(flow: any) {
     flowItemCode: flow.itemCode || flow.item_code,
     flowFwVersion: flow.longFw || flow.long_fw || flow.fwVersion,
   });
-  cyberToast.info(`Đã chọn kịch bản ${flow.profileName || flow.simuId} cho Test Batch!`);
+  cyberToast.info(`Selected profile ${flow.profileName || flow.simuId} for Test Batch!`);
 }
 
 async function confirmDeleteFlow(flow: any) {
   const name = flow.profileName || flow.simuId || flow.id;
-  if (!confirm(`Bạn có chắc chắn muốn xóa kịch bản "${name}" không?`)) {
+  if (!confirm(`Delete profile "${name}"?`)) {
     return;
   }
 
@@ -900,10 +900,10 @@ async function confirmDeleteFlow(flow: any) {
   try {
     const targetId = encodeURIComponent(id);
     await httpClient.delete(`/plugins/testing/simulation/profiles/${targetId}`);
-    cyberToast.success(`Đã xóa kịch bản ${name}`);
+    cyberToast.success(`Deleted profile ${name}`);
     await loadFlowProfiles();
   } catch (err: any) {
-    const msg = err?.response?.data?.message || err?.message || 'Không thể xóa kịch bản (có thể đang được liên kết với Test Batch)';
+    const msg = err?.response?.data?.message || err?.message || 'Failed to delete profile (it may be linked to a Test Batch)';
     cyberToast.error(msg);
   }
 }

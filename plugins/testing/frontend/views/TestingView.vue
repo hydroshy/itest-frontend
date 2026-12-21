@@ -11,13 +11,13 @@
           <span>LoRaWAN Testing Suite</span>
         </h2>
         <p class="subtitle text-xs text-base-content/70 mt-1">
-          Hệ thống kiểm thử Gateway kết nối ChirpStack, giám sát gói tin Dual Payload, Giả lập thiết bị LoRaWAN &amp; Tự động kiểm tra chất lượng (Device Auto Check)
+          Gateway testing system connected to ChirpStack, Dual Payload monitoring, LoRaWAN device simulation &amp; automated quality checks (Device Auto Check)
         </p>
       </div>
     </header>
 
     <!-- Navigation: 5 mục chính, active = chữ + gạch chân xanh -->
-    <nav v-if="!isIsolatedView" aria-label="Điều hướng LoRaWAN Testing Suite" class="testing-nav flex flex-wrap items-center gap-1 md:gap-2 mb-4 pb-2 border-b border-[var(--owl-border)]">
+    <nav v-if="!isIsolatedView" aria-label="LoRaWAN Testing Suite navigation" class="testing-nav flex flex-wrap items-center gap-1 md:gap-2 mb-4 pb-2 border-b border-[var(--owl-border)]">
       <button
         v-for="item in primaryNav"
         :key="item.key"
@@ -78,10 +78,10 @@
     <div v-if="activeTab === 'device-payload'" class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-base-200/80 border border-base-300 rounded-xl text-xs">
         <span class="text-base-content/80">
-          Màn hình Device Payload hiện đã được phát triển thành <strong>phân hệ độc lập</strong>.
+          Device Payload is now available as a <strong>standalone subsystem</strong>.
         </span>
         <router-link to="/plugins/device-payload" class="btn btn-xs btn-primary gap-1 font-mono">
-          <Monitor class="w-3.5 h-3.5" /> Mở Màn Hình Độc Lập (/plugins/device-payload)
+          <Monitor class="w-3.5 h-3.5" /> Open Standalone View (/plugins/device-payload)
         </router-link>
       </div>
       <DevicePayloadPanel />
@@ -162,7 +162,7 @@
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-base-content/10">
           <h3 class="font-bold text-lg flex items-center gap-2">
             <Radio class="w-5 h-5 text-primary" />
-            Chi Tiết Gói Tin Dual Payload (Raw &amp; Decoded)
+            Dual Payload Packet Details (Raw &amp; Decoded)
           </h3>
           <button class="btn btn-ghost btn-xs btn-circle" @click="packetDetailVisible = false">
             <X class="w-4 h-4" />
@@ -184,7 +184,7 @@
               <span>{{ selectedPacket.gatewayId || selectedPacket.gateway_id || '—' }}</span>
             </div>
             <div>
-              <span class="text-base-content/60 block">Loại Gói:</span>
+              <span class="text-base-content/60 block">Packet Type:</span>
               <span class="badge badge-xs" :class="getPacketTypeBadgeClass(selectedPacket.packetType || selectedPacket.packet_type)">
                 {{ selectedPacket.packetType || selectedPacket.packet_type }}
               </span>
@@ -198,7 +198,7 @@
               <span>{{ selectedPacket.rssi ?? '—' }} dBm / {{ selectedPacket.snr ?? '—' }} dB</span>
             </div>
             <div class="col-span-2">
-              <span class="text-base-content/60 block">Thời Gian:</span>
+              <span class="text-base-content/60 block">Received At:</span>
               <span>{{ formatDateTime(selectedPacket.receivedAt || selectedPacket.received_at) }}</span>
             </div>
           </div>
@@ -207,7 +207,7 @@
             <div class="font-semibold text-xs text-primary mb-1 flex items-center gap-1">
               <FileText class="w-3.5 h-3.5" /> Raw Payload (HEX / Base64)
             </div>
-            <pre class="bg-base-300 text-base-content p-3 rounded font-mono text-xs overflow-x-auto border border-base-content/10">{{ selectedPacket.rawPayload || selectedPacket.raw_payload || 'Trống' }}</pre>
+            <pre class="bg-base-300 text-base-content p-3 rounded font-mono text-xs overflow-x-auto border border-base-content/10">{{ selectedPacket.rawPayload || selectedPacket.raw_payload || 'Empty' }}</pre>
           </div>
 
           <div>
@@ -219,7 +219,7 @@
         </div>
 
         <div class="modal-action border-t border-base-content/10 pt-3 mt-4">
-          <button class="btn btn-sm" @click="packetDetailVisible = false">Đóng</button>
+          <button class="btn btn-sm" @click="packetDetailVisible = false">Close</button>
         </div>
       </div>
 
@@ -242,13 +242,13 @@
             ⚠️
           </div>
           <div>
-            <h3 class="font-bold text-base text-base-content">Chưa lưu kịch bản kiểm thử!</h3>
-            <p class="text-xs text-base-content/60">Bạn đang chuyển sang phân hệ kiểm thử khác.</p>
+            <h3 class="font-bold text-base text-base-content">Unsaved simulation flow!</h3>
+            <p class="text-xs text-base-content/60">You are switching to another testing subsystem.</p>
           </div>
         </div>
 
         <p class="py-4 text-xs text-base-content/80 leading-relaxed">
-          Kịch bản Simulation Flow hiện tại của bạn có các thay đổi chưa được lưu. Nếu rời đi, toàn bộ các bước flow vừa thiết lập sẽ không được lưu lại.
+          The current Simulation Flow has unsaved changes. Leaving now will discard the flow steps you configured.
         </p>
 
         <div class="modal-action flex items-center justify-end gap-2 pt-2 border-t border-base-content/10">
@@ -257,14 +257,14 @@
             class="btn btn-sm btn-ghost font-semibold text-xs"
             @click="cancelLeaveTestingTab"
           >
-            Ở lại lưu kịch bản
+            Stay and save flow
           </button>
           <button
             type="button"
             class="btn btn-sm btn-error font-bold text-xs gap-1 shadow-sm"
             @click="confirmLeaveTestingTab"
           >
-            <span>Rời đi &amp; Bỏ qua</span>
+            <span>Leave &amp; Discard</span>
           </button>
         </div>
       </div>
@@ -485,7 +485,7 @@ onBeforeRouteLeave((to, from, next) => {
   if (activeTab.value === 'device-simulation') {
     if (deviceSimulationPanelRef.value?.checkIsDirty && deviceSimulationPanelRef.value.checkIsDirty()) {
       pendingSwitchTab.value = null;
-      const answer = window.confirm('Kịch bản Simulation Flow của bạn chưa được lưu! Bạn có chắc chắn muốn rời khỏi trang này?');
+      const answer = window.confirm('The Simulation Flow has unsaved changes. Leave this page?');
       if (!answer) {
         next(false);
         return;
@@ -529,7 +529,7 @@ const createSessionDialogVisible = ref(false);
 function handleGatewayRegistrationSuccess(createdSession: any) {
   loadGatewaySessions();
   if (createdSession?.gatewayId) {
-    cyberToast.success(`Phiên test cho Gateway ${createdSession.gatewayId} đã được khởi tạo!`);
+    cyberToast.success(`Test session for Gateway ${createdSession.gatewayId} has been created!`);
   }
 }
 
@@ -625,7 +625,7 @@ async function loadPackets() {
     }
   } catch (err: any) {
     console.error('Error loading packets:', err);
-    cyberToast.error(err?.message || 'Không thể tải danh sách gói tin');
+    cyberToast.error(err?.message || 'Failed to load packet list');
   } finally {
     loadingPackets.value = false;
   }
