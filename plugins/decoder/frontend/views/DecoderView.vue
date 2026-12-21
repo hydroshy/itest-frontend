@@ -57,7 +57,7 @@
         @click="activeTab = 'memmap'"
       >
         <Link2 class="w-4 h-4" />
-        MemMap Linking
+        Memmap Linking
       </button>
     </div>
 
