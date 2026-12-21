@@ -18,7 +18,7 @@
               </span>
             </div>
             <h3 class="font-bold text-lg text-base-content flex items-center gap-2 mt-0.5">
-              <span>{{ device?.serialNumber || device?.code || 'Thiết Bị' }}</span>
+              <span>{{ device?.serialNumber || device?.code || 'Device' }}</span>
               <span v-if="device?.devEui" class="text-xs font-mono font-normal text-base-content/60">({{ device.devEui }})</span>
             </h3>
           </div>
@@ -66,7 +66,7 @@
           </div>
           <div>
             <span class="text-base-content/60 block text-[11px]">TOTAL UPLINKS:</span>
-            <span class="font-bold text-success">{{ totalUplinks }} gói</span>
+            <span class="font-bold text-success">{{ totalUplinks }} packets</span>
           </div>
         </div>
 
@@ -79,13 +79,13 @@
                 <Clock class="w-3.5 h-3.5" />
                 AVG_CYCLE
               </span>
-              <span class="badge badge-xs badge-info font-mono">Chu kỳ</span>
+              <span class="badge badge-xs badge-info font-mono">Cycle</span>
             </div>
             <div class="text-xl font-bold font-mono text-base-content mt-1">
               {{ avgCycleDisplay }}
             </div>
             <div class="text-[11px] text-base-content/60">
-              Khoảng cách trung bình giữa các gói tin
+              Average interval between packets
             </div>
           </div>
 
@@ -96,13 +96,13 @@
                 <Radio class="w-3.5 h-3.5" />
                 AVG_RSSI
               </span>
-              <span class="badge badge-xs badge-primary font-mono">Tín hiệu</span>
+              <span class="badge badge-xs badge-primary font-mono">Signal</span>
             </div>
             <div class="text-xl font-bold font-mono text-base-content mt-1">
               {{ avgRssiDisplay }}
             </div>
             <div class="text-[11px] text-base-content/60">
-              Mức thu công suất RF trung bình
+              Average RF received power level
             </div>
           </div>
 
@@ -113,13 +113,13 @@
                 <Zap class="w-3.5 h-3.5" />
                 AVG_SNR
               </span>
-              <span class="badge badge-xs badge-success font-mono">Tỷ số S/N</span>
+              <span class="badge badge-xs badge-success font-mono">S/N ratio</span>
             </div>
             <div class="text-xl font-bold font-mono text-base-content mt-1">
               {{ avgSnrDisplay }}
             </div>
             <div class="text-[11px] text-base-content/60">
-              Tỷ số tín hiệu trên nhiễu trung bình
+              Average signal-to-noise ratio
             </div>
           </div>
         </div>
@@ -132,58 +132,58 @@
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'tolerance' }"
             @click="activeTab = 'tolerance'"
           >
-            Đối Soát Thiết Bị Chuẩn
+            Golden Reference Comparison
           </button>
           <button
             class="tab tab-sm font-bold text-xs"
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'timeline-dut' }"
             @click="activeTab = 'timeline-dut'"
           >
-            Timeline DUT ({{ dutPackets.length }})
+            DUT Timeline ({{ dutPackets.length }})
           </button>
           <button
             class="tab tab-sm font-bold text-xs"
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'timeline-ref' }"
             @click="activeTab = 'timeline-ref'"
           >
-            Timeline REF ({{ referencePackets.length }})
+            REF Timeline ({{ referencePackets.length }})
           </button>
           <button
             class="tab tab-sm font-bold text-xs"
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'charts' }"
             @click="activeTab = 'charts'"
           >
-            Biểu Đồ DUT ({{ dutFieldCharts.length }})
+            DUT Charts ({{ dutFieldCharts.length }})
           </button>
           <button
             class="tab tab-sm font-bold text-xs"
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'variables' }"
             @click="activeTab = 'variables'"
           >
-            Biến Mô Phỏng ({{ flowVariablesList.length }})
+            Simulation Variables ({{ flowVariablesList.length }})
           </button>
           <button
             class="tab tab-sm font-bold text-xs"
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'raw' }"
             @click="activeTab = 'raw'"
           >
-            Dữ Liệu JSON
+            JSON Data
           </button>
         </div>
 
-        <!-- PANEL 1: Đối Soát Thiết Bị Chuẩn (Golden Reference Tolerance) -->
+        <!-- PANEL 1: Golden Reference Comparison (Golden Reference Tolerance) -->
         <div v-show="activeTab === 'tolerance' && hasComparison && referenceDevices.length > 0" class="space-y-3">
           <div v-if="referenceDevices.length" class="space-y-2">
             <div v-for="(reference, index) in referenceDevices" :key="reference.devEui || index" class="card bg-base-200/50 border border-base-300 p-3">
-              <div class="font-bold text-primary">{{ reference.name || reference.serialNumber || reference.devEui || `Thiết bị chuẩn ${index + 1}` }}</div>
-              <div class="text-xs font-mono text-base-content/70">{{ reference.serialNumber || '—' }} · {{ reference.devEui || '—' }} · {{ reference.packets?.length || 0 }} gói</div>
+              <div class="font-bold text-primary">{{ reference.name || reference.serialNumber || reference.devEui || `Reference device ${index + 1}` }}</div>
+              <div class="text-xs font-mono text-base-content/70">{{ reference.serialNumber || '—' }} · {{ reference.devEui || '—' }} · {{ reference.packets?.length || 0 }} packets</div>
               <pre class="text-xs font-mono whitespace-pre-wrap break-all mt-2">{{ JSON.stringify(reference.values || {}, null, 2) }}</pre>
             </div>
           </div>
           <div v-if="comparisonData" class="space-y-3">
             <div class="flex items-center justify-between text-xs">
               <div class="text-base-content/80">
-                Thiết bị chuẩn đối chiếu:
+                Comparison reference device:
                 <span class="font-mono font-bold text-primary">
                   {{ rawMetrics?.referenceSerialNumber || rawMetrics?.referenceDevEui || comparisonData?.ref_device || '—' }}
                 </span>
@@ -192,7 +192,7 @@
                 class="badge badge-sm font-mono font-bold"
                 :class="comparisonData.tolerance_pass == null ? 'badge-ghost' : comparisonData.tolerance_pass ? 'badge-success' : 'badge-error'"
               >
-                Dung sai: {{ comparisonData.tolerance_pass == null ? 'CHƯA CÓ DỮ LIỆU' : comparisonData.tolerance_pass ? 'ĐẠT (PASS)' : 'KHÔNG ĐẠT (FAIL)' }}
+                Tolerance: {{ comparisonData.tolerance_pass == null ? 'NO DATA' : comparisonData.tolerance_pass ? 'PASSED (PASS)' : 'FAILED (FAIL)' }}
               </div>
             </div>
 
@@ -201,18 +201,18 @@
               <table class="table table-xs w-full">
                 <thead>
                   <tr class="bg-base-200 text-xs">
-                    <th>Thông Số</th>
-                    <th class="text-center">Giá Trị DUT</th>
-                    <th class="text-center">Giá Trị Chuẩn (Ref)</th>
-                    <th class="text-center">Độ Lệch (Delta)</th>
-                    <th class="text-center">Ngưỡng Chuẩn</th>
-                    <th class="text-center">Kết Quả</th>
+                    <th>Parameter</th>
+                    <th class="text-center">DUT Value</th>
+                    <th class="text-center">Reference Value (Ref)</th>
+                    <th class="text-center">Delta</th>
+                    <th class="text-center">Reference Threshold</th>
+                    <th class="text-center">Result</th>
                   </tr>
                 </thead>
                 <tbody class="font-mono text-xs">
                   <!-- Temperature -->
                   <tr>
-                    <td class="font-bold text-base-content">Nhiệt Độ (°C)</td>
+                    <td class="font-bold text-base-content">Temperature (°C)</td>
                     <td class="text-center font-bold text-primary">{{ comparisonData.dut_temp != null ? `${comparisonData.dut_temp}°C` : '—' }}</td>
                     <td class="text-center font-bold text-info">{{ comparisonData.ref_temp != null ? `${comparisonData.ref_temp}°C` : '—' }}</td>
                     <td class="text-center font-bold">{{ comparisonData.temp_delta != null ? `±${comparisonData.temp_delta}°C` : '—' }}</td>
@@ -229,7 +229,7 @@
 
                   <!-- Humidity -->
                   <tr>
-                    <td class="font-bold text-base-content">Độ Ẩm (%RH)</td>
+                    <td class="font-bold text-base-content">Humidity (%RH)</td>
                     <td class="text-center font-bold text-primary">{{ comparisonData.dut_hum != null ? `${comparisonData.dut_hum}%` : '—' }}</td>
                     <td class="text-center font-bold text-info">{{ comparisonData.ref_hum != null ? `${comparisonData.ref_hum}%` : '—' }}</td>
                     <td class="text-center font-bold">{{ comparisonData.hum_delta != null ? `±${comparisonData.hum_delta}%` : '—' }}</td>
@@ -248,7 +248,7 @@
             </div>
           </div>
           <div v-else-if="!referenceDevices.length" class="text-center py-6 text-xs text-base-content/50">
-            Không có dữ liệu đối chiếu với thiết bị chuẩn cho thiết bị này.
+            No golden-reference comparison data for this device.
           </div>
         </div>
 
@@ -258,13 +258,13 @@
             <table class="table table-xs w-full table-pin-rows">
               <thead>
                 <tr class="bg-base-200 text-xs">
-                  <th class="w-12 text-center">STT</th>
-                  <th>Thời Gian (Timestamp)</th>
-                  <th>Nguồn</th>
+                  <th class="w-12 text-center">No.</th>
+                  <th>Time (Timestamp)</th>
+                  <th>Source</th>
                   <th class="text-center">FCnt</th>
                   <th class="text-center">RSSI</th>
                   <th class="text-center">SNR</th>
-                  <th>Dữ liệu decoder</th>
+                  <th>Decoder data</th>
                 </tr>
               </thead>
               <tbody class="font-mono text-xs">
@@ -288,7 +288,7 @@
             </table>
           </div>
           <div v-else class="text-center py-6 text-xs text-base-content/50">
-            Chưa có gói tin {{ source }} nào được ghi nhận trong phiên kiểm thử này.
+            No {{ source }} packets recorded in this test session.
           </div>
         </div>
 
@@ -297,7 +297,7 @@
           <div v-if="dutFieldCharts.length" class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div v-for="chart in dutFieldCharts" :key="chart.name" class="card bg-base-200/50 border border-base-300 p-3 space-y-2 min-w-0">
               <h4 class="font-semibold text-sm text-base-content break-all">{{ chart.name }}</h4>
-              <svg viewBox="0 0 360 150" class="w-full h-40" role="img" :aria-label="`Biểu đồ ${chart.name} theo thời gian, ${chart.points.length} gói DUT`">
+              <svg viewBox="0 0 360 150" class="w-full h-40" role="img" :aria-label="`Chart of ${chart.name} over time, ${chart.points.length} packets DUT`">
                 <line x1="38" y1="12" x2="38" y2="124" stroke="currentColor" class="text-base-content/50" />
                 <line x1="38" y1="124" x2="350" y2="124" stroke="currentColor" class="text-base-content/50" />
                 <text x="34" y="15" text-anchor="end" class="fill-base-content text-[10px]">{{ chart.max }}</text>
@@ -309,22 +309,22 @@
                 <text x="38" y="143" class="fill-base-content text-[10px]">{{ formatPacketTime(chart.firstTime) }}</text>
                 <text x="350" y="143" text-anchor="end" class="fill-base-content text-[10px]">{{ formatPacketTime(chart.lastTime) }}</text>
               </svg>
-              <div class="text-xs text-base-content">{{ chart.points.length }} gói DUT · Giá trị gần nhất: {{ chart.points[chart.points.length - 1]?.value }}</div>
+              <div class="text-xs text-base-content">{{ chart.points.length }} DUT packets · Latest value: {{ chart.points[chart.points.length - 1]?.value }}</div>
             </div>
           </div>
-          <p v-else class="text-center py-6 text-sm text-base-content">Chưa có field số trong gói DUT để vẽ biểu đồ.</p>
+          <p v-else class="text-center py-6 text-sm text-base-content">No numeric field in DUT packets to chart.</p>
         </div>
 
-        <!-- PANEL: Biến Mô Phỏng (Simulation Flow Variables & Metadata) -->
+        <!-- PANEL: Simulation Variables (Simulation Flow Variables & Metadata) -->
         <div v-show="activeTab === 'variables'" class="space-y-3">
           <div v-if="flowVariablesList.length > 0" class="overflow-x-auto rounded-xl border border-base-300">
             <table class="table table-xs w-full">
               <thead>
                 <tr class="bg-base-200 text-xs">
-                  <th>Tên Biến</th>
-                  <th class="text-center">Nguồn Tạo (Source Block)</th>
-                  <th class="text-center">Kiểu Dữ Liệu</th>
-                  <th class="text-right">Giá Trị Lưu Trữ</th>
+                  <th>Variable Name</th>
+                  <th class="text-center">Source Block</th>
+                  <th class="text-center">Data Type</th>
+                  <th class="text-right">Stored Value</th>
                 </tr>
               </thead>
               <tbody class="font-mono text-xs">
@@ -346,16 +346,16 @@
             </table>
           </div>
           <div v-else class="text-center py-6 text-xs text-base-content/50">
-            Chưa có thông tin biến mô phỏng được lưu trữ trong đợt kiểm thử này.
+            No simulation variable information stored for this test run.
           </div>
         </div>
 
         <!-- PANEL 3: Raw JSON Data -->
         <div v-show="activeTab === 'raw'" class="space-y-2">
           <div class="flex items-center justify-between text-xs pb-1">
-            <span class="text-base-content/60">Dữ liệu JSON thô lưu trong traceability:</span>
+            <span class="text-base-content/60">Raw JSON data stored in traceability:</span>
             <button class="btn btn-xs btn-outline" @click="copyJson">
-              Sao Chép JSON
+              Copy JSON
             </button>
           </div>
           <div class="bg-base-300/50 p-3 rounded-xl border border-base-300 font-mono text-xs overflow-auto max-h-[300px]">
@@ -367,10 +367,10 @@
       <!-- 3. Modal Footer -->
       <div class="px-5 py-3 bg-base-200/60 border-t border-base-300 flex items-center justify-between">
         <div class="text-xs text-base-content/60 font-mono">
-          Trạng thái lưu trữ: <span class="text-success font-semibold">Đã đồng bộ Traceability</span>
+          Storage status: <span class="text-success font-semibold">Synced to Traceability</span>
         </div>
         <button class="btn btn-sm btn-ghost" @click="emit('close')">
-          Đóng
+          Close
         </button>
       </div>
     </div>
@@ -414,7 +414,7 @@ const rawMetrics = computed(() => {
   return raw;
 });
 
-// Danh sách các biến mô phỏng lưu trong Traceability
+// Simulation variables stored in Traceability
 const flowVariablesList = computed(() => {
   const vars =
     [rawMetrics.value?.variables, rawMetrics.value?.flowVariables,
@@ -597,9 +597,9 @@ const formattedJson = computed(() => {
 async function copyJson() {
   try {
     await navigator.clipboard.writeText(formattedJson.value);
-    cyberToast.success('Đã sao chép JSON vào clipboard');
+    cyberToast.success('JSON copied to clipboard');
   } catch {
-    cyberToast.error('Không thể sao chép JSON');
+    cyberToast.error('Could not copy JSON');
   }
 }
 </script>

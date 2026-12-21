@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between pb-3 border-b border-base-300 mb-4">
         <h3 class="font-bold text-lg flex items-center gap-2">
           <font-awesome-icon :icon="['fas', 'arrows-rotate']" class="text-primary text-base" />
-          Tra Cứu &amp; Đồng Bộ Sales Order Từ DIS (Odoo ERP)
+          Search &amp; Sync Sales Orders from DIS (Odoo ERP)
         </h3>
         <button class="btn btn-sm btn-circle btn-ghost" @click="emit('close')">
           <font-awesome-icon :icon="['fas', 'xmark']" />
@@ -15,18 +15,18 @@
         <!-- Status & Mode Notice -->
         <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-base-200/60 rounded-lg border border-base-300 text-sm">
           <div class="flex items-center gap-2">
-            <span class="font-semibold text-base-content/80">Trạng thái kết nối DIS API:</span>
+            <span class="font-semibold text-base-content/80">DIS API Connection Status:</span>
             <span v-if="disStatus.connected && !disStatus.isMock" class="badge badge-success badge-sm font-semibold">
               Live Connection (HTTPS)
             </span>
             <span v-else-if="disStatus.isMock" class="badge badge-warning badge-sm font-semibold">
-              Mock Mode (Mô phỏng offline)
+              Mock Mode (Offline Simulation)
             </span>
-            <span v-else class="badge badge-ghost badge-sm">Chưa kết nối / Đang kiểm tra...</span>
+            <span v-else class="badge badge-ghost badge-sm">Not connected / Checking...</span>
           </div>
           <div class="text-xs text-base-content/60 font-mono">
             <span v-if="disStatus.isMock">
-              (Thiếu DIS_SO_TOKEN, đang dùng dữ liệu chuẩn OpenAPI v1.1.0)
+              (DIS_SO_TOKEN missing, using OpenAPI v1.1.0 standard data)
             </span>
             <span v-else>
               Base URL: {{ disStatus.baseUrl || 'https://dis-so.daviteq.com' }}
@@ -42,42 +42,42 @@
               type="number"
               min="2020"
               max="2035"
-              placeholder="Năm (tất cả)"
+              placeholder="Year (all)"
               class="input input-bordered input-sm w-full font-medium"
             />
           </div>
           <div class="md:col-span-2">
             <select v-model="filterMonth" class="select select-bordered select-sm w-full font-medium">
-              <option :value="undefined">Tất cả tháng</option>
-              <option v-for="m in 12" :key="m" :value="m">Tháng {{ m }}</option>
+              <option :value="undefined">All months</option>
+              <option v-for="m in 12" :key="m" :value="m">Month {{ m }}</option>
             </select>
           </div>
           <div class="md:col-span-3">
             <select v-model="filterState" class="select select-bordered select-sm w-full font-medium">
-              <option value="">Tất cả trạng thái</option>
-              <option value="sale">Sale Order (Đã duyệt)</option>
-              <option value="done">Hoàn tất (Done)</option>
-              <option value="draft">Báo giá (Draft)</option>
-              <option value="cancel">Đã hủy (Cancel)</option>
+              <option value="">All statuses</option>
+              <option value="sale">Sale Order (Approved)</option>
+              <option value="done">Done</option>
+              <option value="draft">Quotation (Draft)</option>
+              <option value="cancel">Cancelled</option>
             </select>
           </div>
           <div class="md:col-span-4">
             <div class="join w-full">
               <input
                 v-model="filterQuery"
-                placeholder="Tìm mã SO (VD: SO26...), khách hàng..."
+                placeholder="Search SO code (e.g. SO26...), customer..."
                 class="input input-bordered input-sm join-item w-full font-medium"
                 @keyup.enter="handleSearch"
               />
               <button class="btn btn-sm btn-primary join-item" :disabled="loading" @click="handleSearch">
                 <span v-if="loading" class="loading loading-spinner loading-xs"></span>
                 <font-awesome-icon v-else :icon="['fas', 'magnifying-glass']" />
-                Tìm
+                Search
               </button>
             </div>
           </div>
           <div class="md:col-span-1 flex items-center justify-end">
-            <button class="btn btn-sm btn-ghost btn-square" title="Làm mới" :disabled="loading" @click="handleSearch">
+            <button class="btn btn-sm btn-ghost btn-square" title="Refresh" :disabled="loading" @click="handleSearch">
               <font-awesome-icon :icon="['fas', 'arrows-rotate']" :class="{ 'animate-spin': loading }" />
             </button>
           </div>
@@ -88,12 +88,12 @@
           <table class="table table-xs table-pin-rows table-zebra w-full font-medium">
             <thead>
               <tr class="bg-base-200">
-                <th class="text-center w-20">ID Odoo</th>
-                <th class="w-40">Mã Đơn Hàng (SO)</th>
-                <th>Khách Hàng</th>
-                <th>Email Khách Hàng</th>
-                <th class="text-center w-36">Ngày Đặt Hàng</th>
-                <th class="text-center w-28">Trạng Thái</th>
+                <th class="text-center w-20">Odoo ID</th>
+                <th class="w-40">Order Number (SO)</th>
+                <th>Customer</th>
+                <th>Email Customer</th>
+                <th class="text-center w-36">Order Date</th>
+                <th class="text-center w-28">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -101,13 +101,13 @@
                 <td colspan="6" class="text-center py-6 text-base-content/60">
                   <div class="flex items-center justify-center gap-2">
                     <span class="loading loading-spinner loading-sm text-primary"></span>
-                    <span>Đang tải danh sách đơn hàng DIS...</span>
+                    <span>Loading DIS order list...</span>
                   </div>
                 </td>
               </tr>
               <tr v-else-if="ordersList.length === 0">
                 <td colspan="6" class="text-center py-6 text-base-content/60">
-                  Không tìm thấy đơn hàng DIS nào phù hợp.
+                  No matching DIS orders found.
                 </td>
               </tr>
               <tr
@@ -136,7 +136,7 @@
         <div v-if="selectedOrder" class="mt-4 pt-4 border-t border-base-300 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-bold text-primary flex items-center gap-2">
-              <span>Chi Tiết Đơn Hàng:</span>
+              <span>Order Details:</span>
               <span class="text-accent">{{ selectedOrder.name }}</span>
               <span class="text-base-content/60 font-normal">- {{ selectedOrder.partner_name }}</span>
             </div>
@@ -147,7 +147,7 @@
             >
               <span v-if="syncing" class="loading loading-spinner loading-xs"></span>
               <font-awesome-icon v-else :icon="['fas', 'check']" />
-              Đồng Bộ Vào Traceability Database
+              Sync Into Traceability Database
             </button>
           </div>
 
@@ -156,16 +156,16 @@
             <div v-if="orderWas.length > 0">
               <div class="font-semibold text-success text-sm flex items-center gap-1 mb-2">
                 <font-awesome-icon :icon="['fas', 'ticket']" class="text-xs" />
-                <span>Lệnh Work Authorization (WA) trên DIS ({{ orderWas.length }} lệnh sẵn có):</span>
+                <span>Work Authorization (WA) Orders on DIS ({{ orderWas.length }} pre-existing orders):</span>
               </div>
               <div class="overflow-x-auto border border-base-300 rounded-lg max-h-36 overflow-y-auto">
                 <table class="table table-xs table-pin-rows w-full font-medium">
                   <thead>
                     <tr class="bg-base-200">
-                      <th class="w-40">Mã Lệnh WA</th>
-                      <th>Mã Sản Phẩm (Item)</th>
-                      <th class="text-right w-24">Số Lượng</th>
-                      <th class="text-center w-24">Trạng Thái</th>
+                      <th class="w-40">WA Order Number</th>
+                      <th>Product Code (Item)</th>
+                      <th class="text-right w-24">Quantity</th>
+                      <th class="text-center w-24">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -191,10 +191,10 @@
             <div v-else class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs space-y-1">
               <div class="font-bold text-warning flex items-center gap-1">
                 <font-awesome-icon :icon="['fas', 'triangle-exclamation']" />
-                <span>Đơn hàng chưa có lệnh WA độc lập trên DIS</span>
+                <span>Order has no independent WA order on DIS</span>
               </div>
               <p class="text-base-content/80">
-                DIS chưa trả về danh sách Work Authorization (WA) riêng cho đơn hàng này. Khi nhấn Đồng Bộ, iTest sẽ tự động trích xuất các dòng sản phẩm (Line Items) thành từng lệnh WA chuẩn (định dạng WA/Năm/STT) để phục vụ việc gắn thiết bị kiểm thử.
+                DIS has not returned a separate Work Authorization (WA) list for this order. When Sync is clicked, iTest will automatically extract line items into standard WA orders (format WA/Year/Seq) for attaching test devices.
               </p>
             </div>
           </div>
@@ -202,24 +202,24 @@
           <!-- Order Line Items -->
           <div>
             <div class="font-semibold text-xs text-base-content/70 mb-1 flex items-center justify-between">
-              <span>Các dòng mặt hàng thuộc SO ({{ orderLines.length }} sản phẩm):</span>
-              <span class="text-xs text-primary font-mono">Tổng tiền: {{ Number(selectedOrder.amount_total || 0).toLocaleString('vi-VN') }} {{ selectedOrder.currency_name || 'VND' }}</span>
+              <span>SO Line Items ({{ orderLines.length }} products):</span>
+              <span class="text-xs text-primary font-mono">Total amount: {{ Number(selectedOrder.amount_total || 0).toLocaleString('vi-VN') }} {{ selectedOrder.currency_name || 'VND' }}</span>
             </div>
             <div class="overflow-x-auto border border-base-300 rounded-lg max-h-44 overflow-y-auto">
               <table class="table table-xs table-zebra w-full font-medium">
                 <thead>
                   <tr class="bg-base-200">
                     <th class="w-12 text-center">#</th>
-                    <th class="w-36">Mã Sản Phẩm</th>
-                    <th>Tên Sản Phẩm / Mô Tả</th>
-                    <th class="text-right w-24">Số Lượng</th>
-                    <th class="text-right w-28">Đơn Giá</th>
-                    <th class="text-right w-32">Thành Tiền</th>
+                    <th class="w-36">Product Code</th>
+                    <th>Product Name / Description</th>
+                    <th class="text-right w-24">Quantity</th>
+                    <th class="text-right w-28">Unit Price</th>
+                    <th class="text-right w-32">Line Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-if="orderLines.length === 0">
-                    <td colspan="6" class="text-center py-4 text-base-content/60">Không có dòng sản phẩm nào.</td>
+                    <td colspan="6" class="text-center py-4 text-base-content/60">No product lines.</td>
                   </tr>
                   <tr v-for="(line, idx) in orderLines" :key="line.id || idx">
                     <td class="text-center text-xs text-base-content/60">{{ idx + 1 }}</td>
@@ -236,7 +236,7 @@
         </div>
 
         <div class="modal-action">
-          <button class="btn btn-sm btn-ghost" @click="emit('close')">Đóng</button>
+          <button class="btn btn-sm btn-ghost" @click="emit('close')">Close</button>
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between pb-3 border-b border-base-300 mb-4">
         <h3 class="font-bold text-lg flex items-center gap-2">
           <font-awesome-icon :icon="['fas', 'cloud-arrow-up']" class="text-primary text-base" />
-          Import Danh Sách Thiết Bị Đã Test (CSV)
+          Import Tested Device List (CSV)
         </h3>
         <button class="btn btn-sm btn-circle btn-ghost" @click="emit('close')">
           <font-awesome-icon :icon="['fas', 'xmark']" />
@@ -14,14 +14,14 @@
       <div class="alert alert-info py-2.5 px-4 text-xs rounded-lg mb-4 flex items-start gap-2">
         <font-awesome-icon :icon="['fas', 'circle-info']" class="shrink-0 mt-0.5 text-sm" />
         <div>
-          <div class="font-semibold">Quy định Import Dữ Liệu Kiểm Thử</div>
-          <div class="opacity-90">Hệ thống hỗ trợ cấu trúc file CSV kiểm thử phần cứng (ví dụ WSLRW-C-RS485-01_tested.csv). Có thể liên kết trực tiếp vào SO hoặc theo WA (nếu nhập WA hệ thống sẽ tự động gán vào SO tương ứng).</div>
+          <div class="font-semibold">Test Data Import Rules</div>
+          <div class="opacity-90">The system supports hardware test CSV file structure (e.g. WSLRW-C-RS485-01_tested.csv). Link directly to an SO or by WA (when a WA is entered, the system automatically assigns it to the corresponding SO).</div>
         </div>
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div class="form-control">
-          <label class="label py-1"><span class="label-text font-semibold text-xs">Phương thức gán <span class="text-error">*</span></span></label>
+          <label class="label py-1"><span class="label-text font-semibold text-xs">Assignment method <span class="text-error">*</span></span></label>
           <div class="join">
             <button
               type="button"
@@ -29,7 +29,7 @@
               :class="assignMode === 'WA' ? 'btn-primary' : 'btn-ghost border-base-300'"
               @click="assignMode = 'WA'"
             >
-              Gán theo WA (khuyên dùng)
+              Assign by WA (recommended)
             </button>
             <button
               type="button"
@@ -37,7 +37,7 @@
               :class="assignMode === 'SO' ? 'btn-primary' : 'btn-ghost border-base-300'"
               @click="assignMode = 'SO'"
             >
-              Gán trực tiếp theo SO
+              Assign directly by SO
             </button>
           </div>
         </div>
@@ -45,13 +45,13 @@
         <!-- Mode WA Selection -->
         <div v-if="assignMode === 'WA'" class="space-y-3 p-3 bg-base-200/50 rounded-lg border border-base-300">
           <div class="form-control">
-            <label class="label py-1"><span class="label-text font-semibold text-xs">Chọn Work Authorization (WA) <span class="text-error">*</span></span></label>
+            <label class="label py-1"><span class="label-text font-semibold text-xs">Select Work Authorization (WA) <span class="text-error">*</span></span></label>
             <select
               v-model="selectedWaId"
               class="select select-bordered select-sm w-full font-medium"
               required
             >
-              <option value="">-- Chọn lệnh sản xuất WA --</option>
+              <option value="">-- Select WA production order --</option>
               <option
                 v-for="wa in allWas"
                 :key="wa.id"
@@ -62,22 +62,22 @@
             </select>
           </div>
           <div v-if="currentSelectedWa" class="text-xs text-base-content/70 flex flex-wrap gap-3">
-            <span>SO liên kết: <strong class="text-primary">{{ currentSelectedWa.soNumber || currentSelectedWa.saleOrder?.soNumber }}</strong></span>
-            <span>Item code: <strong class="text-warning">{{ currentSelectedWa.itemCode || 'Chưa gán' }}</strong></span>
-            <span>Kế hoạch: <strong>{{ currentSelectedWa.plannedQuantity || 0 }} pcs</strong></span>
+            <span>Linked SO: <strong class="text-primary">{{ currentSelectedWa.soNumber || currentSelectedWa.saleOrder?.soNumber }}</strong></span>
+            <span>Item code: <strong class="text-warning">{{ currentSelectedWa.itemCode || 'Not assigned' }}</strong></span>
+            <span>Plan: <strong>{{ currentSelectedWa.plannedQuantity || 0 }} pcs</strong></span>
           </div>
         </div>
 
         <!-- Mode SO Selection -->
         <div v-else class="space-y-3 p-3 bg-base-200/50 rounded-lg border border-base-300">
           <div class="form-control">
-            <label class="label py-1"><span class="label-text font-semibold text-xs">Chọn Sale Order (SO) <span class="text-error">*</span></span></label>
+            <label class="label py-1"><span class="label-text font-semibold text-xs">Select Sale Order (SO) <span class="text-error">*</span></span></label>
             <select
               v-model="selectedSoId"
               class="select select-bordered select-sm w-full font-medium"
               required
             >
-              <option value="">-- Chọn mã SO --</option>
+              <option value="">-- Select SO number --</option>
               <option
                 v-for="so in saleOrdersList"
                 :key="so.id"
@@ -93,27 +93,27 @@
               v-model="selectedWaId"
               class="select select-bordered select-sm w-full font-medium"
             >
-              <option value="">-- Chọn WA thuộc SO này (khuyên dùng để liên kết chính xác) --</option>
+              <option value="">-- Select a WA of this SO (recommended for accurate linking) --</option>
               <option
                 v-for="wa in availableWasForSelectedSo"
                 :key="wa.id"
                 :value="wa.id"
               >
-                {{ wa.waNumber }} - {{ wa.itemCode || 'Không có Item Code' }} (Kế hoạch: {{ wa.plannedQuantity || 0 }} pcs)
+                {{ wa.waNumber }} - {{ wa.itemCode || 'No ITEM CODE' }} (Plan: {{ wa.plannedQuantity || 0 }} pcs)
               </option>
             </select>
             <div v-if="availableWasForSelectedSo.length === 0" class="text-xs text-warning mt-1">
-              ⚠️ Đơn hàng này chưa có WA. Thiết bị sẽ được gán trực tiếp vào SO.
+              ⚠️ This order has no WA yet. Devices will be assigned directly to the SO.
             </div>
             <div v-else class="text-xs text-info mt-1">
-              ℹ️ Đã tìm thấy {{ availableWasForSelectedSo.length }} WA của SO này. Chọn WA giúp liên kết thiết bị theo từng mặt hàng/lệnh sản xuất cụ thể.
+              ℹ️ Found {{ availableWasForSelectedSo.length }} WA(s) of this SO. Selecting a WA links devices to specific items/production orders.
             </div>
           </div>
         </div>
 
         <!-- File upload button -->
         <div class="form-control">
-          <label class="label py-1"><span class="label-text font-semibold text-xs">Chọn File CSV <span class="text-error">*</span></span></label>
+          <label class="label py-1"><span class="label-text font-semibold text-xs">Select CSV File <span class="text-error">*</span></span></label>
           <input
             type="file"
             ref="fileInputRef"
@@ -128,20 +128,20 @@
               @click="fileInputRef?.click()"
             >
               <font-awesome-icon :icon="['fas', 'file-csv']" />
-              {{ selectedFile ? 'Đổi File Khác' : 'Chọn File CSV...' }}
+              {{ selectedFile ? 'Change File' : 'Select CSV File...' }}
             </button>
             <span v-if="selectedFile" class="text-xs font-mono text-primary font-semibold">
               {{ selectedFile.name }} ({{ (selectedFile.size / 1024).toFixed(1) }} KB)
             </span>
-            <span v-else class="text-xs text-base-content/50">Chưa có file nào được chọn</span>
+            <span v-else class="text-xs text-base-content/50">No file selected</span>
           </div>
         </div>
 
         <!-- CSV Preview -->
         <div v-if="csvPreviewRows.length > 0" class="space-y-2">
           <div class="text-xs font-semibold flex items-center justify-between">
-            <span>Bản xem trước dữ liệu ({{ csvPreviewRows.length }} dòng đầu):</span>
-            <span class="text-base-content/60 font-normal">Tổng cộng khoảng {{ totalParsedRows }} bản ghi</span>
+            <span>Data preview ({{ csvPreviewRows.length }} first rows):</span>
+            <span class="text-base-content/60 font-normal">Approximately {{ totalParsedRows }} records</span>
           </div>
           <div class="overflow-x-auto border border-base-300 rounded-lg max-h-48">
             <table class="table table-xs table-zebra w-full font-mono text-[11px]">
@@ -160,7 +160,7 @@
         </div>
 
         <div class="modal-action mt-6">
-          <button type="button" class="btn btn-sm" @click="emit('close')">Hủy</button>
+          <button type="button" class="btn btn-sm" @click="emit('close')">Cancel</button>
           <button
             type="submit"
             class="btn btn-sm btn-primary gap-1 font-semibold"
@@ -168,7 +168,7 @@
           >
             <span v-if="isSubmitting" class="loading loading-spinner loading-xs"></span>
             <font-awesome-icon v-else :icon="['fas', 'cloud-arrow-up']" />
-            Bắt Đầu Import CSV
+            Start CSV Import
           </button>
         </div>
       </form>

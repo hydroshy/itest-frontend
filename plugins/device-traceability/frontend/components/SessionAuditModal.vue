@@ -8,7 +8,7 @@
             <font-awesome-icon :icon="['fas', 'microchip']" class="text-lg" />
           </div>
           <div>
-            <h3 class="font-bold text-lg leading-tight">Bảng MemMap &amp; Chi Tiết Read-Back</h3>
+            <h3 class="font-bold text-lg leading-tight">MemMap Table &amp; Read-Back Details</h3>
             <p class="text-xs text-base-content/60">
               S/N: <span class="font-mono font-semibold text-base-content">{{ serialNumber || '—' }}</span>
               <span class="mx-2 text-base-content/30">|</span>
@@ -26,7 +26,7 @@
       <!-- Quick Stats Banner -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-2 py-3">
         <div class="bg-base-200/60 border border-base-300 rounded-lg p-2.5">
-          <div class="text-[11px] text-base-content/60 font-medium">Trạng thái Cấu hình</div>
+          <div class="text-[11px] text-base-content/60 font-medium">Config Status</div>
           <div class="text-sm font-bold flex items-center gap-1.5 mt-0.5">
             <span
               class="badge badge-sm font-bold"
@@ -38,7 +38,7 @@
         </div>
 
         <div class="bg-base-200/60 border border-base-300 rounded-lg p-2.5">
-          <div class="text-[11px] text-base-content/60 font-medium">Người Cấu Hình</div>
+          <div class="text-[11px] text-base-content/60 font-medium">Configured By</div>
           <div class="text-sm font-semibold truncate mt-0.5" :title="operator">
             {{ operator || '—' }}
           </div>
@@ -52,7 +52,7 @@
         </div>
 
         <div class="bg-base-200/60 border border-base-300 rounded-lg p-2.5">
-          <div class="text-[11px] text-base-content/60 font-medium">Thanh Ghi Đọc Lại</div>
+          <div class="text-[11px] text-base-content/60 font-medium">Read-Back Registers</div>
           <div class="text-xs font-mono mt-0.5 flex items-center gap-1">
             <span class="font-bold text-base-content">{{ registerList.length }} regs</span>
             <span v-if="passCount > 0" class="badge badge-xs badge-success text-[10px]">{{ passCount }} PASS</span>
@@ -71,7 +71,7 @@
             @click="viewMode = 'memmap'"
           >
             <font-awesome-icon :icon="['fas', 'table']" class="mr-1" />
-            Bảng MemMap ({{ filteredRegisters.length }})
+            MemMap Table ({{ filteredRegisters.length }})
           </button>
           <button
             class="btn btn-xs join-item"
@@ -79,7 +79,7 @@
             @click="viewMode = 'json'"
           >
             <font-awesome-icon :icon="['fas', 'code']" class="mr-1" />
-            JSON Thô
+            Raw JSON
           </button>
         </div>
 
@@ -92,7 +92,7 @@
               :class="statusFilter === 'all' ? 'btn-active btn-neutral' : 'btn-ghost border-base-300'"
               @click="statusFilter = 'all'"
             >
-              Tất Cả ({{ registerList.length }})
+              All ({{ registerList.length }})
             </button>
             <button
               class="btn btn-xs join-item text-success"
@@ -115,19 +115,19 @@
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Tìm địa chỉ, tên tham số..."
+            placeholder="Search address, parameter name..."
             class="input input-xs input-bordered bg-base-100 w-44"
           />
 
           <!-- Export CSV -->
           <button
             class="btn btn-xs btn-outline border-base-300 hover:btn-primary"
-            title="Xuất bảng MemMap ra CSV"
+            title="Export MemMap table to CSV"
             :disabled="!registerList.length"
             @click="exportCsv"
           >
             <font-awesome-icon :icon="['fas', 'file-csv']" class="mr-1 text-success" />
-            Xuất CSV
+            Export CSV
           </button>
         </div>
       </div>
@@ -137,7 +137,7 @@
         <!-- Loading state -->
         <div v-if="loading" class="h-full flex flex-col items-center justify-center p-8 text-base-content/60">
           <span class="loading loading-spinner loading-md text-primary mb-2"></span>
-          <span class="text-xs">Đang tải chi tiết MemMap read-back...</span>
+          <span class="text-xs">Loading MemMap read-back details...</span>
         </div>
 
         <!-- View mode: MemMap Table -->
@@ -147,11 +147,11 @@
               <tr class="bg-base-300/80 text-base-content text-[11px] font-semibold uppercase tracking-wider">
                 <th class="w-16 text-center">Dec</th>
                 <th class="w-20 text-center">Hex</th>
-                <th class="min-w-[180px]">Tên Tham Số / Chức Năng</th>
-                <th class="w-20 text-center">Định Dạng</th>
-                <th class="w-28 text-right font-mono">Giá Trị Ghi</th>
-                <th class="w-32 text-right font-mono">Đọc Lại (Read-Back)</th>
-                <th class="w-20 text-center">Trạng Thái</th>
+                <th class="min-w-[180px]">Parameter / Function Name</th>
+                <th class="w-20 text-center">Format</th>
+                <th class="w-28 text-right font-mono">Written Value</th>
+                <th class="w-32 text-right font-mono">Read-Back</th>
+                <th class="w-20 text-center">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -168,7 +168,7 @@
                   {{ reg.modbus_reg_hex || formatHex(reg.address) }}
                 </td>
                 <td class="text-xs font-medium text-base-content">
-                  {{ reg.parameter_name || ('Thanh ghi ' + reg.address) }}
+                  {{ reg.parameter_name || ('Register ' + reg.address) }}
                 </td>
                 <td class="font-mono text-center text-[11px] text-base-content/70">
                   {{ reg.format || 'HEX' }}
@@ -196,9 +196,9 @@
 
           <div v-else class="h-64 flex flex-col items-center justify-center p-8 text-base-content/60">
             <font-awesome-icon :icon="['fas', 'inbox']" class="text-3xl mb-2 opacity-40" />
-            <p class="text-xs font-medium">Không tìm thấy thanh ghi nào phù hợp.</p>
+            <p class="text-xs font-medium">No matching registers found.</p>
             <p v-if="registerList.length === 0" class="text-[11px] text-base-content/40 mt-1">
-              Thiết bị chưa có dữ liệu mảng thanh ghi read-back chi tiết hoặc chưa được cấu hình.
+              Device has no detailed read-back register data yet or has not been configured.
             </p>
           </div>
         </div>
@@ -212,10 +212,10 @@
       <!-- Footer Action -->
       <div class="modal-action border-t border-base-300 pt-3 mt-3 flex items-center justify-between">
         <div class="text-xs text-base-content/50">
-          Session ID: <span class="font-mono font-medium text-base-content/70">{{ sessionId || 'Chưa liên kết' }}</span>
+          Session ID: <span class="font-mono font-medium text-base-content/70">{{ sessionId || 'Not linked' }}</span>
         </div>
         <button class="btn btn-sm btn-ghost border border-base-300" @click="emit('close')">
-          Đóng
+          Close
         </button>
       </div>
     </div>

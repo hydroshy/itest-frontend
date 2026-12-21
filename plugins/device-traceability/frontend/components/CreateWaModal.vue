@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between pb-3 border-b border-base-300 mb-4">
         <h3 class="font-bold text-lg flex items-center gap-2">
           <font-awesome-icon :icon="['fas', 'ticket']" class="text-primary text-base" />
-          Tạo Work Authorization (WA) Thuộc SO
+          Create Work Authorization (WA) Under SO
         </h3>
         <button class="btn btn-sm btn-circle btn-ghost" @click="emit('close')">
           <font-awesome-icon :icon="['fas', 'xmark']" />
@@ -16,28 +16,28 @@
           <div class="font-bold text-primary text-sm px-1">{{ targetSo?.soNumber || 'N/A' }}</div>
         </div>
         <div class="form-control">
-          <label class="label py-1"><span class="label-text font-semibold text-xs">Mã WA (WA/xxxx/xxxxx) <span class="text-error">*</span></span></label>
+          <label class="label py-1"><span class="label-text font-semibold text-xs">WA Number (WA/xxxx/xxxxx) <span class="text-error">*</span></span></label>
           <input
             v-model="form.waNumber"
             type="text"
-            placeholder="Ví dụ: WA/2026/00001"
+            placeholder="Example: WA/2026/00001"
             class="input input-bordered input-sm w-full font-medium"
             @blur="formatWaNumber"
             required
           />
-          <span class="text-xs text-base-content/60 mt-1">Cú pháp bắt buộc theo chuẩn: WA/xxxx/xxxxx</span>
+          <span class="text-xs text-base-content/60 mt-1">Required format: WA/xxxx/xxxxx</span>
         </div>
         <div class="form-control">
-          <label class="label py-1"><span class="label-text font-semibold text-xs">Item Code / Mã SP</span></label>
+          <label class="label py-1"><span class="label-text font-semibold text-xs">ITEM CODE / Product Code</span></label>
           <input
             v-model="form.itemCode"
             type="text"
-            placeholder="Ví dụ: WS433-DI-01"
+            placeholder="Example: WS433-DI-01"
             class="input input-bordered input-sm w-full font-medium"
           />
         </div>
         <div class="form-control">
-          <label class="label py-1"><span class="label-text font-semibold text-xs">Số Lượng Dự Kiến</span></label>
+          <label class="label py-1"><span class="label-text font-semibold text-xs">Planned Quantity</span></label>
           <input
             v-model.number="form.plannedQuantity"
             type="number"
@@ -46,20 +46,20 @@
           />
         </div>
         <div class="form-control">
-          <label class="label py-1"><span class="label-text font-semibold text-xs">Ghi Chú</span></label>
+          <label class="label py-1"><span class="label-text font-semibold text-xs">Notes</span></label>
           <textarea
             v-model="form.notes"
             rows="2"
-            placeholder="Ghi chú lệnh sản xuất..."
+            placeholder="Production order notes..."
             class="textarea textarea-bordered textarea-sm w-full font-medium"
           ></textarea>
         </div>
         <div class="modal-action mt-4">
-          <button type="button" class="btn btn-sm" @click="emit('close')">Hủy</button>
+          <button type="button" class="btn btn-sm" @click="emit('close')">Cancel</button>
           <button type="submit" class="btn btn-sm btn-primary gap-1" :disabled="submitting">
             <span v-if="submitting" class="loading loading-spinner loading-xs"></span>
             <font-awesome-icon v-else :icon="['fas', 'floppy-disk']" />
-            Lưu WA
+            Save WA
           </button>
         </div>
       </form>

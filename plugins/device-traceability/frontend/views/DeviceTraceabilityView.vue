@@ -1,26 +1,17 @@
 <template>
   <div class="traceability-container w-full max-w-[1720px] mx-auto p-4 md:p-6 space-y-4">
-    <!-- Page Header (hiển thị khi không phân lập hoặc isolated view header) -->
+    <!-- Page Header (shown when not isolated, or isolated view header) -->
     <div v-if="isIsolatedView" class="isolated-header-bar flex flex-wrap items-center justify-between gap-3 p-3 bg-base-200/60 rounded-xl mb-4 border border-base-300 shadow-sm backdrop-blur-md">
       <div class="flex items-center gap-3">
         <button class="btn btn-ghost btn-sm gap-2 text-primary font-medium" @click="goBackToMenu">
-          <ArrowLeft class="w-4 h-4" /> Trở về Menu
+          <ArrowLeft class="w-4 h-4" /> Back to Menu
         </button>
         <div class="divider divider-horizontal my-1 mx-0"></div>
         <span class="isolated-title font-semibold text-base text-base-content">{{ isolatedTitle }}</span>
       </div>
       <div class="header-actions flex items-center gap-2 flex-wrap">
-        <button v-if="isSoTreeTab" class="btn btn-warning btn-sm gap-1" @click="openDisSyncDialog">
-          <Download class="w-4 h-4" /> Đồng bộ từ DIS (Odoo)
-        </button>
-        <button v-if="isSoTreeTab" class="btn btn-primary btn-sm gap-1" @click="openCreateSoDialog">
-          <Plus class="w-4 h-4" /> Tạo Sale Order Mới
-        </button>
-        <button v-if="isSoTreeTab" class="btn btn-success btn-sm gap-1" @click="openImportCsvDialog">
-          <Upload class="w-4 h-4" /> Import CSV Thiết Bị
-        </button>
         <button class="btn btn-outline btn-sm gap-1" @click="refreshActiveTabData">
-          <RefreshCw class="w-4 h-4" /> Làm mới dữ liệu
+          <RefreshCw class="w-4 h-4" /> Refresh Data
         </button>
       </div>
     </div>
@@ -32,24 +23,15 @@
         </div>
         <h2 class="text-xl md:text-2xl font-bold flex items-center gap-2.5 tracking-tight text-base-content mt-0.5">
           <Files class="w-6 h-6 text-primary" />
-          <span>Quản Lý Truy Xuất Nguồn Gốc (Traceability)</span>
+          <span>Traceability Management</span>
         </h2>
         <p class="subtitle text-xs text-base-content/70 mt-1">
-          Quản lý Sale Order, Work Authorization, Thiết Bị Kiểm Thử &amp; Cấu Hình Cuối
+          Manage Sale Orders, Work Authorizations, Tested Devices &amp; Final Configuration
         </p>
       </div>
       <div class="header-actions flex items-center gap-2 flex-wrap">
-        <button class="btn btn-warning btn-sm gap-1" @click="openDisSyncDialog">
-          <Download class="w-4 h-4" /> Đồng bộ từ DIS (Odoo)
-        </button>
-        <button class="btn btn-primary btn-sm gap-1" @click="openCreateSoDialog">
-          <Plus class="w-4 h-4" /> Tạo Sale Order Mới
-        </button>
-        <button class="btn btn-success btn-sm gap-1" @click="openImportCsvDialog">
-          <Upload class="w-4 h-4" /> Import CSV Thiết Bị
-        </button>
         <button class="btn btn-outline btn-sm gap-1" @click="refreshAllData">
-          <RefreshCw class="w-4 h-4" /> Làm mới dữ liệu
+          <RefreshCw class="w-4 h-4" /> Refresh Data
         </button>
       </div>
     </header>
@@ -63,7 +45,7 @@
         @click="switchTab('sale-orders')"
       >
         <FolderOpen class="w-4 h-4" />
-        SO &rarr; WA (Đơn Hàng &amp; Lệnh SX)
+        SO &rarr; WA (Sale Order &amp; Work Authorization)
       </button>
       <button
         role="tab"
@@ -81,7 +63,7 @@
         @click="switchTab('device-testing')"
       >
         <List class="w-4 h-4" />
-        DEVICE TESTING LIST (Danh Sách Kiểm Thử)
+        DEVICE TESTING LIST
       </button>
       <button
         role="tab"
@@ -90,7 +72,7 @@
         @click="switchTab('device-final-config')"
       >
         <CheckCircle2 class="w-4 h-4" />
-        DEVICE FINAL CONFIG LIST (Cấu Hình Cuối)
+        DEVICE FINAL CONFIG LIST
       </button>
     </div>
 
@@ -105,7 +87,7 @@
                 <input
                   v-model="soSearchNumber"
                   type="text"
-                  placeholder="Tìm mã SO..."
+                  placeholder="Search SO number..."
                   class="h-8 w-48 pl-3 pr-8 bg-base-100 hover:bg-base-200 focus:bg-base-100 text-xs font-mono text-base-content placeholder:text-base-content/40 placeholder:italic placeholder:font-light rounded-lg border border-base-300 focus:border-primary/80 focus:ring-1 focus:ring-primary/30 shadow-inner transition-all outline-none"
                   @keyup.enter="loadSoTreeData"
                 />
@@ -119,7 +101,7 @@
                 <input
                   v-model="soSearchCustomer"
                   type="text"
-                  placeholder="Tìm tên khách hàng..."
+                  placeholder="Search customer name..."
                   class="h-8 w-52 pl-3 pr-8 bg-base-100 hover:bg-base-200 focus:bg-base-100 text-xs text-base-content placeholder:text-base-content/40 placeholder:italic placeholder:font-light rounded-lg border border-base-300 focus:border-primary/80 focus:ring-1 focus:ring-primary/30 shadow-inner transition-all outline-none"
                   @keyup.enter="loadSoTreeData"
                 />
@@ -130,15 +112,15 @@
                 >✕</button>
               </div>
               <button class="btn btn-primary btn-sm gap-1" @click="loadSoTreeData">
-                <Search class="w-4 h-4" /> Tìm kiếm
+                <Search class="w-4 h-4" /> Search
               </button>
-              <button class="btn btn-ghost btn-sm text-xs" @click="resetSoFilters">Đặt lại</button>
+              <button class="btn btn-ghost btn-sm text-xs" @click="resetSoFilters">Reset</button>
             </div>
             <div class="filter-right flex flex-wrap items-center gap-2">
-              <button class="btn btn-outline btn-sm" @click="expandAllSoTree">Mở rộng tất cả</button>
-              <button class="btn btn-outline btn-sm" @click="collapseAllSoTree">Thu gọn tất cả</button>
+              <button class="btn btn-outline btn-sm" @click="expandAllSoTree">Expand All</button>
+              <button class="btn btn-outline btn-sm" @click="collapseAllSoTree">Collapse All</button>
               <span class="table-guide-hint text-xs text-base-content/60 flex items-center gap-1">
-                <Info class="w-4 h-4 text-info" /> Nhấp đúp hoặc chuột phải vào dòng SO để xem chi tiết &amp; danh sách WA
+                <Info class="w-4 h-4 text-info" /> Double-click or right-click a SO row to view details &amp; WA list
               </span>
             </div>
           </div>
@@ -147,7 +129,7 @@
             <div ref="soTableRef" class="tabulator-custom-theme"></div>
             <div v-if="soTreeLoading" class="loading-overlay absolute inset-0 bg-base-300/60 backdrop-blur-sm flex items-center justify-center gap-2 z-10">
               <Loader2 class="w-5 h-5 animate-spin text-primary" />
-              <span class="text-sm font-medium">Đang tải cây dữ liệu Sale Order...</span>
+              <span class="text-sm font-medium">Loading Sale Order tree...</span>
             </div>
           </div>
         </div>
@@ -162,7 +144,7 @@
                 <input
                   v-model="testingSearchSerial"
                   type="text"
-                  placeholder="Tìm S/N hoặc DevEUI..."
+                  placeholder="Search S/N or DevEUI..."
                   class="h-8 w-48 pl-3 pr-8 bg-base-100 hover:bg-base-200 focus:bg-base-100 text-xs font-mono text-base-content placeholder:text-base-content/40 placeholder:italic placeholder:font-light rounded-lg border border-base-300 focus:border-primary/80 focus:ring-1 focus:ring-primary/30 shadow-inner transition-all outline-none"
                   @keyup.enter="loadTestingDevices"
                 />
@@ -176,7 +158,7 @@
                 <input
                   v-model="testingSearchSo"
                   type="text"
-                  placeholder="Lọc theo Mã SO..."
+                  placeholder="Filter by SO Number..."
                   class="h-8 w-44 pl-3 pr-8 bg-base-100 hover:bg-base-200 focus:bg-base-100 text-xs font-mono text-base-content placeholder:text-base-content/40 placeholder:italic placeholder:font-light rounded-lg border border-base-300 focus:border-primary/80 focus:ring-1 focus:ring-primary/30 shadow-inner transition-all outline-none"
                   @keyup.enter="loadTestingDevices"
                 />
@@ -187,25 +169,25 @@
                 >✕</button>
               </div>
               <select v-model="testingFilterResult" class="select select-bordered select-sm w-36 h-8 min-h-0 bg-base-100 text-xs border-base-300 text-base-content rounded-lg focus:border-primary/80" @change="loadTestingDevices">
-                <option value="">Tất cả kết quả</option>
+                <option value="">All Results</option>
                 <option value="PASS">PASS</option>
                 <option value="FAIL">FAIL</option>
                 <option value="NONE">NONE / PENDING</option>
               </select>
               <button class="btn btn-primary btn-sm gap-1" @click="loadTestingDevices">
-                <Search class="w-4 h-4" /> Lọc danh sách
+                <Search class="w-4 h-4" /> Apply Filter
               </button>
-              <button class="btn btn-ghost btn-sm text-xs" @click="resetTestingFilters">Đặt lại</button>
+              <button class="btn btn-ghost btn-sm text-xs" @click="resetTestingFilters">Reset</button>
             </div>
             <div class="filter-right flex flex-wrap items-center gap-2">
               <button class="btn btn-success btn-sm gap-1" @click="openImportCsvDialog">
                 <Upload class="w-4 h-4" /> Import CSV
               </button>
               <button class="btn btn-outline btn-sm gap-1" @click="loadTestingDevices">
-                <RefreshCw class="w-4 h-4" /> Làm mới
+                <RefreshCw class="w-4 h-4" /> Refresh
               </button>
               <span class="table-guide-hint text-xs text-base-content/60 flex items-center gap-1">
-                <Info class="w-4 h-4 text-info" /> Nhấp đúp hàng để xem Báo cáo Đo Kiểm (RF Metrics & Timeline); Chuột phải để đổi trạng thái hoặc tùy chọn
+                <Info class="w-4 h-4 text-info" /> Double-click a row to view the Measurement Report (RF Metrics & Timeline); right-click to change status or options
               </span>
             </div>
           </div>
@@ -214,22 +196,22 @@
             <div ref="testingTableRef" class="tabulator-custom-theme"></div>
             <div v-if="testingLoading" class="loading-overlay absolute inset-0 bg-base-300/60 backdrop-blur-sm flex items-center justify-center gap-2 z-10">
               <Loader2 class="w-5 h-5 animate-spin text-primary" />
-              <span class="text-sm font-medium">Đang tải danh sách thiết bị kiểm thử...</span>
+              <span class="text-sm font-medium">Loading tested device list...</span>
             </div>
           </div>
 
           <!-- Pagination Bar -->
           <div class="pagination-bar flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-base-content/10 text-xs">
             <div class="text-base-content/70">
-              Tổng số: <span class="font-bold text-primary">{{ testingTotal }}</span> bản ghi
+              Total: <span class="font-bold text-primary">{{ testingTotal }}</span> records
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-base-content/70">Số dòng:</span>
+              <span class="text-base-content/70">Rows per page:</span>
               <select v-model="testingLimit" class="select select-bordered select-xs" @change="testingPage = 1; loadTestingDevices()">
-                <option :value="20">20 / trang</option>
-                <option :value="50">50 / trang</option>
-                <option :value="100">100 / trang</option>
-                <option :value="200">200 / trang</option>
+                <option :value="20">20 / page</option>
+                <option :value="50">50 / page</option>
+                <option :value="100">100 / page</option>
+                <option :value="200">200 / page</option>
               </select>
               <div class="join">
                 <button class="join-item btn btn-xs" :disabled="testingPage <= 1" @click="testingPage--; loadTestingDevices()">«</button>
@@ -252,7 +234,7 @@
                 <input
                   v-model="configSearchSerial"
                   type="text"
-                  placeholder="Tìm S/N hoặc DevEUI..."
+                  placeholder="Search S/N or DevEUI..."
                   class="h-8 w-48 pl-3 pr-8 bg-base-100 hover:bg-base-200 focus:bg-base-100 text-xs font-mono text-base-content placeholder:text-base-content/40 placeholder:italic placeholder:font-light rounded-lg border border-base-300 focus:border-primary/80 focus:ring-1 focus:ring-primary/30 shadow-inner transition-all outline-none"
                   @keyup.enter="loadFinalConfigDevices"
                 />
@@ -263,22 +245,22 @@
                 >✕</button>
               </div>
               <select v-model="configFilterStatus" class="select select-bordered select-sm w-48 h-8 min-h-0 bg-base-100 text-xs border-base-300 text-base-content rounded-lg focus:border-primary/80" @change="loadFinalConfigDevices">
-                <option value="">Tất cả trạng thái</option>
+                <option value="">All Statuses</option>
                 <option value="CONFIGURED_PASS">CONFIGURED_PASS</option>
                 <option value="CONFIG_FAILED">CONFIG_FAILED</option>
                 <option value="NONE">UNCONFIGURED / NONE</option>
               </select>
               <button class="btn btn-primary btn-sm gap-1" @click="loadFinalConfigDevices">
-                <Search class="w-4 h-4" /> Lọc danh sách
+                <Search class="w-4 h-4" /> Apply Filter
               </button>
-              <button class="btn btn-ghost btn-sm text-xs" @click="resetConfigFilters">Đặt lại</button>
+              <button class="btn btn-ghost btn-sm text-xs" @click="resetConfigFilters">Reset</button>
             </div>
             <div class="filter-right flex flex-wrap items-center gap-2">
               <button class="btn btn-outline btn-sm gap-1" @click="loadFinalConfigDevices">
-                <RefreshCw class="w-4 h-4" /> Làm mới
+                <RefreshCw class="w-4 h-4" /> Refresh
               </button>
               <span class="table-guide-hint text-xs text-base-content/60 flex items-center gap-1">
-                <Info class="w-4 h-4 text-info" /> Chuột phải để xem Session / Đổi trạng thái Config / Xóa
+                <Info class="w-4 h-4 text-info" /> Right-click to view Session / Change Config Status / Delete
               </span>
             </div>
           </div>
@@ -287,22 +269,22 @@
             <div ref="configTableRef" class="tabulator-custom-theme"></div>
             <div v-if="configLoading" class="loading-overlay absolute inset-0 bg-base-300/60 backdrop-blur-sm flex items-center justify-center gap-2 z-10">
               <Loader2 class="w-5 h-5 animate-spin text-primary" />
-              <span class="text-sm font-medium">Đang tải danh sách thiết bị cấu hình cuối...</span>
+              <span class="text-sm font-medium">Loading final-config device list...</span>
             </div>
           </div>
 
           <!-- Pagination Bar -->
           <div class="pagination-bar flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-base-content/10 text-xs">
             <div class="text-base-content/70">
-              Tổng số: <span class="font-bold text-primary">{{ configTotal }}</span> bản ghi
+              Total: <span class="font-bold text-primary">{{ configTotal }}</span> records
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-base-content/70">Số dòng:</span>
+              <span class="text-base-content/70">Rows per page:</span>
               <select v-model="configLimit" class="select select-bordered select-xs" @change="configPage = 1; loadFinalConfigDevices()">
-                <option :value="20">20 / trang</option>
-                <option :value="50">50 / trang</option>
-                <option :value="100">100 / trang</option>
-                <option :value="200">200 / trang</option>
+                <option :value="20">20 / page</option>
+                <option :value="50">50 / page</option>
+                <option :value="100">100 / page</option>
+                <option :value="200">200 / page</option>
               </select>
               <div class="join">
                 <button class="join-item btn btn-xs" :disabled="configPage <= 1" @click="configPage--; loadFinalConfigDevices()">«</button>
@@ -341,7 +323,7 @@
       @close="sessionAuditDialogVisible = false"
     />
 
-    <!-- DIALOG 3: TẠO MỚI SALE ORDER (MODULARIZED) -->
+    <!-- DIALOG 3: CREATE NEW SALE ORDER (MODULARIZED) -->
     <CreateSoModal
       :visible="createSoVisible"
       :submitting="submittingSo"
@@ -349,7 +331,7 @@
       @submit="handleCreateSoSubmit"
     />
 
-    <!-- DIALOG 4: TẠO MỚI WORK AUTHORIZATION (WA) (MODULARIZED) -->
+    <!-- DIALOG 4: CREATE NEW WORK AUTHORIZATION (WA) (MODULARIZED) -->
     <CreateWaModal
       :visible="createWaVisible"
       :target-so="targetSoForWa"
@@ -358,7 +340,7 @@
       @submit="handleCreateWaSubmit"
     />
 
-    <!-- DIALOG 5: CHI TIẾT SALE ORDER & DANH SÁCH WORK AUTHORIZATIONS (WA) (MODULARIZED) -->
+    <!-- DIALOG 5: SALE ORDER DETAILS & WORK AUTHORIZATIONS (WA) LIST (MODULARIZED) -->
     <SoDetailModal
       :visible="soDetailVisible"
       :selected-so="selectedSo"
@@ -368,13 +350,13 @@
       @import-csv-so="openImportCsvForSo"
     />
 
-    <!-- DIALOG 6: IMPORT CSV FILE ĐÃ TEST -->
+    <!-- DIALOG 6: IMPORT TESTED DEVICE CSV FILE -->
     <dialog class="modal" :class="{ 'modal-open': importCsvVisible }">
       <div class="modal-box max-w-3xl bg-base-100 border border-base-300">
         <div class="flex items-center justify-between pb-3 border-b border-base-300 mb-4">
           <h3 class="font-bold text-lg flex items-center gap-2">
             <Upload class="w-5 h-5 text-primary" />
-            Import Danh Sách Thiết Bị Đã Test (CSV)
+            Import Tested Device List (CSV)
           </h3>
           <button class="btn btn-sm btn-circle btn-ghost" @click="importCsvVisible = false">✕</button>
         </div>
@@ -382,14 +364,14 @@
         <div class="alert alert-info py-2.5 px-4 text-xs rounded-lg mb-4 flex items-start gap-2">
           <Info class="w-4 h-4 shrink-0 mt-0.5" />
           <div>
-            <div class="font-semibold">Quy định Import Dữ Liệu Kiểm Thử</div>
-            <div class="opacity-90">Hệ thống hỗ trợ cấu trúc file CSV kiểm thử phần cứng (ví dụ WSLRW-C-RS485-01_tested.csv). Có thể liên kết trực tiếp vào SO hoặc theo WA (nếu nhập WA hệ thống sẽ tự động gán vào SO tương ứng).</div>
+            <div class="font-semibold">Test Data Import Rules</div>
+            <div class="opacity-90">The system supports the hardware test CSV structure (e.g. WSLRW-C-RS485-01_tested.csv). Devices can be linked directly to a SO or via a WA (when a WA is entered, the system automatically assigns it to the corresponding SO).</div>
           </div>
         </div>
 
         <form @submit.prevent="submitCsvImport" class="space-y-4">
           <div class="form-control">
-            <label class="label py-1"><span class="label-text font-semibold text-xs">Phương thức gán <span class="text-error">*</span></span></label>
+            <label class="label py-1"><span class="label-text font-semibold text-xs">Assignment Method <span class="text-error">*</span></span></label>
             <div class="join">
               <button
                 type="button"
@@ -397,7 +379,7 @@
                 :class="importAssignMode === 'WA' ? 'btn-primary' : 'btn-ghost border-base-300'"
                 @click="importAssignMode = 'WA'"
               >
-                Gán theo WA (khuyên dùng)
+                Assign by WA (recommended)
               </button>
               <button
                 type="button"
@@ -405,20 +387,20 @@
                 :class="importAssignMode === 'SO' ? 'btn-primary' : 'btn-ghost border-base-300'"
                 @click="importAssignMode = 'SO'"
               >
-                Gán trực tiếp SO
+                Assign directly to SO
               </button>
             </div>
           </div>
 
           <!-- WA Mode -->
           <div v-if="importAssignMode === 'WA'" class="form-control">
-            <label class="label py-1"><span class="label-text font-semibold text-xs">Mã WA (WA/xxxx/xxxxx) <span class="text-error">*</span></span></label>
+            <label class="label py-1"><span class="label-text font-semibold text-xs">WA Number (WA/xxxx/xxxxx) <span class="text-error">*</span></span></label>
             <select
               v-model="selectedImportWaId"
               class="select select-bordered select-sm w-full"
               @change="handleImportWaChanged(selectedImportWaId)"
             >
-              <option value="">-- Chọn hoặc nhập mã WA --</option>
+              <option value="">-- Select or enter WA number --</option>
               <option
                 v-for="wa in allAvailableWas"
                 :key="wa.id"
@@ -428,20 +410,20 @@
               </option>
             </select>
             <div v-if="parsedAutoSo" class="text-xs text-primary mt-1 flex items-center gap-1">
-              <Check class="w-3.5 h-3.5" /> Tự động nhận diện Sale Order: <b>{{ parsedAutoSo }}</b>
+              <Check class="w-3.5 h-3.5" /> Auto-detected Sale Order: <b>{{ parsedAutoSo }}</b>
             </div>
           </div>
 
           <!-- SO Mode -->
           <div v-if="importAssignMode === 'SO'" class="space-y-3">
             <div class="form-control">
-              <label class="label py-1"><span class="label-text font-semibold text-xs">Mã Sale Order (SO) <span class="text-error">*</span></span></label>
+              <label class="label py-1"><span class="label-text font-semibold text-xs">Sale Order Number (SO) <span class="text-error">*</span></span></label>
               <select
                 v-model="selectedImportSoId"
                 class="select select-bordered select-sm w-full"
                 @change="onImportSoChanged(selectedImportSoId)"
               >
-                <option value="">-- Chọn mã SO --</option>
+                <option value="">-- Select SO number --</option>
                 <option
                   v-for="so in saleOrdersList"
                   :key="so.id"
@@ -457,27 +439,27 @@
                 v-model="selectedImportWaId"
                 class="select select-bordered select-sm w-full"
               >
-                <option value="">-- Chọn WA thuộc SO này (khuyên dùng để liên kết chính xác) --</option>
+                <option value="">-- Select a WA of this SO (recommended for accurate linking) --</option>
                 <option
                   v-for="wa in availableWasForSelectedSo"
                   :key="wa.id"
                   :value="wa.id"
                 >
-                  {{ wa.waNumber }} - {{ wa.itemCode || 'Không có Item Code' }} (Kế hoạch: {{ wa.plannedQuantity || 0 }} pcs)
+                  {{ wa.waNumber }} - {{ wa.itemCode || 'No ITEM CODE' }} (Planned: {{ wa.plannedQuantity || 0 }} pcs)
                 </option>
               </select>
               <div v-if="availableWasForSelectedSo.length === 0" class="text-xs text-warning mt-1">
-                ⚠️ Đơn hàng này chưa có WA. Thiết bị sẽ được gán trực tiếp vào SO.
+                ⚠️ This SO has no WA yet. Devices will be assigned directly to the SO.
               </div>
               <div v-else class="text-xs text-info mt-1">
-                ℹ️ Đã tìm thấy {{ availableWasForSelectedSo.length }} WA của SO này. Chọn WA giúp liên kết thiết bị theo từng mặt hàng/lệnh sản xuất cụ thể.
+                ℹ️ Found {{ availableWasForSelectedSo.length }} WA(s) for this SO. Selecting a WA links devices to the specific item/production order.
               </div>
             </div>
           </div>
 
           <!-- File upload button -->
           <div class="form-control">
-            <label class="label py-1"><span class="label-text font-semibold text-xs">Chọn File CSV <span class="text-error">*</span></span></label>
+            <label class="label py-1"><span class="label-text font-semibold text-xs">Select CSV File <span class="text-error">*</span></span></label>
             <input
               type="file"
               ref="csvFileInputRef"
@@ -487,7 +469,7 @@
             />
             <div class="flex items-center gap-3">
               <button type="button" class="btn btn-outline btn-primary btn-sm gap-2" @click="triggerFileInput">
-                <Upload class="w-4 h-4" /> Tải File CSV Lên
+                <Upload class="w-4 h-4" /> Upload CSV File
               </button>
               <span v-if="selectedFileName" class="font-mono font-bold text-xs text-primary">{{ selectedFileName }}</span>
             </div>
@@ -497,7 +479,7 @@
           <div v-if="parsedCsvDevices.length > 0" class="mt-4 border border-base-300 rounded-lg p-3 bg-base-200/50 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold">
-                Xem trước: <b>{{ parsedCsvDevices.length }}</b> bản ghi thiết bị được đọc từ file
+                Preview: <b>{{ parsedCsvDevices.length }}</b> device records read from file
               </span>
               <span class="badge badge-success badge-sm font-bold">
                 {{ parsedCsvDevices.filter(d => d.testResult === 'PASS').length }} PASS / {{ parsedCsvDevices.filter(d => d.testResult === 'FAIL').length }} FAIL
@@ -510,10 +492,10 @@
                   <tr class="bg-base-200">
                     <th class="w-36">S/N</th>
                     <th class="w-36">DevEUI</th>
-                    <th class="w-24 text-center">Kết Quả</th>
-                    <th>Item Code</th>
-                    <th class="w-28">Trạm Test</th>
-                    <th class="w-36">Thời Gian</th>
+                    <th class="w-24 text-center">Result</th>
+                    <th>ITEM CODE</th>
+                    <th class="w-28">Test Station</th>
+                    <th class="w-36">Time</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -533,12 +515,12 @@
               </table>
             </div>
             <div v-if="parsedCsvDevices.length > 5" class="text-xs text-base-content/60 text-center">
-              (Hiển thị 5 / {{ parsedCsvDevices.length }} bản ghi)
+              (Showing 5 / {{ parsedCsvDevices.length }} records)
             </div>
           </div>
 
           <div class="modal-action mt-6">
-            <button type="button" class="btn btn-ghost btn-sm" @click="importCsvVisible = false">Đóng</button>
+            <button type="button" class="btn btn-ghost btn-sm" @click="importCsvVisible = false">Close</button>
             <button
               type="submit"
               class="btn btn-success btn-sm gap-1"
@@ -546,7 +528,7 @@
             >
               <Loader2 v-if="submittingImport" class="w-4 h-4 animate-spin" />
               <Check v-else class="w-4 h-4" />
-              Xác Nhận Import Vào Hệ Thống
+              Confirm Import into System
             </button>
           </div>
         </form>
@@ -554,13 +536,13 @@
       <div class="modal-backdrop bg-black/60" @click="importCsvVisible = false"></div>
     </dialog>
 
-    <!-- DIALOG 7: CHI TIẾT & CHỈNH SỬA THÔNG TIN THIẾT BỊ / TEST -->
+    <!-- DIALOG 7: DEVICE / TEST DETAILS & EDIT -->
     <dialog class="modal" :class="{ 'modal-open': editDeviceDialogVisible }">
       <div class="modal-box max-w-2xl bg-base-100 border border-base-300">
         <div class="flex items-center justify-between pb-3 border-b border-base-300 mb-4">
           <h3 class="font-bold text-lg flex items-center gap-2">
             <Info class="w-5 h-5 text-primary" />
-            Chi Tiết & Chỉnh Sửa Thông Tin Thiết Bị
+            Device Details & Edit
           </h3>
           <button class="btn btn-sm btn-circle btn-ghost" @click="editDeviceDialogVisible = false">✕</button>
         </div>
@@ -568,29 +550,29 @@
         <div v-if="editingDeviceForm" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
-              <label class="label py-1"><span class="label-text font-semibold">Số Serial (S/N):</span></label>
+              <label class="label py-1"><span class="label-text font-semibold">Serial Number (S/N):</span></label>
               <input :value="editingDeviceForm.serialNumber" disabled class="input input-bordered input-sm bg-base-200 text-base-content/70 cursor-not-allowed" />
             </div>
             <div class="form-control">
               <label class="label py-1"><span class="label-text font-semibold">DevEUI:</span></label>
-              <input v-model="editingDeviceForm.devEui" placeholder="Nhập DevEUI (16 hex)" class="input input-bordered input-sm" />
+              <input v-model="editingDeviceForm.devEui" placeholder="Enter DevEUI (16 hex)" class="input input-bordered input-sm" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
-              <label class="label py-1"><span class="label-text font-semibold">Mã Sản Phẩm (Item):</span></label>
-              <input v-model="editingDeviceForm.itemCode" placeholder="Mã item..." class="input input-bordered input-sm" />
+              <label class="label py-1"><span class="label-text font-semibold">Product Code (Item):</span></label>
+              <input v-model="editingDeviceForm.itemCode" placeholder="Item code..." class="input input-bordered input-sm" />
             </div>
             <div class="form-control">
               <label class="label py-1"><span class="label-text font-semibold">SKU:</span></label>
-              <input v-model="editingDeviceForm.sku" placeholder="SKU sản phẩm..." class="input input-bordered input-sm" />
+              <input v-model="editingDeviceForm.sku" placeholder="Product SKU..." class="input input-bordered input-sm" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
-              <label class="label py-1"><span class="label-text font-semibold">Kết Quả Test:</span></label>
+              <label class="label py-1"><span class="label-text font-semibold">Result Test:</span></label>
               <select v-model="editingDeviceForm.testResult" class="select select-bordered select-sm">
                 <option value="PASS">PASS</option>
                 <option value="FAIL">FAIL</option>
@@ -598,10 +580,10 @@
               </select>
             </div>
             <div class="form-control">
-              <label class="label py-1"><span class="label-text font-semibold">Trạng Thái Config:</span></label>
+              <label class="label py-1"><span class="label-text font-semibold">Config Status:</span></label>
               <select v-model="editingDeviceForm.configStatus" class="select select-bordered select-sm">
-                <option value="CONFIGURED_PASS">CONFIGURED_PASS (Đã nạp)</option>
-                <option value="CONFIG_FAILED">CONFIG_FAILED (Lỗi cấu hình)</option>
+                <option value="CONFIGURED_PASS">CONFIGURED_PASS (Flashed)</option>
+                <option value="CONFIG_FAILED">CONFIG_FAILED (Configuration error)</option>
                 <option value="PENDING">PENDING / UNCONFIGURED</option>
               </select>
             </div>
@@ -609,28 +591,28 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
-              <label class="label py-1"><span class="label-text font-semibold">Trạm Kiểm Thử:</span></label>
-              <input v-model="editingDeviceForm.testStation" placeholder="Ví dụ: STATION_01" class="input input-bordered input-sm" />
+              <label class="label py-1"><span class="label-text font-semibold">Test Station:</span></label>
+              <input v-model="editingDeviceForm.testStation" placeholder="E.g. STATION_01" class="input input-bordered input-sm" />
             </div>
             <div class="form-control">
-              <label class="label py-1"><span class="label-text font-semibold">Người Kiểm Thử:</span></label>
-              <input v-model="editingDeviceForm.testPerson" placeholder="Tên hoặc mã nhân viên..." class="input input-bordered input-sm" />
+              <label class="label py-1"><span class="label-text font-semibold">Tested By:</span></label>
+              <input v-model="editingDeviceForm.testPerson" placeholder="Name or employee ID..." class="input input-bordered input-sm" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
               <label class="label py-1"><span class="label-text font-semibold">HW Version:</span></label>
-              <input v-model="editingDeviceForm.hwVersion" placeholder="Phiên bản phần cứng..." class="input input-bordered input-sm" />
+              <input v-model="editingDeviceForm.hwVersion" placeholder="Hardware version..." class="input input-bordered input-sm" />
             </div>
             <div class="form-control">
               <label class="label py-1"><span class="label-text font-semibold">FW Version:</span></label>
-              <input v-model="editingDeviceForm.fwVersion" placeholder="Phiên bản firmware..." class="input input-bordered input-sm" />
+              <input v-model="editingDeviceForm.fwVersion" placeholder="Firmware version..." class="input input-bordered input-sm" />
             </div>
           </div>
 
           <div class="form-control">
-            <label class="label py-1"><span class="label-text font-semibold">Dữ Liệu Raw Test (JSON):</span></label>
+            <label class="label py-1"><span class="label-text font-semibold">Raw Test Data (JSON):</span></label>
             <textarea
               v-model="editingDeviceForm.rawJsonText"
               rows="5"
@@ -641,23 +623,23 @@
         </div>
 
         <div class="modal-action border-t border-base-300 pt-3 mt-4">
-          <button class="btn btn-sm btn-ghost" @click="editDeviceDialogVisible = false">Hủy Bỏ</button>
+          <button class="btn btn-sm btn-ghost" @click="editDeviceDialogVisible = false">Cancel</button>
           <button class="btn btn-sm btn-primary" :disabled="savingDeviceDetails" @click="submitEditDeviceDetails">
             <Loader2 v-if="savingDeviceDetails" class="w-4 h-4 animate-spin" />
-            Lưu Thay Đổi
+            Save Changes
           </button>
         </div>
       </div>
       <div class="modal-backdrop bg-black/60" @click="editDeviceDialogVisible = false"></div>
     </dialog>
 
-    <!-- DIALOG 8: TÌM KIẾM & ĐỒNG BỘ SALES ORDER TỪ DIS (ODOO) -->
+    <!-- DIALOG 8: SEARCH & SYNC SALES ORDERS FROM DIS (ODOO) -->
     <dialog class="modal" :class="{ 'modal-open': disSyncDialogVisible }">
       <div class="modal-box max-w-5xl bg-base-100 border border-base-300">
         <div class="flex items-center justify-between pb-3 border-b border-base-300 mb-4">
           <h3 class="font-bold text-lg flex items-center gap-2">
             <RefreshCw class="w-5 h-5 text-primary" />
-            Tra Cứu & Đồng Bộ Sales Order Từ DIS (Odoo ERP)
+            Search & Sync Sales Orders from DIS (Odoo ERP)
           </h3>
           <button class="btn btn-sm btn-circle btn-ghost" @click="disSyncDialogVisible = false">✕</button>
         </div>
@@ -666,18 +648,18 @@
           <!-- Status & Mode Notice -->
           <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-base-200/60 rounded-lg border border-base-300 text-sm">
             <div class="flex items-center gap-2">
-              <span class="font-semibold text-base-content/80">Trạng thái kết nối DIS API:</span>
+              <span class="font-semibold text-base-content/80">DIS API Connection Status:</span>
               <span v-if="disStatus.connected && !disStatus.isMock" class="badge badge-success badge-sm font-semibold">
                 Live Connection (HTTPS)
               </span>
               <span v-else-if="disStatus.isMock" class="badge badge-warning badge-sm font-semibold">
-                Mock Mode (Mô phỏng offline)
+                Mock Mode (Offline Simulation)
               </span>
-              <span v-else class="badge badge-ghost badge-sm">Chưa kết nối / Đang kiểm tra...</span>
+              <span v-else class="badge badge-ghost badge-sm">Not connected / Checking...</span>
             </div>
             <div class="text-xs text-base-content/60 font-mono">
               <span v-if="disStatus.isMock">
-                (Thiếu DIS_SO_TOKEN, đang dùng dữ liệu chuẩn OpenAPI v1.1.0)
+                (DIS_SO_TOKEN missing, using OpenAPI v1.1.0 sample data)
               </span>
               <span v-else>
                 Base URL: {{ disStatus.baseUrl || 'https://dis-so.daviteq.com' }}
@@ -693,42 +675,42 @@
                 type="number"
                 min="2020"
                 max="2035"
-                placeholder="Năm (tất cả)"
+                placeholder="Year (all)"
                 class="input input-bordered input-sm w-full"
               />
             </div>
             <div class="md:col-span-2">
               <select v-model="disFilterMonth" class="select select-bordered select-sm w-full">
-                <option :value="undefined">Tất cả tháng</option>
-                <option v-for="m in 12" :key="m" :value="m">Tháng {{ m }}</option>
+                <option :value="undefined">All Months</option>
+                <option v-for="m in 12" :key="m" :value="m">Month {{ m }}</option>
               </select>
             </div>
             <div class="md:col-span-3">
               <select v-model="disFilterState" class="select select-bordered select-sm w-full">
-                <option value="">Tất cả trạng thái</option>
-                <option value="sale">Sale Order (Đã duyệt)</option>
-                <option value="done">Hoàn tất (Done)</option>
-                <option value="draft">Báo giá (Draft)</option>
-                <option value="cancel">Đã hủy (Cancel)</option>
+                <option value="">All Statuses</option>
+                <option value="sale">Sale Order (Approved)</option>
+                <option value="done">Completed (Done)</option>
+                <option value="draft">Quotation (Draft)</option>
+                <option value="cancel">Cancelled (Cancel)</option>
               </select>
             </div>
             <div class="md:col-span-4">
               <div class="join w-full">
                 <input
                   v-model="disFilterQuery"
-                  placeholder="Tìm mã SO (VD: SO26...), khách hàng..."
+                  placeholder="Search SO number (e.g. SO26...), customer..."
                   class="input input-bordered input-sm join-item w-full"
                   @keyup.enter="searchDisOrders"
                 />
                 <button class="btn btn-sm btn-primary join-item" :disabled="loadingDisList" @click="searchDisOrders">
                   <Loader2 v-if="loadingDisList" class="w-4 h-4 animate-spin" />
                   <Search v-else class="w-4 h-4" />
-                  Tìm
+                  Search
                 </button>
               </div>
             </div>
             <div class="md:col-span-1 flex items-center justify-end">
-              <button class="btn btn-sm btn-ghost btn-square" title="Làm mới" :disabled="loadingDisList" @click="searchDisOrders">
+              <button class="btn btn-sm btn-ghost btn-square" title="Refresh" :disabled="loadingDisList" @click="searchDisOrders">
                 <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loadingDisList }" />
               </button>
             </div>
@@ -739,12 +721,12 @@
             <table class="table table-xs table-pin-rows table-zebra w-full">
               <thead>
                 <tr class="bg-base-200">
-                  <th class="text-center w-20">ID Odoo</th>
-                  <th class="w-40">Mã Đơn Hàng (SO)</th>
-                  <th>Khách Hàng</th>
-                  <th>Email Khách Hàng</th>
-                  <th class="text-center w-36">Ngày Đặt Hàng</th>
-                  <th class="text-center w-28">Trạng Thái</th>
+                  <th class="text-center w-20">Odoo ID</th>
+                  <th class="w-40">Order Number (SO)</th>
+                  <th>Customer</th>
+                  <th>Email Customer</th>
+                  <th class="text-center w-36">Order Date</th>
+                  <th class="text-center w-28">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -752,13 +734,13 @@
                   <td colspan="6" class="text-center py-6 text-base-content/60">
                     <div class="flex items-center justify-center gap-2">
                       <Loader2 class="w-5 h-5 animate-spin text-primary" />
-                      <span>Đang tải danh sách đơn hàng DIS...</span>
+                      <span>Loading DIS order list...</span>
                     </div>
                   </td>
                 </tr>
                 <tr v-else-if="disOrdersList.length === 0">
                   <td colspan="6" class="text-center py-6 text-base-content/60">
-                    Không tìm thấy đơn hàng DIS nào phù hợp.
+                    No matching DIS orders found.
                   </td>
                 </tr>
                 <tr
@@ -787,7 +769,7 @@
           <div v-if="selectedDisOrder" class="mt-4 pt-4 border-t border-base-300 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-bold text-primary flex items-center gap-2">
-                <span>Chi Tiết Đơn Hàng:</span>
+                <span>Order Details:</span>
                 <span class="text-accent">{{ selectedDisOrder.name }}</span>
                 <span class="text-base-content/60 font-normal">- {{ selectedDisOrder.partner_name }}</span>
               </div>
@@ -798,7 +780,7 @@
               >
                 <Loader2 v-if="syncingDisOrder" class="w-4 h-4 animate-spin" />
                 <Check v-else class="w-4 h-4" />
-                Đồng Bộ Vào Traceability Database
+                Sync to Traceability Database
               </button>
             </div>
 
@@ -807,15 +789,15 @@
               <div v-if="selectedDisOrderWas.length > 0">
                 <div class="font-semibold text-success text-sm flex items-center gap-1 mb-2">
                   <Ticket class="w-4 h-4" />
-                  <span>Lệnh Work Authorization (WA) trên DIS ({{ selectedDisOrderWas.length }} lệnh sẵn có):</span>
+                  <span>Work Authorization (WA) orders on DIS ({{ selectedDisOrderWas.length }} available):</span>
                 </div>
                 <div class="overflow-x-auto border border-base-300 rounded-lg max-h-36 overflow-y-auto">
                   <table class="table table-xs table-pin-rows w-full">
                     <thead>
                       <tr class="bg-base-200">
-                        <th class="w-44">Mã Lệnh WA</th>
-                        <th class="text-center w-40">Trạng Thái Bảo Hành</th>
-                        <th>Mặt hàng / Chi tiết Lots</th>
+                        <th class="w-44">WA Number</th>
+                        <th class="text-center w-40">Warranty Status</th>
+                        <th>Items / Lot Details</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -823,7 +805,7 @@
                         <td class="font-bold text-warning font-mono">{{ row.wa_code }}</td>
                         <td class="text-center">
                           <span class="badge badge-sm" :class="row.warranty_status === 'under_warranty' ? 'badge-success' : 'badge-ghost'">
-                            {{ row.warranty_status || 'Chưa xác định' }}
+                            {{ row.warranty_status || 'Undetermined' }}
                           </span>
                         </td>
                         <td class="text-xs">
@@ -841,8 +823,8 @@
                 <div class="alert alert-info py-2 px-3 text-xs rounded-lg">
                   <Info class="w-4 h-4 flex-shrink-0" />
                   <div>
-                    <span class="font-bold block">Thông tin Work Authorization (WA) cho Đơn Hàng này:</span>
-                    <span>Đơn hàng này trên DIS chưa liên kết lệnh sản xuất/bảo hành (wa: []). Khi bấm 'Đồng Bộ Vào Traceability Database', hệ thống sẽ tự động bóc tách từng dòng sản phẩm (lines) bên dưới để sinh WA tương ứng (định dạng WA/&lt;NĂM&gt;/&lt;MÃ_SO&gt;-&lt;STT&gt;) cho từng mặt hàng để sẵn sàng gán thiết bị tested.</span>
+                    <span class="font-bold block">Work Authorization (WA) info for this order:</span>
+                    <span>This order has no production/warranty order linked on DIS (wa: []). When clicking 'Sync to Traceability Database', the system automatically splits each product line below to generate the corresponding WA (format WA/&lt;YEAR&gt;/&lt;SO_NUMBER&gt;-&lt;SEQ&gt;) for each item, ready for tested-device assignment.</span>
                   </div>
                 </div>
               </div>
@@ -852,17 +834,17 @@
             <div>
               <div class="font-semibold text-info text-sm flex items-center gap-1 mb-2">
                 <List class="w-4 h-4" />
-                <span>Danh sách Mặt hàng / Lines trong Đơn ({{ selectedDisOrderLines.length }} dòng):</span>
+                <span>Item / Order Lines list ({{ selectedDisOrderLines.length }} lines):</span>
               </div>
               <div class="overflow-x-auto border border-base-300 rounded-lg max-h-48 overflow-y-auto">
                 <table class="table table-xs table-pin-rows table-zebra w-full">
                   <thead>
                     <tr class="bg-base-200">
-                      <th class="text-center w-28">Loại Dòng</th>
-                      <th class="w-48">ITEM-CODE (Mã Đặt Hàng)</th>
-                      <th>Tên Sản Phẩm / Diễn Giải</th>
-                      <th class="text-right w-28">SL Yêu Cầu</th>
-                      <th class="text-right w-24">Đã Giao</th>
+                      <th class="text-center w-28">Line Type</th>
+                      <th class="w-48">ITEM-CODE (Ordering Code)</th>
+                      <th>Product Name / Description</th>
+                      <th class="text-right w-28">Qty Ordered</th>
+                      <th class="text-right w-24">Delivered</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -870,13 +852,13 @@
                       <td colspan="5" class="text-center py-4 text-base-content/60">
                         <div class="flex items-center justify-center gap-2">
                           <Loader2 class="w-4 h-4 animate-spin text-primary" />
-                          <span>Đang tải chi tiết dòng đơn hàng...</span>
+                          <span>Loading order line details...</span>
                         </div>
                       </td>
                     </tr>
                     <tr v-else-if="selectedDisOrderLines.length === 0">
                       <td colspan="5" class="text-center py-4 text-base-content/60">
-                        Không có mặt hàng nào.
+                        No items found.
                       </td>
                     </tr>
                     <tr v-for="(row, idx) in selectedDisOrderLines" :key="idx" class="hover:bg-base-200">
@@ -905,24 +887,24 @@
         </div>
 
         <div class="modal-action border-t border-base-300 pt-3 mt-4">
-          <button class="btn btn-sm btn-ghost" @click="disSyncDialogVisible = false">Đóng</button>
+          <button class="btn btn-sm btn-ghost" @click="disSyncDialogVisible = false">Close</button>
         </div>
       </div>
       <div class="modal-backdrop bg-black/60" @click="disSyncDialogVisible = false"></div>
     </dialog>
 
-    <!-- Dialog Sửa Mã SO -->
+    <!-- Edit SO Number Dialog -->
     <dialog class="modal" :class="{ 'modal-open': editSoDialogVisible }">
       <div class="modal-box max-w-md bg-base-100 border border-base-300">
         <h3 class="font-bold text-lg text-base-content flex items-center gap-2">
-          <Pencil class="w-5 h-5 text-primary" /> Sửa Mã Sale Order
+          <Pencil class="w-5 h-5 text-primary" /> Edit Sale Order Number
         </h3>
         <p class="text-xs text-base-content/70 mt-1">
-          Cập nhật mã SO mới cho đơn hàng hiện tại.
+          Update the new SO number for this order.
         </p>
 
         <div class="form-control mt-4 space-y-1">
-          <label class="label py-0"><span class="label-text text-xs font-semibold">Mã SO hiện tại</span></label>
+          <label class="label py-0"><span class="label-text text-xs font-semibold">Current SO Number</span></label>
           <input
             :value="editingSoData?.soNumber || editingSoData?.code"
             type="text"
@@ -932,40 +914,40 @@
         </div>
 
         <div class="form-control mt-3 space-y-1">
-          <label class="label py-0"><span class="label-text text-xs font-semibold">Mã SO mới <span class="text-error">*</span></span></label>
+          <label class="label py-0"><span class="label-text text-xs font-semibold">New SO Number <span class="text-error">*</span></span></label>
           <input
             v-model="newSoNumberInput"
             type="text"
-            placeholder="Ví dụ: SO/2026/01527"
+            placeholder="E.g. SO/2026/01527"
             class="input input-sm input-bordered w-full font-mono"
             @keyup.enter="handleSaveEditSo"
           />
         </div>
 
         <div class="modal-action border-t border-base-300 pt-3 mt-4">
-          <button class="btn btn-sm btn-ghost" :disabled="savingEditSo" @click="editSoDialogVisible = false">Hủy</button>
+          <button class="btn btn-sm btn-ghost" :disabled="savingEditSo" @click="editSoDialogVisible = false">Cancel</button>
           <button class="btn btn-sm btn-primary gap-1" :disabled="savingEditSo || !newSoNumberInput.trim()" @click="handleSaveEditSo">
             <span v-if="savingEditSo" class="loading loading-spinner loading-xs"></span>
             <Check v-else class="w-4 h-4" />
-            Lưu thay đổi
+            Save changes
           </button>
         </div>
       </div>
       <div class="modal-backdrop bg-black/60" @click="editSoDialogVisible = false"></div>
     </dialog>
 
-    <!-- Modal Sửa Mã WA -->
+    <!-- Edit WA Number Modal -->
     <dialog class="modal" :class="{ 'modal-open': editWaDialogVisible }">
       <div class="modal-box max-w-md bg-base-100 border border-base-300">
         <h3 class="font-bold text-lg text-base-content flex items-center gap-2">
-          <Pencil class="w-5 h-5 text-primary" /> Sửa Mã Work Assignment (WA)
+          <Pencil class="w-5 h-5 text-primary" /> Edit Work Assignment (WA) Number
         </h3>
         <p class="text-xs text-base-content/70 mt-1">
-          Cập nhật mã WA mới cho phân công công việc hiện tại.
+          Update the new WA number for this work assignment.
         </p>
 
         <div class="form-control mt-4 space-y-1">
-          <label class="label py-0"><span class="label-text text-xs font-semibold">Mã WA hiện tại</span></label>
+          <label class="label py-0"><span class="label-text text-xs font-semibold">Current WA Number</span></label>
           <input
             :value="editingWaData?.waNumber || editingWaData?.code"
             type="text"
@@ -975,47 +957,47 @@
         </div>
 
         <div class="form-control mt-3 space-y-1">
-          <label class="label py-0"><span class="label-text text-xs font-semibold">Mã WA mới <span class="text-error">*</span></span></label>
+          <label class="label py-0"><span class="label-text text-xs font-semibold">New WA Number <span class="text-error">*</span></span></label>
           <input
             v-model="newWaNumberInput"
             type="text"
-            placeholder="Ví dụ: WA/2026/01527"
+            placeholder="E.g. WA/2026/01527"
             class="input input-sm input-bordered w-full font-mono"
             @keyup.enter="handleSaveEditWa"
           />
         </div>
 
         <div class="modal-action border-t border-base-300 pt-3 mt-4">
-          <button class="btn btn-sm btn-ghost" :disabled="savingEditWa" @click="editWaDialogVisible = false">Hủy</button>
+          <button class="btn btn-sm btn-ghost" :disabled="savingEditWa" @click="editWaDialogVisible = false">Cancel</button>
           <button class="btn btn-sm btn-primary gap-1" :disabled="savingEditWa || !newWaNumberInput.trim()" @click="handleSaveEditWa">
             <span v-if="savingEditWa" class="loading loading-spinner loading-xs"></span>
             <Check v-else class="w-4 h-4" />
-            Lưu thay đổi
+            Save changes
           </button>
         </div>
       </div>
       <div class="modal-backdrop bg-black/60" @click="editWaDialogVisible = false"></div>
     </dialog>
 
-    <!-- Modal Xác Thực Mật Khẩu Thao Tác (Admin/Engineering) -->
+    <!-- Password Verification Modal for Actions (Admin/Engineering) -->
     <dialog class="modal" :class="{ 'modal-open': authPasswordDialogVisible }">
       <div class="modal-box max-w-sm bg-base-100 border border-base-300 shadow-xl">
         <h3 class="font-bold text-base text-base-content flex items-center gap-2">
-          <ShieldAlert class="w-5 h-5 text-warning" /> Xác Thực Kỹ Thuật Viên
+          <ShieldAlert class="w-5 h-5 text-warning" /> Engineer Verification
         </h3>
         <p class="text-xs text-base-content/70 mt-1">
-          Thao tác: <strong class="text-primary">{{ pendingActionLabel }}</strong>
+          Action: <strong class="text-primary">{{ pendingActionLabel }}</strong>
         </p>
         <p class="text-xs text-base-content/60 mt-0.5">
-          Vui lòng nhập mật khẩu xác thực để thực hiện thay đổi.
+          Enter the verification password to perform this change.
         </p>
 
         <div class="form-control mt-4 space-y-1">
-          <label class="label py-0"><span class="label-text text-xs font-semibold">Mật khẩu xác thực <span class="text-error">*</span></span></label>
+          <label class="label py-0"><span class="label-text text-xs font-semibold">Verification Password <span class="text-error">*</span></span></label>
           <input
             v-model="actionPasswordInput"
             type="password"
-            placeholder="Nhập mật khẩu..."
+            placeholder="Enter password..."
             class="input input-sm input-bordered w-full font-mono"
             :class="{ 'input-error': passwordError }"
             @keyup.enter="confirmPasswordProtectedAction"
@@ -1024,9 +1006,9 @@
         </div>
 
         <div class="modal-action border-t border-base-300 pt-3 mt-4">
-          <button class="btn btn-sm btn-ghost" @click="cancelPasswordDialog">Hủy</button>
+          <button class="btn btn-sm btn-ghost" @click="cancelPasswordDialog">Cancel</button>
           <button class="btn btn-sm btn-primary gap-1" :disabled="!actionPasswordInput" @click="confirmPasswordProtectedAction">
-            <Check class="w-4 h-4" /> Xác nhận
+            <Check class="w-4 h-4" /> Confirm
           </button>
         </div>
       </div>
@@ -1073,7 +1055,7 @@ import DeviceTestMetricsModal from '../components/DeviceTestMetricsModal.vue';
 const route = useRoute();
 const router = useRouter();
 
-// Isolated view check: chỉ khi url có ?isolated=true
+// Isolated view check: only when URL has ?isolated=true
 const isIsolatedView = computed(() => {
   return route.query.from === 'menu' || route.query.isolated === 'true';
 });
@@ -1094,10 +1076,10 @@ const currentDisplayTab = normalizedActiveTab;
 const isSoTreeTab = computed(() => activeTab.value === 'sale-orders' || activeTab.value === 'so-wa' || activeTab.value === 'so-item-device');
 
 const isolatedTitle = computed(() => {
-  if (normalizedActiveTab.value === 'device-testing') return 'Tra Cứu Thiết Bị Kiểm Thử (Testing Devices)';
-  if (normalizedActiveTab.value === 'device-final-config') return 'Tra Cứu Cấu Hình Cuối (Final Config Devices)';
-  if (normalizedActiveTab.value === 'so-item-device') return 'Cây Phân Cấp SO -> ITEMCODE -> TESTED DEVICE';
-  return 'Quản Lý Sale Order & Cây Dữ Liệu (Traceability)';
+  if (normalizedActiveTab.value === 'device-testing') return 'Tested Device Lookup (Testing Devices)';
+  if (normalizedActiveTab.value === 'device-final-config') return 'Final Config Lookup (Final Config Devices)';
+  if (normalizedActiveTab.value === 'so-item-device') return 'SO -> ITEMCODE -> TESTED DEVICE Hierarchy';
+  return 'Sale Order Management & Data Tree (Traceability)';
 });
 
 function goBackToMenu() {
@@ -1221,7 +1203,7 @@ const openEditDeviceDialog = (device: any) => {
 
 const submitEditDeviceDetails = async () => {
   if (!editingDeviceForm.id && !editingDeviceForm.serialNumber) {
-    ElMessage.warning('Không tìm thấy thông tin định danh thiết bị');
+    ElMessage.warning('No device identifier found');
     return;
   }
 
@@ -1230,7 +1212,7 @@ const submitEditDeviceDetails = async () => {
     try {
       parsedRaw = JSON.parse(editingDeviceForm.rawJsonText.trim());
     } catch (e: any) {
-      ElMessage.error(`Định dạng JSON Dữ liệu Raw Test không hợp lệ: ${e.message}`);
+      ElMessage.error(`Invalid Raw Test Data JSON format: ${e.message}`);
       return;
     }
   }
@@ -1266,11 +1248,11 @@ const submitEditDeviceDetails = async () => {
       throw new Error(err.message || `HTTP ${res.status}`);
     }
 
-    ElMessage.success(`Cập nhật thông tin thiết bị ${editingDeviceForm.serialNumber} thành công!`);
+    ElMessage.success(`Device ${editingDeviceForm.serialNumber} updated successfully!`);
     editDeviceDialogVisible.value = false;
     refreshActiveTabData();
   } catch (err: any) {
-    ElMessage.error(`Lỗi cập nhật chi tiết thiết bị: ${err.message}`);
+    ElMessage.error(`Error updating device details: ${err.message}`);
   } finally {
     savingDeviceDetails.value = false;
   }
@@ -1380,7 +1362,7 @@ const onImportSoChanged = async (soIdVal: string) => {
       availableWasForSelectedSo.value = [];
     }
   } catch (err) {
-    console.warn('Lỗi tải danh sách WA của SO:', err);
+    console.warn('Error loading WA list for SO:', err);
     availableWasForSelectedSo.value = [];
   }
 };
@@ -1395,7 +1377,7 @@ const fetchAllWas = async () => {
       allAvailableWas.value = Array.isArray(data) ? data : (data.items || data.data || []);
     }
   } catch (err) {
-    console.warn('Lỗi tải danh sách WA:', err);
+    console.warn('Error loading WA list:', err);
   }
 };
 
@@ -1493,7 +1475,7 @@ const checkDisStatus = async () => {
       disStatus.isMock = true;
     }
   } catch (err) {
-    console.warn('Lỗi kiểm tra DIS API status, fallback sang Mock:', err);
+    console.warn('Error checking DIS API status, falling back to Mock:', err);
     disStatus.connected = true;
     disStatus.isMock = true;
     disStatus.baseUrl = 'https://dis-so.daviteq.com (Mock Fallback)';
@@ -1547,12 +1529,12 @@ const searchDisOrders = async () => {
         : (result.items || result.data || (result.result && result.result.items) || []);
       disOrdersList.value = Array.isArray(list) ? list : [];
     } else {
-      ElMessage.warning('Không tải được danh sách đơn hàng từ DIS API.');
+      ElMessage.warning('Could not load order list from DIS API.');
       disOrdersList.value = [];
     }
   } catch (err) {
-    console.error('Lỗi khi tìm kiếm DIS Sales Orders:', err);
-    ElMessage.error('Lỗi kết nối khi gọi DIS API.');
+    console.error('Error searching DIS Sales Orders:', err);
+    ElMessage.error('Connection error when calling DIS API.');
     disOrdersList.value = [];
   } finally {
     loadingDisList.value = false;
@@ -1614,7 +1596,7 @@ const handleDisOrderSelect = async (row: any) => {
       };
       const rawLines = detail.lines || detail.items || detail.order_line || [];
       const linesArray = Array.isArray(rawLines) ? rawLines : [];
-      // Lọc bỏ line có default_code === 'N/A' hoặc rỗng và map item_code từ default_code
+      // Filter out lines with default_code === 'N/A' or empty and map item_code from default_code
       selectedDisOrderLines.value = linesArray
         .filter((l: any) => {
           const code = String(l.default_code || l.ordering_code || l.sku || '').trim().toUpperCase();
@@ -1633,7 +1615,7 @@ const handleDisOrderSelect = async (row: any) => {
       selectedDisOrderWas.value = [];
     }
   } catch (err) {
-    console.error('Lỗi khi tải chi tiết SO từ DIS:', err);
+    console.error('Error loading SO details from DIS:', err);
     selectedDisOrderLines.value = [];
     selectedDisOrderWas.value = [];
   } finally {
@@ -1684,7 +1666,7 @@ const syncSelectedDisOrderToDatabase = async () => {
     if (res.ok) {
       const result = await res.json();
       const syncedWa = result.syncedWaCount || (Array.isArray(result.workAuthorizations) ? result.workAuthorizations.length : 0);
-      ElMessage.success(result.message || `Đồng bộ thành công Sales Order ${selectedDisOrder.value.name} (${syncedWa} lệnh WA)!`);
+      ElMessage.success(result.message || `Successfully synced Sales Order ${selectedDisOrder.value.name} (${syncedWa} WA order(s))!`);
       disSyncDialogVisible.value = false;
       await loadSoTreeData();
       if (result.so?.id) {
@@ -1692,11 +1674,11 @@ const syncSelectedDisOrderToDatabase = async () => {
       }
     } else {
       const err = await res.json().catch(() => ({}));
-      ElMessage.error(err.message || 'Không thể đồng bộ Sales Order từ DIS.');
+      ElMessage.error(err.message || 'Could not sync Sales Order from DIS.');
     }
   } catch (err) {
-    console.error('Lỗi khi đồng bộ đơn hàng DIS:', err);
-    ElMessage.error('Lỗi mạng khi thực hiện đồng bộ.');
+    console.error('Error syncing DIS order:', err);
+    ElMessage.error('Network error during sync.');
   } finally {
     syncingDisOrder.value = false;
   }
@@ -1720,10 +1702,10 @@ const initSoTreeTable = () => {
     dataTreeChildField: '_children',
     layout: 'fitColumns',
     responsiveLayout: 'collapse',
-    placeholder: 'Không có dữ liệu Sale Order',
+    placeholder: 'No Sale Order data',
     columns: [
       {
-        title: 'Mã / Phân Cấp Đối Tượng',
+        title: 'Code / Entity Hierarchy',
         field: 'code',
         widthGrow: 2.4,
         responsive: 0,
@@ -1754,7 +1736,7 @@ const initSoTreeTable = () => {
               new Set(waList.map((w: any) => (w.waNumber || w.wa_number || (w.type === 'WA' ? w.code : null))).filter(Boolean))
             );
             const waCount = waNumbers.length > 0 ? waNumbers.length : (rowData.waCount ?? 0);
-            const waTooltip = waNumbers.length > 0 ? `Danh sách WA:\n- ${waNumbers.join('\n- ')}\n(Nhấp đúp hoặc chuột phải để xem chi tiết)` : 'Chưa có lệnh WA';
+            const waTooltip = waNumbers.length > 0 ? `WA List:\n- ${waNumbers.join('\n- ')}\n(Double-click or right-click to view details)` : 'No WA order yet';
             const waBadge = `<span class="badge-so-wa-count" title="${waTooltip}">📑 ${waCount} WA</span>`;
 
             return `<span class="tree-node ${badgeClass}">
@@ -1790,7 +1772,7 @@ const initSoTreeTable = () => {
         },
       },
       {
-        title: 'Khách Hàng / Diễn Giải / SKU',
+        title: 'Customer / Description / SKU',
         field: 'customerName',
         widthGrow: 2.2,
         formatter: (cell) => {
@@ -1798,14 +1780,14 @@ const initSoTreeTable = () => {
           const type = (rowData.type || '').toUpperCase();
           if (type === 'SO') {
             const email = rowData.partnerEmail || rowData.partner_email || rowData.customerEmail || rowData.customer_email || rowData.email || rowData.partner?.email || rowData.customer?.email || '';
-            const emailHtml = email ? ` <span class="customer-email-badge" title="Email liên hệ">&lt;${email}&gt;</span>` : '';
-            const cust = rowData.customerName || '<span class="text-muted">Không có tên KH</span>';
+            const emailHtml = email ? ` <span class="customer-email-badge" title="Contact email">&lt;${email}&gt;</span>` : '';
+            const cust = rowData.customerName || '<span class="text-muted">No customer name</span>';
             return `<div class="customer-cell"><span class="cust-name">${cust}</span>${emailHtml}</div>`;
           }
           if (type === 'ITEM' || type === 'ITEM_CODE' || type === 'ITEM-CODE' || type === 'SKU' || type === 'PRODUCT') {
             const desc = rowData.description || rowData.productName || rowData.itemCode || '-';
             const skuTag = rowData.sku && rowData.sku !== rowData.itemCode ? ` <span class="badge-item-sub">SKU: ${rowData.sku}</span>` : '';
-            const waTag = rowData.waNumber ? ` <span class="badge-wa-sm" title="Lệnh WA gắn kèm: ${rowData.waNumber}">WA: ${rowData.waNumber}</span>` : '';
+            const waTag = rowData.waNumber ? ` <span class="badge-wa-sm" title="Attached WA order: ${rowData.waNumber}">WA: ${rowData.waNumber}</span>` : '';
             return `<div class="item-desc-cell"><span class="sku-cell" title="${desc}">${desc}</span>${skuTag}${waTag}</div>`;
           }
           if (type === 'DEVICE' || type === 'SERIAL_NUMBER' || type === 'SERIAL') {
@@ -1817,7 +1799,7 @@ const initSoTreeTable = () => {
         },
       },
       {
-        title: 'SL / DevEUI',
+        title: 'Qty / DevEUI',
         field: 'plannedQuantity',
         widthGrow: 1.3,
         cellClick: (e, cell) => {
@@ -1845,18 +1827,18 @@ const initSoTreeTable = () => {
             );
             const waCount = waNumbers.length > 0 ? waNumbers.length : (rowData.waCount ?? 0);
             return `<div class="d-flex align-items-center gap-1">
-              <span class="quantity-badge so">${count} thiết bị${items}</span>
-              <span class="badge-so-wa-pill" title="Tổng số lệnh Work Authorization">${waCount} WA</span>
+              <span class="quantity-badge so">${count} devices${items}</span>
+              <span class="badge-so-wa-pill" title="Total Work Authorization orders">${waCount} WA</span>
             </div>`;
           }
           if (type === 'ITEM' || type === 'ITEM_CODE' || type === 'ITEM-CODE' || type === 'SKU' || type === 'PRODUCT') {
             const planned = rowData.plannedQuantity ?? rowData.quantity ?? 0;
             const tested = rowData.testedCount ?? rowData.totalDevices ?? (rowData.devices ? rowData.devices.length : 0);
-            return `<span class="quantity-badge item" title="Đã có ${tested} / Kế hoạch ${planned}">${tested}/${planned} chiếc</span>`;
+            return `<span class="quantity-badge item" title="${tested} / Planned ${planned}">${tested}/${planned} units</span>`;
           }
           if (type === 'WA') {
             const count = rowData.plannedQuantity ?? rowData.quantity ?? rowData.deviceCount ?? 0;
-            return `<span class="quantity-badge wa">${count} chiếc</span>`;
+            return `<span class="quantity-badge wa">${count} units</span>`;
           }
           if (type === 'DEVICE' || type === 'SERIAL_NUMBER' || type === 'SERIAL') {
             return `<span class="mono-font deveui-code">${rowData.devEui || '<span class="text-muted">-</span>'}</span>`;
@@ -1865,7 +1847,7 @@ const initSoTreeTable = () => {
         },
       },
       {
-        title: 'Tiến Độ / Trạng Thái Test',
+        title: 'Test Progress / Status',
         field: 'testResult',
         widthGrow: 1.8,
         hozAlign: 'center',
@@ -1882,7 +1864,7 @@ const initSoTreeTable = () => {
             const pct = Math.min(100, Math.round((passCount / denom) * 100));
 
             return `
-              <div class="progress-cell-wrapper" title="PASS: ${passCount} | FAIL: ${failCount} | Kế hoạch: ${planned}">
+              <div class="progress-cell-wrapper" title="PASS: ${passCount} | FAIL: ${failCount} | Planned: ${planned}">
                 <div class="mini-progress-bar">
                   <div class="progress-fill ${pct >= 100 ? 'complete' : ''}" style="width: ${pct}%"></div>
                 </div>
@@ -1900,7 +1882,7 @@ const initSoTreeTable = () => {
             const total = rowData.totalDevices ?? (passCount + failCount);
             const pct = total > 0 ? Math.min(100, Math.round((passCount / total) * 100)) : 0;
             return `
-              <div class="progress-cell-wrapper" title="Tổng PASS: ${passCount}/${total}">
+              <div class="progress-cell-wrapper" title="Total PASS: ${passCount}/${total}">
                 <div class="mini-progress-bar">
                   <div class="progress-fill so-fill ${pct >= 100 && total > 0 ? 'complete' : ''}" style="width: ${pct}%"></div>
                 </div>
@@ -1934,7 +1916,7 @@ const initSoTreeTable = () => {
           const type = (rowData.type || '').toUpperCase();
           if (type === 'SO' || type === 'ITEM' || type === 'ITEM_CODE' || type === 'SKU' || type === 'WA') {
             const cfgPass = rowData.configPassCount != null ? rowData.configPassCount : (rowData.deviceConfigPassCount ?? 0);
-            return `<span class="count-badge pass" title="Số lượng thiết bị đã cấu hình đạt">CFG PASS: ${cfgPass}</span>`;
+            return `<span class="count-badge pass" title="Number of devices successfully configured">CFG PASS: ${cfgPass}</span>`;
           }
           const res = (rowData.configStatus || rowData.finalConfigStatus || 'NONE').toUpperCase();
           if (res === 'CONFIGURED_PASS' || res === 'PASS') return '<span class="status-pill pass">CONFIG PASS</span>';
@@ -1943,7 +1925,7 @@ const initSoTreeTable = () => {
         },
       },
       {
-        title: 'Thời Gian',
+        title: 'Time',
         field: 'createdAt',
         widthGrow: 1.3,
         hozAlign: 'center',
@@ -1952,7 +1934,7 @@ const initSoTreeTable = () => {
           if (!d) return '<span class="text-muted">-</span>';
           try {
             const dt = new Date(d);
-            return dt.toLocaleDateString('vi-VN') + ' ' + dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            return dt.toLocaleDateString('en-US') + ' ' + dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
           } catch {
             return String(d);
           }
@@ -1965,19 +1947,19 @@ const initSoTreeTable = () => {
 
       if (data.type === 'SO') {
         menu.push({
-          label: '➕ Thêm Work Authorization (WA)...',
+          label: '➕ Add Work Authorization (WA)...',
           action: () => {
             openCreateWaDialog(data);
           },
         });
         menu.push({
-          label: '📥 Import CSV Thiết Bị vào SO này...',
+          label: '📥 Import Device CSV into this SO...',
           action: () => {
             openImportCsvForSo(data.id);
           },
         });
         menu.push({
-          label: '✏️ Sửa mã Sale Order...',
+          label: '✏️ Edit Sale Order Number...',
           action: () => openEditSoDialog(data),
         });
         menu.push({
@@ -1985,95 +1967,95 @@ const initSoTreeTable = () => {
           action: () => handleSyncDis(data.id),
         });
         menu.push({
-          label: '❌ Xóa Sale Order...',
+          label: '❌ Delete Sale Order...',
           action: () => handleDeleteSo(data.id, data.soNumber || data.code),
         });
       } else if (data.type === 'ITEM' || data.type === 'ITEM_CODE' || data.type === 'ITEM-CODE' || data.type === 'SKU') {
         menu.push({
-          label: '📥 Import CSV Thiết Bị vào Sản Phẩm này...',
+          label: '📥 Import Device CSV into this product...',
           action: () => {
             openImportCsvForSo(data.soId || data.id);
           },
         });
         menu.push({
-          label: '❌ Xóa Item Code thuộc SO...',
+          label: '❌ Delete ITEM CODE from this SO...',
           action: () => {
             handleDeleteItemCode(data.soId, data.itemCode || data.code);
           },
         });
       } else if (data.type === 'WA') {
         menu.push({
-          label: '📥 Import CSV Thiết Bị vào WA này...',
+          label: '📥 Import Device CSV into this WA...',
           action: () => {
             openImportCsvForWa(data.soId, data.id);
           },
         });
         menu.push({
-          label: '✏️ Sửa mã WA...',
+          label: '✏️ Edit WA Number...',
           action: () => {
             openEditWaDialog(data);
           },
         });
         menu.push({
-          label: '❌ Xóa WA này...',
+          label: '❌ Delete this WA...',
           action: () => {
             handleDeleteWa(data.id, data.waNumber || data.code);
           },
         });
       } else if (data.type === 'DEVICE') {
         menu.push({
-          label: '🧪 Đặt Test Status: PASS',
+          label: '🧪 Set Test Status: PASS',
           action: () => {
-            requestProtectedAction('Đặt Test Status: PASS', () =>
+            requestProtectedAction('Set Test Status: PASS', () =>
               handleUpdateDeviceStatus(data.id, { testResult: 'PASS', status: 'PASS', statusType: 'test_result' })
             );
           },
         });
         menu.push({
-          label: '❌ Đặt Test Status: FAIL',
+          label: '❌ Set Test Status: FAIL',
           action: () => {
-            requestProtectedAction('Đặt Test Status: FAIL', () =>
+            requestProtectedAction('Set Test Status: FAIL', () =>
               handleUpdateDeviceStatus(data.id, { testResult: 'FAIL', status: 'FAIL', statusType: 'test_result' })
             );
           },
         });
         menu.push({
-          label: '⚪ Đặt Test Status: NONE',
+          label: '⚪ Set Test Status: NONE',
           action: () => {
-            requestProtectedAction('Đặt Test Status: NONE', () =>
+            requestProtectedAction('Set Test Status: NONE', () =>
               handleUpdateDeviceStatus(data.id, { testResult: 'NONE', status: 'NONE', statusType: 'test_result' })
             );
           },
         });
         menu.push({ separator: true });
         menu.push({
-          label: '⚙️ Đặt Final Config: CONFIGURED_PASS',
+          label: '⚙️ Set Final Config: CONFIGURED_PASS',
           action: () => {
-            requestProtectedAction('Đặt Final Config: CONFIGURED_PASS', () =>
+            requestProtectedAction('Set Final Config: CONFIGURED_PASS', () =>
               handleUpdateDeviceStatus(data.id, { configStatus: 'CONFIGURED_PASS', status: 'CONFIGURED_PASS', statusType: 'config_status' })
             );
           },
         });
         menu.push({
-          label: '⚙️ Đặt Final Config: CONFIG_FAILED',
+          label: '⚙️ Set Final Config: CONFIG_FAILED',
           action: () => {
-            requestProtectedAction('Đặt Final Config: CONFIG_FAILED', () =>
+            requestProtectedAction('Set Final Config: CONFIG_FAILED', () =>
               handleUpdateDeviceStatus(data.id, { configStatus: 'CONFIG_FAILED', status: 'CONFIG_FAILED', statusType: 'config_status' })
             );
           },
         });
         menu.push({
-          label: '⚙️ Đặt Final Config: UNCONFIGURED (NONE)',
+          label: '⚙️ Set Final Config: UNCONFIGURED (NONE)',
           action: () => {
-            requestProtectedAction('Đặt Final Config: UNCONFIGURED (NONE)', () =>
+            requestProtectedAction('Set Final Config: UNCONFIGURED (NONE)', () =>
               handleUpdateDeviceStatus(data.id, { configStatus: 'UNCONFIGURED', status: 'UNCONFIGURED', statusType: 'config_status' })
             );
           },
         });
         menu.push({
-          label: '🔬 Xem Bảng MemMap Read-Back...',
+          label: '🔬 View MemMap Read-Back Table...',
           action: () => {
-            requestProtectedAction('Xem Bảng MemMap Read-Back', () => {
+            requestProtectedAction('View MemMap Read-Back Table', () => {
               selectedSessionDevice.value = data;
               sessionAuditDialogVisible.value = true;
             });
@@ -2081,9 +2063,9 @@ const initSoTreeTable = () => {
         });
         menu.push({ separator: true });
         menu.push({
-          label: '🗑️ Xóa thiết bị này',
+          label: '🗑️ Delete this device',
           action: () => {
-            requestProtectedAction(`Xóa thiết bị ${data.serialNumber || data.code}`, () =>
+            requestProtectedAction(`Delete device ${data.serialNumber || data.code}`, () =>
               handleDeleteDevice(data.id, data.serialNumber || data.code)
             );
           },
@@ -2121,7 +2103,7 @@ const loadSoTreeData = async () => {
       soTabulator.redraw(true);
     }
   } catch (err: any) {
-    ElMessage.error(`Lỗi tải cây dữ liệu Sale Order: ${err.message}`);
+    ElMessage.error(`Error loading Sale Order tree: ${err.message}`);
   } finally {
     soTreeLoading.value = false;
   }
@@ -2164,7 +2146,7 @@ const initTestingTable = () => {
     data: [],
     layout: 'fitColumns',
     responsiveLayout: 'collapse',
-    placeholder: 'Không có dữ liệu thiết bị kiểm thử',
+    placeholder: 'No tested device data',
     columns: [
       {
         title: 'SERIAL_NUMBER',
@@ -2193,7 +2175,7 @@ const initTestingTable = () => {
         widthGrow: 1.6,
         formatter: (cell) => {
           const row = cell.getRow().getData();
-          const val = cell.getValue() || row.APP_EUI || row.app_eui || row.test_raw_data?.app_eui || row.testRawData?.app_eui || '-';
+          const val = cell.getValue() || row.test_raw_data?.app_eui || row.testRawData?.app_eui || row.APP_EUI || row.app_eui || '00000000';
           return `<span class="mono-font">${val}</span>`;
         },
       },
@@ -2290,7 +2272,7 @@ const initTestingTable = () => {
           if (!d) return '<span class="text-muted">-</span>';
           try {
             const dt = new Date(d);
-            return dt.toLocaleDateString('vi-VN') + ' ' + dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            return dt.toLocaleDateString('en-US') + ' ' + dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
           } catch {
             return String(d);
           }
@@ -2304,53 +2286,53 @@ const initTestingTable = () => {
       const data = row.getData();
       return [
         {
-          label: '🧪 Đặt Test Status: PASS',
+          label: '🧪 Set Test Status: PASS',
           action: () =>
-            requestProtectedAction('Đặt Test Status: PASS', () =>
+            requestProtectedAction('Set Test Status: PASS', () =>
               handleUpdateDeviceStatus(data.id, { testResult: 'PASS', status: 'PASS', statusType: 'test_result' })
             ),
         },
         {
-          label: '❌ Đặt Test Status: FAIL',
+          label: '❌ Set Test Status: FAIL',
           action: () =>
-            requestProtectedAction('Đặt Test Status: FAIL', () =>
+            requestProtectedAction('Set Test Status: FAIL', () =>
               handleUpdateDeviceStatus(data.id, { testResult: 'FAIL', status: 'FAIL', statusType: 'test_result' })
             ),
         },
         {
-          label: '⚪ Đặt Test Status: NONE',
+          label: '⚪ Set Test Status: NONE',
           action: () =>
-            requestProtectedAction('Đặt Test Status: NONE', () =>
+            requestProtectedAction('Set Test Status: NONE', () =>
               handleUpdateDeviceStatus(data.id, { testResult: 'NONE', status: 'NONE', statusType: 'test_result' })
             ),
         },
         { separator: true },
         {
-          label: '📊 Xem Chi Tiết Báo Cáo Đo Kiểm (Metrics & RF)...',
+          label: '📊 View Measurement Report Details (Metrics & RF)...',
           action: () =>
-            requestProtectedAction('Xem Báo Cáo Đo Kiểm', () => openMetricsReport(data)),
+            requestProtectedAction('View Measurement Report', () => openMetricsReport(data)),
         },
         {
-          label: '📋 Xem Dữ Liệu Raw Test...',
+          label: '📋 View Raw Test Data...',
           action: () =>
-            requestProtectedAction('Xem Dữ Liệu Raw Test', () => {
+            requestProtectedAction('View Raw Test Data', () => {
               selectedRawDevice.value = data;
               rawTestDialogVisible.value = true;
             }),
         },
         {
-          label: '🔬 Xem Bảng MemMap Read-Back...',
+          label: '🔬 View MemMap Read-Back Table...',
           action: () =>
-            requestProtectedAction('Xem Bảng MemMap Read-Back', () => {
+            requestProtectedAction('View MemMap Read-Back Table', () => {
               selectedSessionDevice.value = data;
               sessionAuditDialogVisible.value = true;
             }),
         },
         { separator: true },
         {
-          label: '🗑️ Xóa Thiết Bị Này',
+          label: '🗑️ Delete This Device',
           action: () =>
-            requestProtectedAction(`Xóa thiết bị ${data.serialNumber}`, () =>
+            requestProtectedAction(`Delete device ${data.serialNumber}`, () =>
               handleDeleteDevice(data.id, data.serialNumber)
             ),
         },
@@ -2385,7 +2367,7 @@ const loadTestingDevices = async () => {
       testingTabulator.redraw(true);
     }
   } catch (err: any) {
-    ElMessage.error(`Lỗi tải danh sách kiểm thử: ${err.message}`);
+    ElMessage.error(`Error loading test list: ${err.message}`);
   } finally {
     testingLoading.value = false;
   }
@@ -2414,7 +2396,7 @@ const initConfigTable = () => {
     data: [],
     layout: 'fitColumns',
     responsiveLayout: 'collapse',
-    placeholder: 'Không có dữ liệu thiết bị cấu hình cuối',
+    placeholder: 'No final-config device data',
     columns: [
       {
         title: 'Serial Number (S/N)',
@@ -2435,7 +2417,7 @@ const initConfigTable = () => {
         widthGrow: 1.6,
         formatter: (cell) => {
           const row = cell.getRow().getData();
-          const val = cell.getValue() || row.app_eui || row.test_raw_data?.app_eui || row.testRawData?.app_eui || '-';
+          const val = cell.getValue() || row.test_raw_data?.app_eui || row.testRawData?.app_eui || row.app_eui || '00000000';
           return `<span class="mono-font">${val}</span>`;
         },
       },
@@ -2456,7 +2438,7 @@ const initConfigTable = () => {
         formatter: (cell) => cell.getValue() || cell.getRow().getData().itemCode || '<span class="text-muted">-</span>',
       },
       {
-        title: 'Người Cấu Hình',
+        title: 'Configured By',
         field: 'configPerson',
         widthGrow: 1.4,
         formatter: (cell) => {
@@ -2466,7 +2448,7 @@ const initConfigTable = () => {
         },
       },
       {
-        title: 'Trạng Thái Cấu Hình',
+        title: 'Config Status',
         field: 'configStatus',
         widthGrow: 1.6,
         hozAlign: 'center',
@@ -2483,11 +2465,11 @@ const initConfigTable = () => {
         widthGrow: 2.0,
         formatter: (cell) => {
           const val = cell.getValue();
-          return val ? `<span class="mono-font session-id-text">${val}</span>` : '<span class="text-muted">Chưa gắn session</span>';
+          return val ? `<span class="mono-font session-id-text">${val}</span>` : '<span class="text-muted">No session attached</span>';
         },
       },
       {
-        title: 'Thời Gian Cập Nhật',
+        title: 'Updated At',
         field: 'updatedAt',
         widthGrow: 1.4,
         hozAlign: 'center',
@@ -2496,7 +2478,7 @@ const initConfigTable = () => {
           if (!d) return '<span class="text-muted">-</span>';
           try {
             const dt = new Date(d);
-            return dt.toLocaleDateString('vi-VN') + ' ' + dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            return dt.toLocaleDateString('en-US') + ' ' + dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
           } catch {
             return String(d);
           }
@@ -2507,40 +2489,40 @@ const initConfigTable = () => {
       const data = row.getData();
       return [
         {
-          label: '⚙️ Đặt Config Status: CONFIGURED_PASS',
+          label: '⚙️ Set Config Status: CONFIGURED_PASS',
           action: () =>
-            requestProtectedAction('Đặt Config Status: CONFIGURED_PASS', () =>
+            requestProtectedAction('Set Config Status: CONFIGURED_PASS', () =>
               handleUpdateDeviceStatus(data.id, { configStatus: 'CONFIGURED_PASS', status: 'CONFIGURED_PASS', statusType: 'config_status' })
             ),
         },
         {
-          label: '⚙️ Đặt Config Status: CONFIG_FAILED',
+          label: '⚙️ Set Config Status: CONFIG_FAILED',
           action: () =>
-            requestProtectedAction('Đặt Config Status: CONFIG_FAILED', () =>
+            requestProtectedAction('Set Config Status: CONFIG_FAILED', () =>
               handleUpdateDeviceStatus(data.id, { configStatus: 'CONFIG_FAILED', status: 'CONFIG_FAILED', statusType: 'config_status' })
             ),
         },
         {
-          label: '⚙️ Đặt Config Status: UNCONFIGURED (NONE)',
+          label: '⚙️ Set Config Status: UNCONFIGURED (NONE)',
           action: () =>
-            requestProtectedAction('Đặt Config Status: UNCONFIGURED (NONE)', () =>
+            requestProtectedAction('Set Config Status: UNCONFIGURED (NONE)', () =>
               handleUpdateDeviceStatus(data.id, { configStatus: 'UNCONFIGURED', status: 'UNCONFIGURED', statusType: 'config_status' })
             ),
         },
         { separator: true },
         {
-          label: '📊 Xem Bảng MemMap Read-Back & Session...',
+          label: '📊 View MemMap Read-Back Table & Session...',
           action: () =>
-            requestProtectedAction('Xem Bảng MemMap Read-Back & Session', () => {
+            requestProtectedAction('View MemMap Read-Back Table & Session', () => {
               selectedSessionDevice.value = data;
               sessionAuditDialogVisible.value = true;
             }),
         },
         { separator: true },
         {
-          label: '🗑️ Xóa Thiết Bị Này',
+          label: '🗑️ Delete This Device',
           action: () =>
-            requestProtectedAction(`Xóa thiết bị ${data.serialNumber}`, () =>
+            requestProtectedAction(`Delete device ${data.serialNumber}`, () =>
               handleDeleteDevice(data.id, data.serialNumber)
             ),
         },
@@ -2574,7 +2556,7 @@ const loadFinalConfigDevices = async () => {
       configTabulator.redraw(true);
     }
   } catch (err: any) {
-    ElMessage.error(`Lỗi tải danh sách cấu hình cuối: ${err.message}`);
+    ElMessage.error(`Error loading final-config list: ${err.message}`);
   } finally {
     configLoading.value = false;
   }
@@ -2615,7 +2597,7 @@ const cancelPasswordDialog = () => {
 
 const confirmPasswordProtectedAction = async () => {
   if (actionPasswordInput.value !== REQUIRED_ACTION_PASSWORD) {
-    passwordError.value = 'Mật khẩu xác thực không đúng!';
+    passwordError.value = 'Incorrect verification password!';
     return;
   }
   const callback = pendingActionCallback;
@@ -2641,21 +2623,21 @@ const handleUpdateDeviceStatus = async (
       throw new Error(err.message || `HTTP ${res.status}`);
     }
 
-    ElMessage.success('Cập nhật trạng thái thiết bị thành công!');
+    ElMessage.success('Device status updated successfully!');
     refreshActiveTabData();
   } catch (err: any) {
-    ElMessage.error(`Lỗi cập nhật trạng thái: ${err.message}`);
+    ElMessage.error(`Error updating status: ${err.message}`);
   }
 };
 
 const handleDeleteDevice = async (deviceId: string, identifier: string) => {
   try {
     await ElMessageBox.confirm(
-      `Bạn có chắc chắn muốn xóa thiết bị "${identifier}" không? Thao tác này không thể hoàn tác.`,
-      'Xác nhận xóa thiết bị',
+      `Are you sure you want to delete device "${identifier}"? This action cannot be undone.`,
+      'Confirm Device Deletion',
       {
-        confirmButtonText: 'Xóa ngay',
-        cancelButtonText: 'Hủy bỏ',
+        confirmButtonText: 'Delete Now',
+        cancelButtonText: 'Cancel',
         type: 'warning',
       }
     );
@@ -2670,11 +2652,11 @@ const handleDeleteDevice = async (deviceId: string, identifier: string) => {
       throw new Error(err.message || `HTTP ${res.status}`);
     }
 
-    ElMessage.success(`Đã xóa thiết bị ${identifier} thành công.`);
+    ElMessage.success(`Device ${identifier} deleted successfully.`);
     refreshActiveTabData();
   } catch (err: any) {
     if (err !== 'cancel') {
-      ElMessage.error(`Lỗi khi xóa thiết bị: ${err.message}`);
+      ElMessage.error(`Error deleting device: ${err.message}`);
     }
   }
 };
@@ -2708,11 +2690,11 @@ const handleSaveEditWa = async () => {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || `HTTP ${res.status}`);
     }
-    ElMessage.success('Đã cập nhật mã WA thành công.');
+    ElMessage.success('WA number updated successfully.');
     editWaDialogVisible.value = false;
     loadSoTreeData();
   } catch (err: any) {
-    ElMessage.error(`Lỗi khi cập nhật WA: ${err.message}`);
+    ElMessage.error(`Error updating WA: ${err.message}`);
   } finally {
     savingEditWa.value = false;
   }
@@ -2737,11 +2719,11 @@ const handleSaveEditSo = async () => {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || `HTTP ${res.status}`);
     }
-    ElMessage.success('Đã cập nhật mã SO thành công.');
+    ElMessage.success('SO number updated successfully.');
     editSoDialogVisible.value = false;
     loadSoTreeData();
   } catch (err: any) {
-    ElMessage.error(`Lỗi khi cập nhật SO: ${err.message}`);
+    ElMessage.error(`Error updating SO: ${err.message}`);
   } finally {
     savingEditSo.value = false;
   }
@@ -2749,49 +2731,49 @@ const handleSaveEditSo = async () => {
 
 const handleDeleteSo = async (soId: string, soNumber: string) => {
   try {
-    await ElMessageBox.confirm(`Bạn có chắc chắn muốn xóa SO "${soNumber}" và tất cả WA/thiết bị liên quan không? Thao tác này không thể hoàn tác.`, 'Xác nhận xóa SO', {
-      confirmButtonText: 'Xóa ngay',
-      cancelButtonText: 'Hủy bỏ',
+    await ElMessageBox.confirm(`Are you sure you want to delete SO "${soNumber}" and all related WA/devices? This action cannot be undone.`, 'Confirm SO Deletion', {
+      confirmButtonText: 'Delete Now',
+      cancelButtonText: 'Cancel',
       type: 'error',
     });
     const res = await fetch(`/api/plugins/device-traceability/so/${soId}`, { method: 'DELETE', headers: getAuthHeaders() });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`);
-    ElMessage.success(`Đã xóa SO ${soNumber} thành công.`);
+    ElMessage.success(`SO ${soNumber} deleted successfully.`);
     loadSoTreeData();
   } catch (err: any) {
-    if (err !== 'cancel') ElMessage.error(`Lỗi khi xóa SO: ${err.message}`);
+    if (err !== 'cancel') ElMessage.error(`Error deleting SO: ${err.message}`);
   }
 };
 
 const handleDeleteWa = async (waId: string, waNumber: string) => {
   try {
-    await ElMessageBox.confirm(`Bạn có chắc chắn muốn xóa WA "${waNumber}" và tất cả thiết bị liên quan không?`, 'Xác nhận xóa WA', {
-      confirmButtonText: 'Xóa ngay',
-      cancelButtonText: 'Hủy bỏ',
+    await ElMessageBox.confirm(`Are you sure you want to delete WA "${waNumber}" and all related devices?`, 'Confirm WA Deletion', {
+      confirmButtonText: 'Delete Now',
+      cancelButtonText: 'Cancel',
       type: 'error',
     });
     const res = await fetch(`/api/plugins/device-traceability/wa/${waId}`, { method: 'DELETE', headers: getAuthHeaders() });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`);
-    ElMessage.success(`Đã xóa WA ${waNumber} thành công.`);
+    ElMessage.success(`WA ${waNumber} deleted successfully.`);
     loadSoTreeData();
   } catch (err: any) {
-    if (err !== 'cancel') ElMessage.error(`Lỗi khi xóa WA: ${err.message}`);
+    if (err !== 'cancel') ElMessage.error(`Error deleting WA: ${err.message}`);
   }
 };
 
 const handleDeleteItemCode = async (soId: string, itemCode: string) => {
   try {
-    await ElMessageBox.confirm(`Bạn có chắc chắn muốn xóa tất cả thiết bị có Item Code "${itemCode}" thuộc SO này không?`, 'Xác nhận xóa Item Code', {
-      confirmButtonText: 'Xóa ngay',
-      cancelButtonText: 'Hủy bỏ',
+    await ElMessageBox.confirm(`Are you sure you want to delete all devices with ITEM CODE "${itemCode}" in this SO?`, 'Confirm ITEM CODE Deletion', {
+      confirmButtonText: 'Delete Now',
+      cancelButtonText: 'Cancel',
       type: 'error',
     });
     const res = await fetch(`/api/plugins/device-traceability/so/${soId}/item-code/${encodeURIComponent(itemCode)}`, { method: 'DELETE', headers: getAuthHeaders() });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`);
-    ElMessage.success(`Đã xóa Item Code ${itemCode} thành công.`);
+    ElMessage.success(`ITEM CODE ${itemCode} deleted successfully.`);
     loadSoTreeData();
   } catch (err: any) {
-    if (err !== 'cancel') ElMessage.error(`Lỗi khi xóa Item Code: ${err.message}`);
+    if (err !== 'cancel') ElMessage.error(`Error deleting ITEM CODE: ${err.message}`);
   }
 };
 
@@ -2799,35 +2781,27 @@ const handleSyncDis = async (soId: string) => {
   try {
     const res = await fetch(`/api/plugins/device-traceability/so/${soId}/sync-dis`, { method: 'POST', headers: getAuthHeaders() });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`);
-    ElMessage.success('Đã đồng bộ lại dữ liệu từ DIS thành công.');
+    ElMessage.success('Data re-synced from DIS successfully.');
     loadSoTreeData();
   } catch (err: any) {
-    ElMessage.error(`Lỗi sync DIS: ${err.message}`);
+    ElMessage.error(`DIS sync error: ${err.message}`);
   }
 };
+const loadedTabs = new Set<string>();
 const onTabChange = (tabName: any) => {
   nextTick(() => {
     if (tabName === 'sale-orders' || tabName === 'so-item-device') {
-      if (!soTabulator) {
-        initSoTreeTable();
-      } else {
-        soTabulator.redraw(true);
-      }
-      loadSoTreeData();
+      const first = !soTabulator;
+      if (first) initSoTreeTable(); else soTabulator.redraw(true);
+      if (first || !loadedTabs.has('so')) { loadSoTreeData(); loadedTabs.add('so'); }
     } else if (tabName === 'device-testing') {
-      if (!testingTabulator) {
-        initTestingTable();
-      } else {
-        testingTabulator.redraw(true);
-      }
-      loadTestingDevices();
+      const first = !testingTabulator;
+      if (first) initTestingTable(); else testingTabulator.redraw(true);
+      if (first || !loadedTabs.has('testing')) { loadTestingDevices(); loadedTabs.add('testing'); }
     } else if (tabName === 'device-final-config') {
-      if (!configTabulator) {
-        initConfigTable();
-      } else {
-        configTabulator.redraw(true);
-      }
-      loadFinalConfigDevices();
+      const first = !configTabulator;
+      if (first) initConfigTable(); else configTabulator.redraw(true);
+      if (first || !loadedTabs.has('config')) { loadFinalConfigDevices(); loadedTabs.add('config'); }
     }
   });
 };
@@ -2852,7 +2826,7 @@ const refreshAllData = () => {
   loadSoTreeData();
   if (testingTabulator) loadTestingDevices();
   if (configTabulator) loadFinalConfigDevices();
-  ElMessage.info('Đang làm mới dữ liệu...');
+  ElMessage.info('Refreshing data...');
 };
 
 // ==========================================
@@ -2869,7 +2843,7 @@ const openCreateSoDialog = () => {
 
 const submitCreateSo = async () => {
   if (!newSoForm.soNumber.trim()) {
-    ElMessage.warning('Vui lòng nhập Mã Sale Order');
+    ElMessage.warning('Please enter a Sale Order Number');
     return;
   }
   submittingSo.value = true;
@@ -2883,11 +2857,11 @@ const submitCreateSo = async () => {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || `HTTP ${res.status}`);
     }
-    ElMessage.success('Tạo Sale Order thành công');
+    ElMessage.success('Sale Order created successfully');
     createSoVisible.value = false;
     loadSoTreeData();
   } catch (err: any) {
-    ElMessage.error(`Lỗi khi tạo SO: ${err.message}`);
+    ElMessage.error(`Error creating SO: ${err.message}`);
   } finally {
     submittingSo.value = false;
   }
@@ -2913,11 +2887,11 @@ const openCreateWaDialog = (so: any) => {
 
 const submitCreateWa = async () => {
   if (!newWaForm.waNumber.trim()) {
-    ElMessage.warning('Vui lòng nhập Mã Work Authorization (WA)');
+    ElMessage.warning('Please enter a Work Authorization (WA) Number');
     return;
   }
   if (!targetSoForWa.value?.id) {
-    ElMessage.error('Không tìm thấy thông tin Sale Order đích');
+    ElMessage.error('Target Sale Order not found');
     return;
   }
 
@@ -2943,11 +2917,11 @@ const submitCreateWa = async () => {
       throw new Error(err.message || `HTTP ${res.status}`);
     }
 
-    ElMessage.success('Tạo Work Authorization thành công');
+    ElMessage.success('Work Authorization created successfully');
     createWaVisible.value = false;
     loadSoTreeData();
   } catch (err: any) {
-    ElMessage.error(`Lỗi khi tạo WA: ${err.message}`);
+    ElMessage.error(`Error creating WA: ${err.message}`);
   } finally {
     submittingWa.value = false;
   }
@@ -2973,7 +2947,7 @@ const viewSoDetail = async (soId: string) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     selectedSo.value = await res.json();
   } catch (err: any) {
-    ElMessage.error(`Lỗi tải chi tiết SO: ${err.message}`);
+    ElMessage.error(`Error loading SO details: ${err.message}`);
     soDetailVisible.value = false;
   } finally {
     loadingSoDetail.value = false;
@@ -3085,7 +3059,7 @@ const handleCsvFileUpload = (file: File) => {
 const processCsvText = (csvText: string) => {
   const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length < 2) {
-    ElMessage.warning('File CSV không có dữ liệu hợp lệ.');
+    ElMessage.warning('CSV file has no valid data.');
     return;
   }
 
@@ -3126,12 +3100,12 @@ const processCsvText = (csvText: string) => {
   }
 
   parsedCsvDevices.value = parsedItems;
-  ElMessage.success(`Đã phân tích ${parsedItems.length} thiết bị từ CSV.`);
+  ElMessage.success(`Parsed ${parsedItems.length} device(s) from CSV.`);
 };
 
 const submitCsvImport = async () => {
   if (parsedCsvDevices.value.length === 0) {
-    ElMessage.warning('Không có bản ghi thiết bị nào để import.');
+    ElMessage.warning('No device records to import.');
     return;
   }
 
@@ -3179,7 +3153,7 @@ const submitCsvImport = async () => {
 
     const resData = await res.json();
     ElMessage.success(
-      `Đã import thành công: ${resData.importedCount ?? resData.totalImported ?? parsedCsvDevices.value.length} thiết bị (PASS: ${resData.passCount ?? 0}, FAIL: ${resData.failCount ?? 0})!`
+      `Imported successfully: ${resData.importedCount ?? resData.totalImported ?? parsedCsvDevices.value.length} device(s) (PASS: ${resData.passCount ?? 0}, FAIL: ${resData.failCount ?? 0})!`
     );
 
     importCsvVisible.value = false;
@@ -3191,7 +3165,7 @@ const submitCsvImport = async () => {
       fetchAllWas(),
     ]);
   } catch (err: any) {
-    ElMessage.error(`Import thất bại: ${err.message}`);
+    ElMessage.error(`Import failed: ${err.message}`);
   } finally {
     submittingImport.value = false;
   }
