@@ -179,30 +179,30 @@
                   <div class="flex items-center justify-end gap-1">
                     <button
                       type="button"
-                      class="btn btn-xs btn-ghost gap-1 text-primary"
+                      class="btn btn-sm btn-square bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 border border-blue-500/30 hover:border-blue-500/50 rounded-lg shadow-none"
                       title="Run test"
+                      aria-label="Run test"
                       @click="testInSandbox(row)"
                     >
-                      <Play class="w-3.5 h-3.5" />
-                      Test
+                      <Play class="w-4 h-4" />
                     </button>
                     <button
                       type="button"
-                      class="btn btn-xs btn-ghost gap-1 text-info"
+                      class="btn btn-sm btn-square bg-sky-500/10 hover:bg-sky-500/20 text-sky-500 border border-sky-500/30 hover:border-sky-500/50 rounded-lg shadow-none"
                       title="Edit"
+                      aria-label="Edit"
                       @click="openEditDialog(row)"
                     >
-                      <Edit class="w-3.5 h-3.5" />
-                      Edit
+                      <Edit class="w-4 h-4" />
                     </button>
                     <button
                       type="button"
-                      class="btn btn-xs btn-ghost gap-1 text-error"
+                      class="btn btn-sm btn-square bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 hover:border-rose-500/50 rounded-lg shadow-none"
                       title="Delete decoder"
+                      aria-label="Delete decoder"
                       @click="confirmDelete(row)"
                     >
-                      <Trash2 class="w-3.5 h-3.5" />
-                      Delete
+                      <Trash2 class="w-4 h-4" />
                     </button>
                   </div>
                 </td>
