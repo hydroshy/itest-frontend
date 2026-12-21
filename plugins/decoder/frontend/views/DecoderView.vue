@@ -237,66 +237,57 @@
           <table class="table table-zebra table-sm w-full">
             <thead class="bg-base-300/60 font-mono text-xs uppercase text-base-content/70">
               <tr>
-                <th class="w-20 text-center">Profile ID</th>
                 <th>Device Name / Profile</th>
                 <th>ITEM_CODE</th>
                 <th>FW_VERSION</th>
-                <th class="text-center w-36">Decoder Status</th>
-                <th class="text-right w-36">Actions</th>
+                <th class="text-center w-36">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="loadingMemmaps && memmapList.length === 0">
-                <td colspan="6" class="text-center py-8 text-base-content/50">
+                <td colspan="4" class="text-center py-8 text-base-content/50">
                   <span class="loading loading-spinner loading-md text-primary mr-2"></span> Loading MemMap data...
                 </td>
               </tr>
               <tr v-else-if="filteredMemmaps.length === 0">
-                <td colspan="6" class="text-center py-8 text-base-content/40 font-mono text-sm">
+                <td colspan="4" class="text-center py-8 text-base-content/40 font-mono text-sm">
                   No matching MemMap configuration found
                 </td>
               </tr>
               <tr v-for="row in filteredMemmaps" :key="row.id || row.profileId" class="hover:bg-base-300/30 transition-colors">
-                <td class="text-center font-mono text-xs text-base-content/60">{{ row.id || row.profileId || '—' }}</td>
                 <td>
                   <div class="font-bold text-xs text-base-content">{{ row.modelName || row.name || 'Unnamed device' }}</div>
                   <div class="text-[11px] text-base-content/50 font-mono">{{ row.description || '' }}</div>
                 </td>
                 <td>
-                  <span class="badge badge-primary badge-sm font-mono font-bold">{{ row.itemCode }}</span>
+                  <span class="badge badge-sm font-mono font-bold bg-blue-600/15 border border-blue-500/30 text-blue-600 dark:text-blue-400">{{ row.itemCode }}</span>
                 </td>
                 <td>
-                  <span class="badge badge-ghost badge-sm font-mono">{{ row.fwVersion || 'All' }}</span>
+                  <span class="badge badge-sm font-mono bg-base-300/60 border border-base-content/10 text-base-content/70">{{ row.fwVersion || 'All' }}</span>
                 </td>
                 <td class="text-center">
-                  <span
-                    class="badge badge-sm font-mono gap-1"
-                    :class="row.hasDecoder ? 'badge-success text-success-content' : 'badge-warning text-warning-content'"
-                  >
-                    <Check v-if="row.hasDecoder" class="w-3 h-3" />
-                    <AlertCircle v-else class="w-3 h-3" />
-                    {{ row.hasDecoder ? 'Decoder Assigned' : 'No Decoder' }}
-                  </span>
-                </td>
-                <td class="text-right">
-                  <button
-                    v-if="!row.hasDecoder"
-                    type="button"
-                    class="btn btn-xs btn-outline btn-primary gap-1"
-                    @click="assignDecoderFromMemmap(row)"
-                  >
-                    <Plus class="w-3 h-3" />
-                    Assign Decoder
-                  </button>
-                  <button
-                    v-else
-                    type="button"
-                    class="btn btn-xs btn-ghost text-success gap-1 font-semibold"
-                    @click="goToDecoderOfMemmap(row)"
-                  >
-                    <Eye class="w-3.5 h-3.5" />
-                    Xem Decoder
-                  </button>
+                  <div class="flex items-center justify-center gap-1">
+                    <button
+                      v-if="!row.hasDecoder"
+                      type="button"
+                      class="btn btn-sm btn-square bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 rounded-lg shadow-none"
+                      title="Assign Decoder"
+                      aria-label="Assign Decoder"
+                      @click="assignDecoderFromMemmap(row)"
+                    >
+                      <Plus class="w-4 h-4" />
+                    </button>
+                    <button
+                      v-else
+                      type="button"
+                      class="btn btn-sm btn-square bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 hover:border-emerald-500/50 rounded-lg shadow-none"
+                      title="View Decoder"
+                      aria-label="View Decoder"
+                      @click="goToDecoderOfMemmap(row)"
+                    >
+                      <Eye class="w-4 h-4" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
