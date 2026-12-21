@@ -49,7 +49,7 @@
         :disabled="loading"
         @click="refreshActiveTab"
       >
-        <RefreshCw class="w-4 h-4" /> Làm mới
+        <RefreshCw class="w-4 h-4" /> Refresh
       </button>
     </div>
 
@@ -361,6 +361,7 @@ const operationTabs = new Set([
 const devTabs = new Set([
   'create-preconfig', 'list-preconfig', 'list-flow-simulation', 'device-simulation',
   'list-device-simulation', 'simulation-devices', 'simulation-flow', 'device-auto-check',
+  'so-test-batch',
 ]);
 
 /** RBAC hiện tại: Operation = quyền lô/thiết bị/gateway; Dev = preconfig/flow/simulation. */
@@ -376,19 +377,19 @@ const currentMode = computed<'operation' | 'dev'>(() => (devTabs.has(activeTab.v
 type NavItem = { key: string; label: string; tab: string; icon: any; action: () => void };
 
 const operationNav: NavItem[] = [
-  { key: 'batch', label: 'Lô kiểm thử', tab: 'test-batch', icon: Boxes, action: () => selectTab('test-batch') },
-  { key: 'batch-list', label: 'Danh sách lô', tab: 'list-test-batch', icon: ListFilter, action: () => selectTab('list-test-batch') },
-  { key: 'so-batch', label: 'Liên kết SO', tab: 'so-test-batch', icon: Layers, action: () => selectTab('so-test-batch') },
-  { key: 'device', label: 'Thiết bị', tab: 'list-device-testing', icon: List, action: () => selectTab('list-device-testing') },
-  { key: 'gateway', label: 'Gateway', tab: 'list-gateway-testing', icon: Radio, action: () => selectTab('list-gateway-testing') },
-  { key: 'gateway-batch', label: 'Lô Gateway', tab: 'gateway-test-batch', icon: Boxes, action: () => selectTab('gateway-test-batch') },
+  { key: 'batch', label: 'Test Batch', tab: 'test-batch', icon: Boxes, action: () => selectTab('test-batch') },
+  { key: 'batch-list', label: 'Test Batch List', tab: 'list-test-batch', icon: ListFilter, action: () => selectTab('list-test-batch') },
+  { key: 'device', label: 'Device Testing', tab: 'list-device-testing', icon: List, action: () => selectTab('list-device-testing') },
+  { key: 'gateway', label: 'Gateway Testing', tab: 'list-gateway-testing', icon: Radio, action: () => selectTab('list-gateway-testing') },
+  { key: 'gateway-batch', label: 'Gateway Test Batch', tab: 'gateway-test-batch', icon: Boxes, action: () => selectTab('gateway-test-batch') },
 ];
 
 const devNav: NavItem[] = [
-  { key: 'preconfig', label: 'Cấu hình trước', tab: 'list-preconfig', icon: FolderPlus, action: () => selectTab('list-preconfig') },
-  { key: 'flow', label: 'Luồng mô phỏng', tab: 'list-flow-simulation', icon: Layers, action: () => selectTab('list-flow-simulation') },
-  { key: 'devices-sim', label: 'Thiết bị mô phỏng', tab: 'list-device-simulation', icon: Cpu, action: () => selectTab('list-device-simulation') },
-  { key: 'auto-check', label: 'Auto Check', tab: 'device-auto-check', icon: Activity, action: () => selectTab('device-auto-check') },
+  { key: 'preconfig', label: 'Preconfig', tab: 'list-preconfig', icon: FolderPlus, action: () => selectTab('list-preconfig') },
+  { key: 'flow', label: 'Flow Simulation', tab: 'list-flow-simulation', icon: Layers, action: () => selectTab('list-flow-simulation') },
+  { key: 'devices-sim', label: 'Device Simulation', tab: 'list-device-simulation', icon: Cpu, action: () => selectTab('list-device-simulation') },
+  { key: 'auto-check', label: 'Simulation', tab: 'device-auto-check', icon: Activity, action: () => selectTab('device-auto-check') },
+  { key: 'so-batch', label: 'SO Test Batch', tab: 'so-test-batch', icon: Layers, action: () => selectTab('so-test-batch') },
 ];
 
 const primaryNav = computed(() => (currentMode.value === 'dev' ? devNav : operationNav));
@@ -402,11 +403,11 @@ const primaryAction = computed(() => {
   switch (activeTab.value) {
     case 'test-batch':
     case 'device-test-batch':
-    case 'list-test-batch': return { tab: 'create-test-batch', label: 'Tạo lô kiểm thử' };
-    case 'list-device-testing': return { tab: 'create-device-testing', label: 'Tạo kiểm thử thiết bị' };
-    case 'list-gateway-testing': return { tab: 'create-gateway-testing', label: 'Tạo kiểm thử gateway' };
-    case 'list-preconfig': return { tab: 'create-preconfig', label: 'Tạo cấu hình trước' };
-    case 'list-flow-simulation': return { tab: 'device-simulation', label: 'Tạo luồng mô phỏng' };
+    case 'list-test-batch': return { tab: 'create-test-batch', label: 'Create Test Batch' };
+    case 'list-device-testing': return { tab: 'create-device-testing', label: 'Create Device Testing' };
+    case 'list-gateway-testing': return { tab: 'create-gateway-testing', label: 'Create Gateway Testing' };
+    case 'list-preconfig': return { tab: 'create-preconfig', label: 'Create Preconfig' };
+    case 'list-flow-simulation': return { tab: 'device-simulation', label: 'Create Flow Simulation' };
     default: return null;
   }
 });

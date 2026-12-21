@@ -289,7 +289,10 @@ const filteredPluginMenus = computed(() => {
     });
   } else {
     const dp = list.find((m: any) => m.id === 'device-payload:main' || m.path === '/plugins/device-payload');
-    if (dp) dp.title = 'Device Payload';
+    if (dp) {
+      dp.title = 'Device Payload';
+      dp.order = 19;
+    }
   }
 
   return list.sort((a: any, b: any) => (a.order || 100) - (b.order || 100));

@@ -13,7 +13,7 @@
               <span class="badge badge-primary badge-xs font-mono font-bold">{{ flowProfiles.length }} KỊCH BẢN</span>
             </div>
             <h3 class="font-bold text-lg text-base-content mt-0.5">
-              Danh Sách Kịch Bản Simulation (Flow Profiles)
+              Flow Simulation Profiles
             </h3>
             <p class="text-xs text-base-content/70">
               Quản lý các quy trình function blocks tự động (Downlink, Clear Downlink FlushQueue, Delay) cho thiết bị thử nghiệm và liên kết Test Batch
@@ -28,7 +28,7 @@
             @click="loadFlowProfiles"
           >
             <RotateCcw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-            Làm Mới
+            Refresh
           </button>
 
           <!-- Nút Export All Flows -->
@@ -39,7 +39,7 @@
             @click="exportAllFlows"
           >
             <Download class="w-3.5 h-3.5" />
-            Export Tất Cả
+            Export All
           </button>
 
           <!-- Nút Import Flow -->
@@ -57,7 +57,7 @@
             @click="$emit('switch-tab', 'device-simulation')"
           >
             <Plus class="w-3.5 h-3.5" />
-            Tạo Flow Mới
+            Create Flow
           </button>
         </div>
       </div>
@@ -73,7 +73,7 @@
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Tìm theo Simu ID, tên, ITEM_CODE, FW..."
+            placeholder="Search by SIMU ID, name, ITEM CODE"
             class="input input-sm input-bordered join-item w-full font-mono text-xs"
           />
         </div>
@@ -87,14 +87,14 @@
           <thead class="bg-base-200/80 font-mono text-xs uppercase text-base-content/70">
             <tr>
               <th class="w-10 text-center">#</th>
-              <th>Mã Kịch Bản (Simu ID)</th>
-              <th>Tên Kịch Bản</th>
-              <th>ITEM-CODE / SKU</th>
-              <th>FW Version</th>
-              <th>Số Blocks &amp; AutoCheck</th>
-              <th>Thiết Bị Tham Chiếu</th>
-              <th>Loại Kết Nối</th>
-              <th class="text-right">Thao Tác</th>
+              <th>SIMU ID</th>
+              <th>NAME</th>
+              <th>ITEM CODE / SKU</th>
+              <th>FW VERSION</th>
+              <th>BLOCKS &amp; AUTOMATION</th>
+              <th>REFERENCE DEVICES</th>
+              <th>CONNECTION TYPE</th>
+              <th class="text-right">ACTIONS</th>
             </tr>
           </thead>
           <tbody class="font-mono text-xs">
@@ -113,14 +113,14 @@
                   <Layers class="w-8 h-8 text-base-content/30" />
                   <p class="text-sm font-semibold">Chưa có kịch bản Flow Simulation nào</p>
                   <p class="text-xs text-base-content/50 max-w-sm">
-                    Nhấn nút "Tạo Flow Mới" để thiết lập kịch bản hàm chức năng và gửi dữ liệu thử nghiệm.
+                    Nhấn nút "Create Flow" để thiết lập kịch bản hàm chức năng và gửi dữ liệu thử nghiệm.
                   </p>
                   <button
                     class="btn btn-sm btn-primary mt-2 gap-1.5"
                     @click="$emit('switch-tab', 'device-simulation')"
                   >
                     <Plus class="w-3.5 h-3.5" />
-                    Tạo Flow Mới
+                    Create Flow
                   </button>
                 </div>
               </td>
@@ -189,7 +189,7 @@
               <!-- Reference Devices -->
               <td>
                 <span v-if="flow.referenceDevices?.length" class="badge badge-xs badge-warning font-mono">
-                  {{ flow.referenceDevices.length }} tham chiếu
+                  {{ flow.referenceDevices.length }} device
                 </span>
                 <span v-else class="text-base-content/40 text-[11px] italic">
                   Trống
@@ -212,7 +212,7 @@
                     @click="onEditFlowClick(flow)"
                   >
                     <Edit3 class="w-3.5 h-3.5" />
-                    Sửa
+                    Edit
                   </button>
                   <button
                     class="btn btn-ghost btn-xs text-primary gap-1"
@@ -342,7 +342,7 @@
             @click="showDetailModal = false; onEditFlowClick(selectedFlow)"
           >
             <Edit3 class="w-3.5 h-3.5" />
-            Chỉnh Sửa Flow
+            Edit Flow
           </button>
           <button
             class="btn btn-sm btn-success gap-1.5"
