@@ -143,7 +143,7 @@
             </tr>
 
             <!-- Device rows -->
-            <tr v-for="(dev, idx) in devices" :key="dev.id || dev.registrationCode || idx" class="hover group">
+            <tr v-for="(dev, idx) in devices" :key="dev.id || dev.registrationCode || idx" class="hover group" @contextmenu.prevent="openUplinkContext($event, dev)">
               <!-- # Index -->
               <td class="text-center font-mono text-base-content/40 text-[11px]">
                 {{ (currentPage - 1) * pageSize + idx + 1 }}
@@ -363,6 +363,63 @@
       </div>
     </div>
 
+      <!-- Uplink details: right-click context menu (keyboard accessible) -->
+      <div
+        v-if="uplinkContext.visible"
+        class="fixed z-[70] w-48 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] p-1 shadow-xl"
+        :style="{ left: uplinkContext.x + 'px', top: uplinkContext.y + 'px' }"
+        role="menu"
+        @click.stop
+      >
+        <button
+          ref="uplinkMenuBtn"
+          type="button"
+          role="menuitem"
+          class="w-full rounded-md px-3 py-2 text-left text-xs font-semibold text-[var(--owl-text-primary)] hover:bg-blue-600/15 hover:text-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
+          @click="openUplinkDetails"
+        >
+          Uplink details
+        </button>
+      </div>
+
+      <!-- Uplink details dialog -->
+      <div v-if="uplinkModalVisible" class="modal modal-open">
+        <div class="modal-box w-11/12 max-w-3xl border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-[var(--owl-text-primary)]">
+              Uplink details: {{ uplinkDevice?.serialNumber || uplinkDevice?.devEui || 'Device' }}
+            </h3>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs"
+              aria-label="Close uplink details"
+              @click="uplinkModalVisible = false"
+            >✕</button>
+          </div>
+          <div v-if="uplinkLoading" class="text-xs text-[var(--owl-text-muted)]">Loading uplinks...</div>
+          <div v-else-if="uplinkRows.length === 0" class="text-xs text-[var(--owl-text-muted)]">No uplinks found for this device.</div>
+          <div v-else class="overflow-x-auto">
+            <table class="table table-xs w-full">
+              <thead>
+                <tr class="text-[10px] uppercase text-[var(--owl-text-muted)]">
+                  <th>Time</th><th>DevEUI</th><th>FCnt</th><th>Payload (HEX)</th><th>Decoded</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, i) in uplinkRows" :key="row.id || i" class="text-[11px]">
+                  <td class="font-mono">{{ row.created_at || row.createdAt || '—' }}</td>
+                  <td class="font-mono">{{ row.dev_eui || row.devEui || '—' }}</td>
+                  <td class="font-mono">{{ row.f_cnt ?? row.fCnt ?? '—' }}</td>
+                  <td class="font-mono break-all">{{ row.raw_payload || row.rawPayload || '—' }}</td>
+                  <td class="font-mono break-all">{{ formatDecoded(row.decoded_payload || row.decodedPayload) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-backdrop bg-black/60" @click="uplinkModalVisible = false"></div>
+      </div>
+
     <!-- DETAIL INSPECT MODAL -->
     <dialog class="modal" :class="{ 'modal-open': detailModalVisible }">
       <div v-if="selectedDev" class="modal-box w-11/12 max-w-2xl border border-base-300 bg-base-100 p-6 space-y-4">
@@ -530,7 +587,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, nextTick } from 'vue';
 import {
   Layers,
   Search,
@@ -754,11 +811,56 @@ async function confirmDelete() {
   }
 }
 
+// Uplink details (right-click context menu + keyboard accessible button)
+const uplinkMenuBtn = ref<HTMLButtonElement | null>(null);
+const uplinkContext = ref({ visible: false, x: 0, y: 0, dev: null as any });
+const uplinkModalVisible = ref(false);
+const uplinkDevice = ref<any>(null);
+const uplinkRows = ref<any[]>([]);
+const uplinkLoading = ref(false);
+
+function openUplinkContext(e: MouseEvent, dev: any) {
+  uplinkContext.value = { visible: true, x: e.clientX, y: e.clientY, dev };
+  nextTick(() => uplinkMenuBtn.value?.focus());
+}
+
+function closeUplinkContext() {
+  uplinkContext.value.visible = false;
+}
+
+function formatDecoded(value: any): string {
+  if (value == null) return '—';
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+async function openUplinkDetails() {
+  const dev = uplinkContext.value.dev;
+  closeUplinkContext();
+  if (!dev) return;
+  uplinkDevice.value = dev;
+  uplinkModalVisible.value = true;
+  uplinkLoading.value = true;
+  uplinkRows.value = [];
+  try {
+    const target = dev.devEui || dev.networkId || dev.serialNumber;
+    const res: any = await httpClient.get('/plugins/testing/packets', {
+      params: { limit: 20, ...(dev.devEui ? { dev_eui: dev.devEui } : { networkId: target }) },
+    });
+    const raw = res?.data?.items || res?.data || res?.items || (Array.isArray(res) ? res : []);
+    uplinkRows.value = Array.isArray(raw) ? raw : [];
+  } catch (err: any) {
+    cyberToast.error(err?.message || 'Failed to load uplink details');
+  } finally {
+    uplinkLoading.value = false;
+  }
+}
+
 defineExpose({
   loadDevices,
 });
 
 onMounted(async () => {
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUplinkContext(); });
   await fetchDefaultApplication();
   await loadDevices(1);
 });
