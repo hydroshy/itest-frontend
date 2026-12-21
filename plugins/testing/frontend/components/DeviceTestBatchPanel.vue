@@ -262,8 +262,8 @@
             title="Move selected devices from SO to Batch"
             @click="addSelectedAvailableRowsToBatch"
           >
-            <ArrowRight class="hidden lg:block w-5 h-5" />
-            <ArrowDown class="lg:hidden w-4 h-4" />
+            <ArrowRight class="hidden lg:block w-3.5 h-3.5" />
+            <ArrowDown class="lg:hidden w-3 h-3" />
           </button>
 
           <button
@@ -277,8 +277,8 @@
             title="Return selected devices from Batch to SO"
             @click="removeSelectedBatchRows"
           >
-            <ArrowLeft class="hidden lg:block w-3.5 h-3.5 opacity-70" />
-            <ArrowUp class="lg:hidden w-3 h-3 opacity-70" />
+            <ArrowLeft class="hidden lg:block w-5 h-5" />
+            <ArrowUp class="lg:hidden w-4 h-4" />
           </button>
         </div>
 
