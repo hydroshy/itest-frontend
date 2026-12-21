@@ -135,12 +135,12 @@
           <table class="table table-zebra table-sm w-full">
             <thead class="bg-base-300/60 font-mono text-xs uppercase text-base-content/70">
               <tr>
-                <th class="w-16 text-center">ID</th>
-                <th>Tên &amp; Mô Tả Bộ Giải Mã</th>
-                <th>ITEM_CODE / FW_VERSION</th>
+                <th>Decoder Name</th>
+                <th>ITEM CODE</th>
+                <th>FW VERSION</th>
                 <th>Code Preview / Version</th>
-                <th class="text-center w-28">Trạng Thái</th>
-                <th class="text-right w-44">Thao Tác</th>
+                <th class="text-center w-28">Status</th>
+                <th class="text-right w-44">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -155,7 +155,6 @@
                 </td>
               </tr>
               <tr v-for="row in scriptList" :key="row.id" class="hover:bg-base-300/30 transition-colors">
-                <td class="text-center font-mono text-xs text-base-content/60">{{ row.id }}</td>
                 <td>
                   <div class="font-bold text-sm text-base-content flex items-center gap-2">
                     <span>{{ row.name }}</span>
@@ -165,7 +164,9 @@
                 </td>
                 <td>
                   <div class="font-mono text-xs font-bold text-primary">{{ row.itemCode || row.sku || 'Chưa đặt' }}</div>
-                  <div class="font-mono text-xs text-base-content/70">FW: {{ row.fwVersion || row.longFw || row.fwCode || 'Mặc định' }}</div>
+                </td>
+                <td>
+                  <div class="font-mono text-xs text-base-content/70">{{ row.fwVersion || row.longFw || row.fwCode || 'Mặc định' }}</div>
                 </td>
                 <td>
                   <code class="bg-base-300/80 px-2 py-1 rounded text-xs font-mono text-cyan-400 block max-w-xs truncate">
