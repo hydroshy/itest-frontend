@@ -35,23 +35,23 @@
       </div>
 
       <!-- Stepper Indicator Bar -->
-      <div class="px-5 py-3 bg-[var(--owl-bg-card)] border-b border-[var(--owl-border)] flex items-center justify-between gap-2 overflow-x-auto flex-shrink-0">
+      <div class="rw-stepper-bar px-3 py-2 sm:px-5 sm:py-3 bg-[var(--owl-bg-card)] border-b border-[var(--owl-border)] flex flex-nowrap items-center justify-between gap-1 sm:gap-2 overflow-x-auto flex-shrink-0">
         <div
           v-for="(s, idx) in steps"
           :key="s.step"
-          class="flex items-center gap-3 cursor-pointer select-none transition-colors py-1.5 px-3 rounded-xl"
+          class="rw-stepper-item flex items-center gap-1.5 sm:gap-2.5 cursor-pointer select-none transition-colors py-1 px-2 sm:py-1.5 sm:px-3 rounded-xl flex-shrink-0"
           :class="[
-            currentStep === s.step ? 'bg-[var(--owl-bg-surface)] border border-blue-500/40 text-blue-600 dark:text-blue-400' : 'hover:bg-black/5 dark:hover:bg-white/5 text-[var(--owl-text-secondary)]',
+            currentStep === s.step ? 'bg-[var(--owl-bg-surface)] border border-blue-500/40 text-blue-600 dark:text-blue-400' : 'hover:bg-[var(--owl-bg-card-hover)] text-[var(--owl-text-secondary)]',
             currentStep > s.step ? 'opacity-90' : ''
           ]"
           @click="goToStep(s.step)"
         >
           <!-- Step Badge -->
           <div
-            class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-xs font-bold transition-colors"
+            class="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center font-mono text-xs font-bold transition-colors"
             :class="[
-              currentStep === s.step ? 'bg-blue-600 text-white' : '',
-              currentStep > s.step ? 'bg-emerald-500 text-white' : '',
+              currentStep === s.step ? 'bg-[var(--owl-primary)] text-white' : '',
+              currentStep > s.step ? 'bg-[var(--owl-mint)] text-white' : '',
               currentStep < s.step ? 'bg-[var(--owl-bg-card)] border border-[var(--owl-border)] text-[var(--owl-text-muted)]' : ''
             ]"
           >
@@ -62,16 +62,16 @@
           <!-- Step Info -->
           <div>
             <div
-              class="font-mono text-xs font-bold uppercase tracking-wider"
-              :class="currentStep === s.step ? 'text-violet-400' : (currentStep > s.step ? 'text-emerald-400' : 'text-slate-400')"
+              class="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider leading-tight"
+              :class="currentStep === s.step ? 'text-blue-600 dark:text-blue-400' : (currentStep > s.step ? 'text-[var(--owl-mint)]' : 'text-[var(--owl-text-muted)]')"
             >
               {{ s.title }}
             </div>
-            <div class="text-[10px] text-slate-400 hidden sm:block">{{ s.desc }}</div>
+            <div class="text-[10px] text-[var(--owl-text-muted)] hidden sm:block leading-tight">{{ s.desc }}</div>
           </div>
 
           <!-- Connector Arrow -->
-          <div v-if="idx < steps.length - 1" class="text-slate-600 font-mono text-sm ml-2 hidden md:block">
+          <div v-if="idx < steps.length - 1" class="text-[var(--owl-text-muted)] font-mono text-sm ml-1 md:ml-2 hidden md:block">
             →
           </div>
         </div>
@@ -110,14 +110,14 @@
                 </span>
                 <button
                   type="button"
-                  class="btn btn-xs btn-ghost text-blue-500 hover:bg-blue-500/10 font-mono"
+                  class="rw-btn rw-btn-ghost btn btn-xs btn-ghost text-[var(--owl-primary)] hover:bg-[var(--owl-primary-soft)] font-mono"
                   @click="selectAllFilteredUsers"
                 >
                   Chọn tất cả
                 </button>
                 <button
                   type="button"
-                  class="btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 font-mono"
+                  class="rw-btn rw-btn-danger btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:text-[var(--owl-coral)] hover:bg-[var(--owl-coral-dim)] font-mono"
                   @click="clearAllUsers"
                 >
                   Bỏ chọn
@@ -217,14 +217,14 @@
                 </span>
                 <button
                   type="button"
-                  class="btn btn-xs btn-ghost text-blue-500 hover:bg-blue-500/10 font-mono"
+                  class="rw-btn rw-btn-ghost btn btn-xs btn-ghost text-[var(--owl-primary)] hover:bg-[var(--owl-primary-soft)] font-mono"
                   @click="toggleSelectAllPermissions(true)"
                 >
                   Cấp tất cả
                 </button>
                 <button
                   type="button"
-                  class="btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 font-mono"
+                  class="rw-btn rw-btn-danger btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:text-[var(--owl-coral)] hover:bg-[var(--owl-coral-dim)] font-mono"
                   @click="toggleSelectAllPermissions(false)"
                 >
                   Bỏ tất cả
@@ -257,14 +257,14 @@
                   <div class="flex items-center gap-2">
                     <button
                       type="button"
-                      class="btn btn-xs btn-ghost text-blue-500 hover:bg-blue-500/10 font-mono text-[11px]"
+                      class="rw-btn rw-btn-ghost btn btn-xs btn-ghost text-[var(--owl-primary)] hover:bg-[var(--owl-primary-soft)] font-mono text-[11px]"
                       @click="toggleGroupPermissions(group, true)"
                     >
                       Chọn nhóm
                     </button>
                     <button
                       type="button"
-                      class="btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:bg-rose-500/10 hover:text-rose-500 font-mono text-[11px]"
+                      class="rw-btn rw-btn-danger btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:bg-[var(--owl-coral-dim)] hover:text-[var(--owl-coral)] font-mono text-[11px]"
                       @click="toggleGroupPermissions(group, false)"
                     >
                       Bỏ nhóm
@@ -334,14 +334,14 @@
                 </span>
                 <button
                   type="button"
-                  class="btn btn-xs btn-ghost text-violet-400 hover:bg-violet-500/10 font-mono"
+                  class="rw-btn rw-btn-accent btn btn-xs btn-ghost text-[var(--owl-teal)] hover:bg-[var(--owl-teal-dim)] font-mono"
                   @click="toggleSelectAllMenus(true)"
                 >
                   Bật tất cả
                 </button>
                 <button
                   type="button"
-                  class="btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:text-rose-500 hover:bg-rose-500/10 font-mono"
+                  class="rw-btn rw-btn-danger btn btn-xs btn-ghost text-[var(--owl-text-muted)] hover:text-[var(--owl-coral)] hover:bg-[var(--owl-coral-dim)] font-mono"
                   @click="toggleSelectAllMenus(false)"
                 >
                   Ẩn tất cả
@@ -418,7 +418,7 @@
           <button
             type="button"
             :disabled="submitting"
-            class="btn btn-sm btn-ghost border border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-[var(--owl-bg-card-hover)]"
+            class="rw-btn rw-btn-footer btn btn-sm btn-ghost border border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-[var(--owl-bg-card-hover)]"
             @click="visible = false"
           >
             Hủy
@@ -427,7 +427,7 @@
             v-if="currentStep > 1"
             type="button"
             :disabled="submitting"
-            class="btn btn-sm bg-[var(--owl-bg-card)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] text-[var(--owl-text-secondary)] font-mono"
+            class="rw-btn rw-btn-footer btn btn-sm bg-[var(--owl-bg-card)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] text-[var(--owl-text-secondary)] font-mono"
             @click="prevStep"
           >
             ← Quay lại
@@ -435,7 +435,7 @@
           <button
             v-if="currentStep < 3"
             type="button"
-            class="btn btn-sm bg-blue-600 hover:bg-blue-700 text-white font-bold border-none"
+            class="rw-btn rw-btn-footer rw-btn-primary btn btn-sm bg-[var(--owl-primary)] hover:bg-[var(--owl-primary-hover)] text-white font-bold border-none"
             @click="nextStep"
           >
             Tiếp tục →
@@ -444,7 +444,7 @@
             v-else
             type="button"
             :disabled="submitting"
-            class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white font-bold border-none shadow-none flex items-center gap-1.5"
+            class="rw-btn rw-btn-footer rw-btn-success btn btn-sm bg-[var(--owl-mint)] hover:bg-[var(--owl-mint)] text-white font-bold border-none shadow-none flex items-center gap-1.5"
             @click="submitWizard"
           >
             <span v-if="submitting" class="loading loading-spinner loading-xs mr-1"></span>
@@ -996,5 +996,119 @@ async function submitWizard() {
 
 .animate-fadeIn {
   animation: fadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Uniform action buttons - shared metrics, token-only colors */
+.rw-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  gap: 6px !important;
+  border-radius: var(--cyber-radius-sm) !important;
+  font-family: var(--cyber-font-body) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+  background-color: transparent !important;
+  border: 1px solid var(--owl-border) !important;
+  color: var(--owl-text-secondary) !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+.rw-btn:hover:not(:disabled) {
+  background-color: var(--owl-bg-card-hover) !important;
+  border-color: var(--owl-border-focus) !important;
+  color: var(--owl-text-primary) !important;
+}
+.rw-btn:focus-visible {
+  outline: 2px solid var(--owl-border-focus) !important;
+  outline-offset: 2px;
+}
+.rw-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+.rw-btn-ghost {
+  background-color: var(--owl-bg-card) !important;
+  color: var(--owl-primary) !important;
+  border-color: var(--owl-border) !important;
+}
+.rw-btn-ghost:hover:not(:disabled) {
+  background-color: var(--owl-primary-soft) !important;
+  color: var(--owl-primary) !important;
+  border-color: var(--owl-primary) !important;
+}
+.rw-btn-danger:hover:not(:disabled) {
+  background-color: var(--owl-coral-dim) !important;
+  color: var(--owl-coral) !important;
+  border-color: var(--owl-coral) !important;
+}
+.rw-btn-accent {
+  background-color: var(--owl-bg-card) !important;
+  color: var(--owl-teal) !important;
+  border-color: var(--owl-border) !important;
+}
+.rw-btn-accent:hover:not(:disabled) {
+  background-color: var(--owl-teal-dim) !important;
+  color: var(--owl-teal) !important;
+  border-color: var(--owl-teal) !important;
+}
+.rw-btn-footer {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  font-size: 12px !important;
+  border-radius: var(--cyber-radius-sm) !important;
+}
+.rw-btn-primary {
+  background-color: var(--owl-primary) !important;
+  border-color: var(--owl-primary) !important;
+  color: var(--owl-text-bright) !important;
+}
+.rw-btn-primary:hover:not(:disabled) {
+  background-color: var(--owl-primary-hover) !important;
+  border-color: var(--owl-primary-hover) !important;
+  color: var(--owl-text-bright) !important;
+}
+.rw-btn-success {
+  background-color: var(--owl-mint) !important;
+  border-color: var(--owl-mint) !important;
+  color: var(--owl-text-bright) !important;
+}
+.rw-btn-success:hover:not(:disabled) {
+  background-color: var(--owl-mint) !important;
+  border-color: var(--owl-mint) !important;
+  color: var(--owl-text-bright) !important;
+  filter: brightness(0.92);
+}
+
+/* Stepper: compact, consistent, no overflow at 375px */
+.rw-stepper-bar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--owl-border) transparent;
+}
+.rw-stepper-item {
+  border: 1px solid transparent !important;
+  box-sizing: border-box;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .rw-stepper-item { flex: 1 1 0; }
+}
+.rw-stepper-item:focus-visible {
+  outline: 2px solid var(--owl-border-focus) !important;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .rw-stepper-item { flex: 0 0 auto; }
+}
+
+/* Responsive flow: footer and action rows wrap instead of clipping */
+@media (max-width: 640px) {
+  :deep(.modal) { padding: 8px; }
 }
 </style>
