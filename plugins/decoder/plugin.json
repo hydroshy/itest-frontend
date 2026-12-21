@@ -2,7 +2,7 @@
   "name": "decoder",
   "displayName": "DECODER",
   "version": "1.0.0",
-  "description": "Quản lý và thực thi script JS giải mã payload LoRaWAN theo SKU & LONG_FW từ MemMap",
+  "description": "Manage and execute LoRaWAN JS payload decoder scripts by SKU & LONG_FW from MemMap",
   "author": "ITEST Team",
   "type": "frontend",
   "entry": "frontend/index.ts",
@@ -34,12 +34,12 @@
     {
       "action": "decoder.view",
       "resource": "decoder",
-      "description": "Xem danh sách và kiểm thử bộ giải mã payload"
+      "description": "View and test decoder scripts"
     },
     {
       "action": "decoder.manage",
       "resource": "decoder",
-      "description": "Thêm, cập nhật, xóa script giải mã payload"
+      "description": "Create, update, and delete decoder scripts"
     }
   ]
 }

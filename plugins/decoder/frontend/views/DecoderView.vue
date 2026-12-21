@@ -138,19 +138,18 @@
                 <th>Decoder Name</th>
                 <th>ITEM CODE</th>
                 <th>FW VERSION</th>
-                <th>Code Preview / Version</th>
                 <th class="text-center w-28">Status</th>
                 <th class="text-right w-44">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="loading && scriptList.length === 0">
-                <td colspan="6" class="text-center py-8 text-base-content/50">
+                <td colspan="5" class="text-center py-8 text-base-content/50">
                   <span class="loading loading-spinner loading-md text-primary mr-2"></span> Loading decoders...
                 </td>
               </tr>
               <tr v-else-if="scriptList.length === 0">
-                <td colspan="6" class="text-center py-8 text-base-content/40 font-mono text-sm">
+                <td colspan="5" class="text-center py-8 text-base-content/40 font-mono text-sm">
                   No decoder scripts yet. Click "Create New Decoder"!
                 </td>
               </tr>
@@ -167,11 +166,6 @@
                 </td>
                 <td>
                   <div class="font-mono text-xs text-base-content/70">{{ row.fwVersion || row.longFw || row.fwCode || 'Default' }}</div>
-                </td>
-                <td>
-                  <code class="bg-base-300/80 px-2 py-1 rounded text-xs font-mono text-cyan-400 block max-w-xs truncate">
-                    {{ (row.script || '').substring(0, 45) }}...
-                  </code>
                 </td>
                 <td class="text-center">
                   <input

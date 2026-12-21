@@ -7,13 +7,13 @@ export const decoderPlugin: FrontendPluginDefinition = {
     name: 'DECODER SYSTEM',
     version: '1.0.0',
     sdkVersion: '^1.0.0',
-    description: 'Quản lý và thực thi script JS giải mã payload LoRaWAN theo SKU & LONG_FW từ MemMap, tích hợp sandbox kiểm thử',
+    description: 'Manage and execute LoRaWAN JS payload decoder scripts by SKU & LONG_FW from MemMap, with integrated test sandbox',
     author: 'ITEST IoT Platform Team',
     features: [
       {
         id: 'decoder:scripts',
-        title: 'Bộ Giải Mã Payload',
-        description: 'Quản lý các script giải mã LoRaWAN theo SKU và LONG_FW',
+        title: 'Payload Decoder',
+        description: 'Manage LoRaWAN decoder scripts by SKU and LONG_FW',
         icon: 'Cpu',
         tab: 'list',
         route: '/plugins/decoder?tab=list',
@@ -21,8 +21,8 @@ export const decoderPlugin: FrontendPluginDefinition = {
       },
       {
         id: 'decoder:memmaps',
-        title: 'Tra Cứu MemMap',
-        description: 'Tra cứu trạng thái cấu hình Decoder cho các SKU & LONG_FW trong MemMap',
+        title: 'MemMap Lookup',
+        description: 'Look up Decoder configuration status for SKUs & LONG_FW in MemMap',
         icon: 'Document',
         tab: 'memmaps',
         route: '/plugins/decoder?tab=memmaps',
@@ -30,8 +30,8 @@ export const decoderPlugin: FrontendPluginDefinition = {
       },
       {
         id: 'decoder:sandbox',
-        title: 'Sandbox Thử Nghiệm',
-        description: 'Môi trường kiểm thử thực thi script giải mã payload và JSON output',
+        title: 'Test Sandbox',
+        description: 'Test decoder script execution and JSON output',
         icon: 'VideoPlay',
         tab: 'sandbox',
         route: '/plugins/decoder?tab=sandbox',
@@ -62,19 +62,19 @@ export const decoderPlugin: FrontendPluginDefinition = {
       children: [
         {
           id: 'decoder-menu-scripts',
-          title: 'DANH SÁCH SCRIPTS',
+          title: 'SCRIPT LIST',
           icon: 'file-code',
           path: '/plugins/decoder?tab=list',
         },
         {
           id: 'decoder-menu-memmaps',
-          title: 'TRA CỨU MEMMAP',
+          title: 'MEMMAP LOOKUP',
           icon: 'table-list',
           path: '/plugins/decoder?tab=memmaps',
         },
         {
           id: 'decoder-menu-sandbox',
-          title: 'SANDBOX THỬ NGHIỆM',
+          title: 'TEST SANDBOX',
           icon: 'flask',
           path: '/plugins/decoder?tab=sandbox',
         },

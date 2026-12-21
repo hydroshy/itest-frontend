@@ -210,7 +210,7 @@ const filteredPluginMenus = computed(() => {
       children: [
         {
           id: 'dis-menu-diagnostics',
-          title: 'Kiểm tra kết nối',
+          title: 'Connection Check',
           icon: 'circle-check',
           path: '/plugins/dis-manager?tab=diagnostics',
         },
@@ -222,7 +222,7 @@ const filteredPluginMenus = computed(() => {
         },
         {
           id: 'dis-menu-sandbox',
-          title: 'Sandbox thử nghiệm',
+          title: 'Test Sandbox',
           icon: 'vial',
           path: '/plugins/dis-manager?tab=sandbox',
         },
