@@ -23,21 +23,19 @@
         <table class="table table-zebra w-full text-xs">
           <thead>
             <tr class="bg-[var(--owl-bg-aside)] border-b border-[var(--owl-border)] text-[var(--owl-text-secondary)] font-display uppercase tracking-wider font-semibold">
-              <th class="w-44 py-3.5 px-4">Mã vai trò</th>
               <th class="min-w-[180px] py-3.5 px-4">Tên vai trò</th>
-              <th class="min-w-[240px] py-3.5 px-4">Mô tả</th>
               <th class="text-center w-72 py-3.5 px-4">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="4" class="text-center py-10">
+              <td colspan="2" class="text-center py-10">
                 <span class="loading loading-spinner text-blue-500"></span>
                 <p class="text-xs text-[var(--owl-text-muted)] mt-2 font-sans">Đang tải danh sách vai trò...</p>
               </td>
             </tr>
             <tr v-else-if="roles.length === 0">
-              <td colspan="4" class="text-center py-10 text-[var(--owl-text-muted)] font-sans">
+              <td colspan="2" class="text-center py-10 text-[var(--owl-text-muted)] font-sans">
                 Không có vai trò nào trong hệ thống
               </td>
             </tr>
@@ -48,47 +46,42 @@
               class="border-b border-[var(--owl-border-light)] hover:bg-[var(--owl-bg-card-hover)] transition-colors"
             >
               <td class="py-3 px-4">
-                <span class="badge badge-sm bg-[var(--owl-bg-card)] border border-blue-500/30 text-blue-600 dark:text-blue-400 font-mono font-bold tracking-wide">
-                  {{ row.code }}
-                </span>
-              </td>
-              <td class="py-3 px-4">
                 <span class="font-bold text-[var(--owl-text-primary)] font-sans">{{ row.name }}</span>
               </td>
-              <td class="text-[var(--owl-text-secondary)] py-3 px-4 font-sans">{{ row.description || '—' }}</td>
               <td class="text-center py-3 px-4">
                 <div class="flex items-center justify-center gap-2">
                   <button
-                    class="btn btn-xs bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 font-sans rounded-lg shadow-none"
+                    class="btn btn-sm btn-square bg-blue-600/15 hover:bg-blue-600/25 text-blue-600 dark:text-blue-400 border border-blue-500/30 hover:border-blue-500/50 rounded-lg shadow-none"
+                    title="Phân quyền"
+                    aria-label="Phân quyền"
                     @click="openWizard(row)"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                    Phân quyền
                   </button>
 
                   <button
-                    class="btn btn-xs btn-ghost text-amber-500 hover:bg-amber-500/10 rounded-lg"
+                    class="btn btn-sm btn-square bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/30 hover:border-amber-500/50 rounded-lg shadow-none"
                     title="Chỉnh sửa vai trò"
+                    aria-label="Chỉnh sửa vai trò"
                     @click="openEditDialog(row)"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
-                    Sửa
                   </button>
 
                   <button
                     v-if="row.code !== 'admin' && row.code !== 'SUPER_ADMIN' && row.code !== 'ADMIN'"
-                    class="btn btn-xs btn-ghost text-rose-500 hover:bg-rose-500/10 rounded-lg"
+                    class="btn btn-sm btn-square bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 hover:border-rose-500/50 rounded-lg shadow-none"
                     title="Xóa vai trò"
+                    aria-label="Xóa vai trò"
                     @click="deleteRole(row)"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
-                    Xóa
                   </button>
                 </div>
               </td>
