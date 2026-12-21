@@ -25,7 +25,7 @@
           @click="activeTab = 'widgets'"
         >
           <font-awesome-icon :icon="['fas', 'cubes']" class="mr-2" />
-          Tiện ích Hệ thống (Widgets)
+          System Widgets
         </button>
 
         <button
@@ -38,7 +38,7 @@
           @click="activeTab = 'folders'"
         >
           <font-awesome-icon :icon="['fas', 'folder-open']" class="mr-2" />
-          Quản lý Folder Launcher
+          Folder Launcher
         </button>
 
         <button
@@ -50,7 +50,7 @@
           @click="activeTab = 'menu-permission'"
         >
           <font-awesome-icon :icon="['fas', 'shield-halved']" class="mr-2" />
-          Quản lý Phân quyền Menu
+          Menu Permissions
         </button>
       </div>
 
@@ -121,41 +121,41 @@ interface MenuItemDef {
 }
 
 const rolesList = ref<RoleOption[]>([
-  { code: 'SUPER_ADMIN', name: 'Quản trị tối cao' },
-  { code: 'ADMIN', name: 'Quản trị viên' },
-  { code: 'END_USER', name: 'Người dùng thao tác' },
-  { code: 'OPERATOR', name: 'Kỹ thuật viên vận hành' }
+  { code: 'SUPER_ADMIN', name: 'Super Admin' },
+  { code: 'ADMIN', name: 'Admin' },
+  { code: 'END_USER', name: 'End User' },
+  { code: 'OPERATOR', name: 'Operator' }
 ]);
 
 const fallbackMenuItems: MenuItemDef[] = [
   {
     id: 'dashboard',
-    title: 'Bảng điều khiển (Dashboard)',
-    description: 'Thống kê tổng quan hệ thống, tiện ích mở rộng và quản trị phân quyền.',
+    title: 'Dashboard',
+    description: 'System overview, extensions and permission management.',
     route: '/dashboard',
     category: 'system',
     order: 1
   },
   {
     id: 'users',
-    title: 'Quản lý Tài khoản (Users)',
-    description: 'Quản lý danh sách người dùng, kích hoạt tài khoản và gán vai trò.',
+    title: 'User Management',
+    description: 'Manage users, activate accounts and assign roles.',
     route: '/users',
     category: 'system',
     order: 2
   },
   {
     id: 'roles',
-    title: 'Quản lý Vai trò (Roles)',
-    description: 'Thiết lập nhóm vai trò và quyền hạn chi tiết trong hệ thống.',
+    title: 'Role Management',
+    description: 'Configure role groups and detailed system permissions.',
     route: '/roles',
     category: 'system',
     order: 3
   },
   {
     id: 'plugins',
-    title: 'Quản lý Plugin (Plugin Store)',
-    description: 'Xem danh sách plugin đã cài đặt, trạng thái nạp và thông số chẩn đoán.',
+    title: 'Plugin Store',
+    description: 'View installed plugins, load status and diagnostics.',
     route: '/plugins',
     category: 'system',
     order: 4
@@ -163,7 +163,7 @@ const fallbackMenuItems: MenuItemDef[] = [
   {
     id: 'final-config:tool',
     title: 'Final Config Tool (Isolated View)',
-    description: 'Giao diện độc lập chỉ thao tác Web Serial, nạp cấu hình và kiểm thử thiết bị.',
+    description: 'Isolated Web Serial view for configuration loading and device testing.',
     route: '/plugin/final-config/tool',
     category: 'plugin',
     pluginId: 'final-config',
@@ -173,7 +173,7 @@ const fallbackMenuItems: MenuItemDef[] = [
   {
     id: 'device-traceability:tool',
     title: 'Device Traceability Tool (Isolated View)',
-    description: 'Giao diện độc lập chỉ tra cứu số series và truy xuất lịch sử kiểm tra thiết bị.',
+    description: 'Isolated view for serial lookup and device test history.',
     route: '/plugin/device-traceability/tool',
     category: 'plugin',
     pluginId: 'device-traceability',
@@ -193,10 +193,10 @@ const roleAssignments = ref<Record<string, string[]>>({
 
 const currentRoleLabel = computed(() => {
   const upperRoles = authStore.roles.map((r: string) => String(r).toUpperCase().trim());
-  if (upperRoles.includes('SUPER_ADMIN') || upperRoles.includes('QUẢN TRỊ TỐI CAO')) return 'Quản trị tối cao';
-  if (upperRoles.includes('ADMIN') || upperRoles.includes('QUẢN TRỊ VIÊN') || authStore.isAdmin) return 'Quản trị viên';
-  if (upperRoles.includes('OPERATOR') || upperRoles.includes('KỸ THUẬT VIÊN VẬN HÀNH') || upperRoles.includes('KỸ THUẬT VIÊN')) return 'Kỹ thuật viên';
-  return 'Người dùng thao tác';
+  if (upperRoles.includes('SUPER_ADMIN') || upperRoles.includes('QUẢN TRỊ TỐI CAO')) return 'Super Admin';
+  if (upperRoles.includes('ADMIN') || upperRoles.includes('QUẢN TRỊ VIÊN') || authStore.isAdmin) return 'Admin';
+  if (upperRoles.includes('OPERATOR') || upperRoles.includes('KỸ THUẬT VIÊN VẬN HÀNH') || upperRoles.includes('KỸ THUẬT VIÊN')) return 'Operator';
+  return 'End User';
 });
 
 async function handleRefresh() {
@@ -204,9 +204,9 @@ async function handleRefresh() {
   try {
     pluginStore.refreshState();
     await loadData();
-    cyberToast.success('Đã cập nhật chỉ số hệ thống!');
+    cyberToast.success('System metrics refreshed!');
   } catch {
-    cyberToast.error('Không thể làm mới dữ liệu');
+    cyberToast.error('Failed to refresh data');
   } finally {
     setTimeout(() => {
       refreshing.value = false;
@@ -276,7 +276,7 @@ async function loadData() {
 
 async function saveMenuPermissions() {
   if (!selectedRole.value) {
-    cyberToast.warning('Vui lòng chọn vai trò');
+    cyberToast.warning('Please select a role');
     return;
   }
   savingPerms.value = true;
@@ -286,10 +286,10 @@ async function saveMenuPermissions() {
       menuItemIds: checkedIds.value
     });
     roleAssignments.value[selectedRole.value] = [...checkedIds.value];
-    cyberToast.success(`Đã lưu phân quyền menu cho vai trò ${selectedRole.value} thành công!`);
+    cyberToast.success(`Menu permissions saved for role ${selectedRole.value}!`);
   } catch {
     roleAssignments.value[selectedRole.value] = [...checkedIds.value];
-    cyberToast.success(`Đã cập nhật phân quyền cục bộ cho vai trò ${selectedRole.value}`);
+    cyberToast.success(`Local permissions updated for role ${selectedRole.value}`);
   } finally {
     savingPerms.value = false;
   }

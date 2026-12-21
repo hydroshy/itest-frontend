@@ -4,7 +4,7 @@
     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-5 rounded-2xl bg-[var(--owl-bg-card)] border border-[var(--owl-border)]">
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
         <label class="text-xs font-bold uppercase tracking-wider text-[var(--owl-text-secondary)] font-display shrink-0">
-          Chọn Vai trò cấu hình:
+          Configure role:
         </label>
         <select
           v-model="internalSelectedRole"
@@ -26,7 +26,7 @@
           @click="$emit('refresh')"
         >
           <font-awesome-icon :icon="['fas', 'arrows-rotate']" :class="{ 'animate-spin': loadingPerms }" class="text-blue-500 text-xs" />
-          <span>Tải lại</span>
+          <span>Refresh</span>
         </button>
 
         <button
@@ -37,7 +37,7 @@
         >
           <span v-if="savingPerms" class="loading loading-spinner loading-xs"></span>
           <font-awesome-icon v-else :icon="['fas', 'floppy-disk']" class="text-white text-xs" />
-          <span>{{ savingPerms ? 'Đang lưu...' : 'Lưu cấu hình quyền' }}</span>
+          <span>{{ savingPerms ? 'Saving...' : 'Save permissions' }}</span>
         </button>
       </div>
     </div>
@@ -47,12 +47,12 @@
       <table class="table table-sm w-full text-xs">
         <thead class="bg-[var(--owl-bg-surface)] text-[var(--owl-text-secondary)] font-display font-bold text-xs tracking-wider uppercase border-b border-[var(--owl-border)]">
           <tr>
-            <th class="text-center w-36">Cho phép hiển thị</th>
-            <th class="min-w-[200px]">Tên Menu / Tính năng</th>
-            <th class="w-48">Mã ID Menu</th>
-            <th class="min-w-[240px]">Mô tả chức năng</th>
-            <th class="min-w-[180px]">Đường dẫn (Route)</th>
-            <th class="text-center w-28">Phân loại</th>
+            <th class="text-center w-36">Visible</th>
+            <th class="min-w-[200px]">Menu / Feature</th>
+            <th class="w-48">Menu ID</th>
+            <th class="min-w-[240px]">Description</th>
+            <th class="min-w-[180px]">Route</th>
+            <th class="text-center w-28">Category</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-[var(--owl-border-light)] text-[var(--owl-text-primary)] font-sans">
@@ -63,7 +63,7 @@
           </tr>
           <tr v-else-if="menuItemsList.length === 0">
             <td colspan="6" class="text-center py-8 text-[var(--owl-text-muted)] font-semibold">
-              Không có mục menu nào
+              No menu items
             </td>
           </tr>
           <tr
@@ -89,7 +89,7 @@
                 <div>
                   <div class="font-bold text-[var(--owl-text-primary)] text-xs">{{ row.name }}</div>
                   <div v-if="row.parentId" class="text-[10px] text-[var(--owl-text-muted)] font-mono">
-                    Thuộc nhóm: {{ row.parentId }}
+                    Parent group: {{ row.parentId }}
                   </div>
                 </div>
               </div>
@@ -99,7 +99,7 @@
                 {{ row.id }}
               </code>
             </td>
-            <td class="text-[var(--owl-text-secondary)] font-medium text-xs">{{ row.description || 'Chức năng hệ thống' }}</td>
+            <td class="text-[var(--owl-text-secondary)] font-medium text-xs">{{ row.description || 'System feature' }}</td>
             <td>
               <span class="font-mono text-[11px] text-[var(--owl-text-muted)] font-semibold">{{ row.route }}</span>
             </td>

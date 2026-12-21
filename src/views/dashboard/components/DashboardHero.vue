@@ -16,28 +16,28 @@
     <div class="relative z-10 max-w-2xl">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold font-display bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25 mb-3">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>iTEST 2.0 // Tổng quan Hệ thống</span>
+        <span>iTEST 2.0 // System Overview</span>
       </div>
       <h1 class="text-2xl md:text-3xl lg:text-4xl font-black font-display text-[var(--owl-text-primary)] tracking-tight">
-        Trung tâm Quản trị & Giám sát Kiểm thử
+        Administration & Test Monitoring Center
       </h1>
       <p class="text-xs md:text-sm font-semibold text-[var(--owl-text-secondary)] mt-2 leading-relaxed">
-        Nền tảng kiểm chuẩn thiết bị công nghiệp Daviteq. Theo dõi chỉ số vận hành, tiện ích mở rộng và phân quyền ứng dụng thời gian thực.
+        Daviteq industrial device calibration platform. Monitor operational metrics, extensions and real-time application permissions.
       </p>
 
       <!-- User Status Pill -->
       <div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-[var(--owl-border-light)] text-xs">
-        <span class="font-bold text-[var(--owl-text-secondary)]">Tài khoản:</span>
+        <span class="font-bold text-[var(--owl-text-secondary)]">Account:</span>
         <span class="font-extrabold text-[var(--owl-text-primary)] font-mono">{{ user?.fullName || user?.username || 'Operator' }}</span>
         <span class="text-[var(--owl-text-muted)]">•</span>
-        <span class="font-bold text-[var(--owl-text-secondary)]">Vai trò:</span>
+        <span class="font-bold text-[var(--owl-text-secondary)]">Role:</span>
         <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
           {{ currentRoleLabel }}
         </span>
         <span class="text-[var(--owl-text-muted)]">•</span>
         <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
           <font-awesome-icon :icon="['fas', 'circle-check']" class="text-xs" />
-          Phiên làm việc an toàn
+          Secure session
         </span>
       </div>
     </div>
@@ -51,7 +51,7 @@
         @click="$emit('refresh')"
       >
         <font-awesome-icon :icon="['fas', 'arrows-rotate']" :class="{ 'animate-spin': refreshing }" class="text-blue-500" />
-        <span>Làm mới chỉ số</span>
+        <span>Refresh metrics</span>
       </button>
 
       <button
@@ -60,7 +60,7 @@
         @click="$emit('launch')"
       >
         <font-awesome-icon :icon="['fas', 'border-all']" class="text-white" />
-        <span>Mở Menu Phân Hệ</span>
+        <span>Open Subsystem Menu</span>
       </button>
     </div>
   </div>

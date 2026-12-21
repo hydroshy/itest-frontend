@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-    <!-- KPI 1: Trạng thái Shell -->
+    <!-- KPI 1: Shell status -->
     <div class="bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] hover:border-emerald-500/50 transition-all duration-200 rounded-3xl p-5 flex flex-col justify-between">
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 text-lg">
@@ -11,16 +11,16 @@
         </span>
       </div>
       <div class="mt-4">
-        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Trạng thái Shell</span>
-        <div class="text-2xl font-black font-display text-[var(--owl-text-primary)] mt-1">Hoạt động</div>
+        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Shell Status</span>
+        <div class="text-2xl font-black font-display text-[var(--owl-text-primary)] mt-1">Active</div>
       </div>
       <div class="text-[11px] text-[var(--owl-text-secondary)] font-semibold mt-3 pt-3 border-t border-[var(--owl-border-light)] flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>Phản hồi &lt; 5ms</span>
+        <span>Response &lt; 5ms</span>
       </div>
     </div>
 
-    <!-- KPI 2: Plugins đã nạp -->
+    <!-- KPI 2: Loaded plugins -->
     <div class="bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] hover:border-sky-500/50 transition-all duration-200 rounded-3xl p-5 flex flex-col justify-between">
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20 text-lg">
@@ -31,19 +31,19 @@
         </span>
       </div>
       <div class="mt-4">
-        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Plugins Hệ thống</span>
+        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">System Plugins</span>
         <div class="text-2xl font-black font-display text-[var(--owl-text-primary)] mt-1">
           {{ pluginStore.activePlugins.length }}
-          <span class="text-xs font-bold text-[var(--owl-text-muted)] font-mono">/ {{ pluginStore.plugins.length }} nạp</span>
+          <span class="text-xs font-bold text-[var(--owl-text-muted)] font-mono">/ {{ pluginStore.plugins.length }} loaded</span>
         </div>
       </div>
       <div class="text-[11px] text-[var(--owl-text-secondary)] font-semibold mt-3 pt-3 border-t border-[var(--owl-border-light)] flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-        <span>Kiến trúc mở Dynamic Module</span>
+        <span>Dynamic Module architecture</span>
       </div>
     </div>
 
-    <!-- KPI 3: Menu nghiệp vụ -->
+    <!-- KPI 3: Business menu -->
     <div class="bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] hover:border-blue-500/50 transition-all duration-200 rounded-3xl p-5 flex flex-col justify-between">
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/20 text-lg">
@@ -57,16 +57,16 @@
         <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Menu & Launcher</span>
         <div class="text-2xl font-black font-display text-[var(--owl-text-primary)] mt-1">
           {{ pluginStore.menus.length }}
-          <span class="text-xs font-bold text-[var(--owl-text-muted)]">mục</span>
+          <span class="text-xs font-bold text-[var(--owl-text-muted)]">items</span>
         </div>
       </div>
       <div class="text-[11px] text-[var(--owl-text-secondary)] font-semibold mt-3 pt-3 border-t border-[var(--owl-border-light)] flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-        <span>Phân quyền vai trò người dùng</span>
+        <span>User role permissions</span>
       </div>
     </div>
 
-    <!-- KPI 4: Tiện ích Widgets -->
+    <!-- KPI 4: Widgets -->
     <div class="bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] hover:border-amber-500/50 transition-all duration-200 rounded-3xl p-5 flex flex-col justify-between">
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 text-lg">
@@ -77,7 +77,7 @@
         </span>
       </div>
       <div class="mt-4">
-        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Tiện ích Widgets</span>
+        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Widgets</span>
         <div class="text-2xl font-black font-display text-[var(--owl-text-primary)] mt-1">
           {{ pluginStore.widgets.length }}
           <span class="text-xs font-bold text-[var(--owl-text-muted)]">slot</span>
@@ -85,11 +85,11 @@
       </div>
       <div class="text-[11px] text-[var(--owl-text-secondary)] font-semibold mt-3 pt-3 border-t border-[var(--owl-border-light)] flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span>Giao diện nhúng trực tiếp</span>
+        <span>Embedded views</span>
       </div>
     </div>
 
-    <!-- KPI 5: Phân quyền & Bảo mật -->
+    <!-- KPI 5: Security & RBAC -->
     <div class="bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] hover:border-indigo-500/50 transition-all duration-200 rounded-3xl p-5 flex flex-col justify-between">
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20 text-lg">
@@ -100,15 +100,15 @@
         </span>
       </div>
       <div class="mt-4">
-        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Bảo mật & RBAC</span>
+        <span class="text-xs font-display font-bold text-[var(--owl-text-secondary)] uppercase tracking-wider block">Security & RBAC</span>
         <div class="text-2xl font-black font-display text-[var(--owl-text-primary)] mt-1 truncate">
           {{ rolesCount }}
-          <span class="text-xs font-bold text-[var(--owl-text-muted)]">vai trò</span>
+          <span class="text-xs font-bold text-[var(--owl-text-muted)]">roles</span>
         </div>
       </div>
       <div class="text-[11px] text-[var(--owl-text-secondary)] font-semibold mt-3 pt-3 border-t border-[var(--owl-border-light)] flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-        <span>Kiểm soát truy cập chuẩn</span>
+        <span>Standard access control</span>
       </div>
     </div>
   </div>
