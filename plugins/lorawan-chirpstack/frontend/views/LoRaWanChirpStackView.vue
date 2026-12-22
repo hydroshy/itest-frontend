@@ -4,11 +4,11 @@
       <div>
         <div class="eyebrow flex items-center gap-2 text-xs font-mono text-primary font-bold mb-0.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
-          CHIRPSTACK v4
+          NETWORK SERVER
         </div>
         <h2 class="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5 mt-0.5">
           <Radio class="w-6 h-6 text-primary" />
-          <span>LoRaWAN Network Console</span>
+          <span>Network Server</span>
         </h2>
         <p class="subtitle text-xs text-base-content/70 mt-1">Quản lý Network Server, Gateway, thiết bị và theo dõi uplink telemetry.</p>
       </div>
@@ -77,7 +77,7 @@
     <div v-if="activeTab === 'servers'" class="card bg-base-200/50 border border-base-content/10 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-base-content/10 flex items-center justify-between">
         <div class="font-bold text-base flex items-baseline gap-2">
-          ChirpStack Network Servers
+          Network Servers
           <span class="text-xs font-normal text-base-content/60 font-mono">{{ servers.length }} configured</span>
         </div>
       </div>
@@ -92,18 +92,17 @@
               <th>Device Profile ID</th>
               <th>Phiên bản</th>
               <th>Trạng thái</th>
-              <th>Fleet</th>
               <th class="text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading && servers.length === 0">
-              <td colspan="9" class="text-center py-8 text-base-content/50">
+              <td colspan="8" class="text-center py-8 text-base-content/50">
                 <span class="loading loading-spinner loading-md text-primary mr-2"></span> Đang tải danh sách server...
               </td>
             </tr>
             <tr v-else-if="servers.length === 0">
-              <td colspan="9" class="text-center py-8 text-base-content/40 font-mono text-sm">Chưa có Network Server</td>
+              <td colspan="8" class="text-center py-8 text-base-content/40 font-mono text-sm">Chưa có Network Server</td>
             </tr>
             <tr v-for="row in servers" :key="row.id">
               <td class="font-medium text-base-content">{{ row.name }}</td>
@@ -125,7 +124,6 @@
                   {{ statusText(row.status) }}
                 </span>
               </td>
-              <td class="font-mono text-xs text-base-content/80">{{ row.gatewayCount || 0 }} GW · {{ row.deviceCount || 0 }} Dev</td>
               <td class="text-right space-x-1">
                 <button
                   type="button"
@@ -440,15 +438,16 @@
 
     <!-- Dialog: Server Modal -->
     <dialog class="modal" :class="{ 'modal-open': serverDialogVisible }">
+      <div class="modal-backdrop" @click.stop.prevent></div>
       <div class="modal-box bg-base-200 border border-base-content/15 shadow-2xl max-w-lg">
         <h3 class="font-bold text-lg text-base-content mb-4 flex items-center gap-2">
           <Server class="w-5 h-5 text-primary" />
-          {{ editingServerId ? 'Chỉnh sửa & Thiết lập Mặc định Network Server' : 'Thêm ChirpStack Network Server' }}
+          {{ editingServerId ? 'Chỉnh sửa & Thiết lập Mặc định Network Server' : 'Thêm Network Server' }}
         </h3>
         <div class="space-y-3">
           <div class="form-control">
             <label class="label py-1"><span class="label-text text-xs font-medium">Tên hiển thị *</span></label>
-            <input v-model="serverForm.name" type="text" placeholder="ChirpStack EU868 Production" class="input input-sm input-bordered bg-base-100 w-full" />
+            <input v-model="serverForm.name" type="text" placeholder="Network Server EU868 Production" class="input input-sm input-bordered bg-base-100 w-full" />
           </div>
           <div class="form-control">
             <label class="label py-1"><span class="label-text text-xs font-medium">API URL (ChirpStack v4 gRPC-web / REST) *</span></label>
@@ -460,17 +459,30 @@
           </div>
           <div class="form-control">
             <label class="label py-1">
-              <span class="label-text text-xs font-medium">Default Tenant ID *</span>
+              <span class="label-text text-xs font-medium">TENANT ID *</span>
               <span class="label-text-alt text-[10px] text-success font-mono uppercase font-bold">Mặc định</span>
             </label>
             <input v-model="serverForm.tenantId" type="text" placeholder="UUID Tenant mặc định (ví dụ: 52f14fb4-c5a1-4566-9b57-69502b78a9c1)" class="input input-sm input-bordered bg-base-100 font-mono text-xs w-full" />
           </div>
           <div class="form-control">
             <label class="label py-1">
-              <span class="label-text text-xs font-medium">Default Application ID *</span>
+              <span class="label-text text-xs font-medium">TESTING UNIT APPLICATION ID *</span>
               <span class="label-text-alt text-[10px] text-primary font-mono uppercase font-bold">Mặc định</span>
             </label>
-            <input v-model="serverForm.applicationId" type="text" placeholder="UUID hoặc ID Application mặc định (ví dụ: app-iot-monitoring)" class="input input-sm input-bordered bg-base-100 font-mono text-xs w-full" />
+            <input v-model="serverForm.applicationId" type="text" placeholder="UUID hoặc ID Application Testing Unit (ví dụ: app-iot-monitoring)" class="input input-sm input-bordered bg-base-100 font-mono text-xs w-full" />
+          </div>
+          <div class="form-control">
+            <label class="label py-1">
+              <span class="label-text text-xs font-medium">SIMULATION DEVICE APPLICATION ID *</span>
+              <span class="label-text-alt text-[10px] text-primary font-mono uppercase font-bold">Mặc định</span>
+            </label>
+            <input v-model="serverForm.simulationApplicationId" type="text" placeholder="UUID hoặc ID Application Simulation Device (ví dụ: app-simulation)" class="input input-sm input-bordered bg-base-100 font-mono text-xs w-full" />
+          </div>
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text text-xs font-medium">DEVICE PROFILE ID</span></label>
+            <div class="input input-sm input-bordered bg-base-100/60 font-mono text-xs w-full flex items-center text-base-content/70">
+              Dynamic by Region &amp; Version
+            </div>
           </div>
           <div class="p-3 bg-base-300/40 rounded-lg border border-base-content/10 text-xs text-base-content/70 space-y-1">
             <div class="flex items-center gap-1.5 font-semibold text-info">
@@ -498,6 +510,7 @@
 
     <!-- Dialog: Tenant Modal -->
     <dialog class="modal" :class="{ 'modal-open': tenantDialogVisible }">
+      <div class="modal-backdrop" @click.stop.prevent></div>
       <div class="modal-box bg-base-200 border border-base-content/15 shadow-2xl max-w-md">
         <h3 class="font-bold text-lg text-base-content mb-4 flex items-center gap-2">
           <Users class="w-5 h-5 text-primary" />
@@ -525,6 +538,7 @@
 
     <!-- Dialog: Gateway Modal -->
     <dialog class="modal" :class="{ 'modal-open': gatewayDialogVisible }">
+      <div class="modal-backdrop" @click.stop.prevent></div>
       <div class="modal-box bg-base-200 border border-base-content/15 shadow-2xl max-w-lg">
         <h3 class="font-bold text-lg text-base-content mb-4 flex items-center gap-2">
           <Wifi class="w-5 h-5 text-primary" />
@@ -556,6 +570,7 @@
 
     <!-- Dialog: Device Modal -->
     <dialog class="modal" :class="{ 'modal-open': deviceDialogVisible }">
+      <div class="modal-backdrop" @click.stop.prevent></div>
       <div class="modal-box bg-base-200 border border-base-content/15 shadow-2xl max-w-lg">
         <h3 class="font-bold text-lg text-base-content mb-4 flex items-center gap-2">
           <Cpu class="w-5 h-5 text-primary" />
@@ -612,6 +627,7 @@ interface NetworkServer {
   apiToken?: string;
   tenantId?: string;
   applicationId?: string;
+  simulationApplicationId?: string;
   deviceProfileId?: string;
   version?: string;
   status: 'online' | 'offline' | 'unknown';
@@ -716,7 +732,7 @@ const serverForm = reactive({
   apiToken: '',
   tenantId: '',
   applicationId: '',
-  deviceProfileId: '',
+  simulationApplicationId: '',
   description: '',
 });
 const tenantForm = reactive({ name: '', description: '' });
@@ -855,7 +871,7 @@ function resetServerForm() {
     apiToken: '',
     tenantId: '',
     applicationId: '',
-    deviceProfileId: '',
+    simulationApplicationId: '',
     description: '',
   });
 }
@@ -868,7 +884,7 @@ function openEditServerModal(row: NetworkServer) {
     apiToken: row.apiToken || '',
     tenantId: row.tenantId || '',
     applicationId: row.applicationId || '',
-    deviceProfileId: row.deviceProfileId || '',
+    simulationApplicationId: row.simulationApplicationId || '',
     description: '',
   });
   serverDialogVisible.value = true;
@@ -928,21 +944,31 @@ async function submitServer() {
     !serverForm.apiUrl.trim() ||
     !serverForm.apiToken.trim() ||
     !serverForm.tenantId.trim() ||
-    !serverForm.applicationId.trim()
+    !serverForm.applicationId.trim() ||
+    !serverForm.simulationApplicationId.trim()
   ) {
-    cyberToast.warning('Vui lòng điền đủ Tên, API URL, API Token, Default Tenant ID và Default Application ID');
+    cyberToast.warning('Vui lòng điền đủ Tên, API URL, API Token, TENANT ID, TESTING UNIT APPLICATION ID và SIMULATION DEVICE APPLICATION ID');
     return;
   }
+  const payload = {
+    name: serverForm.name.trim(),
+    apiUrl: serverForm.apiUrl.trim(),
+    apiToken: serverForm.apiToken.trim(),
+    tenantId: serverForm.tenantId.trim(),
+    applicationId: serverForm.applicationId.trim(),
+    simulationApplicationId: serverForm.simulationApplicationId.trim(),
+    description: serverForm.description.trim(),
+  };
   submitting.value = true;
   try {
     if (editingServerId.value) {
       await request(`/servers/${editingServerId.value}`, {
         method: 'PUT',
-        body: JSON.stringify(serverForm),
+        body: JSON.stringify(payload),
       });
       cyberToast.success('Đã cập nhật Network Server và thiết lập mặc định!');
     } else {
-      await request('/servers', { method: 'POST', body: JSON.stringify(serverForm) });
+      await request('/servers', { method: 'POST', body: JSON.stringify(payload) });
       cyberToast.success('Đã lưu Network Server');
     }
     closeServerModal();

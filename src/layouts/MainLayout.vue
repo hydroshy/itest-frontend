@@ -132,8 +132,8 @@ const currentRouteTitle = computed(() => {
     if (t === 'Bộ Giải Mã (Decoder)' || t === 'Bộ giải mã (decoder)') {
       return 'DECODER';
     }
-    if (t === 'ChirpStack LoRaWAN' || t === 'Chirpstack lorawan' || t === 'ChirpStack Integration') {
-      return 'CHIRPSTACK';
+    if (t === 'ChirpStack LoRaWAN' || t === 'Chirpstack lorawan' || t === 'ChirpStack Integration' || t === 'Network Server') {
+      return 'NETWORK SERVER';
     }
     return t;
   }
