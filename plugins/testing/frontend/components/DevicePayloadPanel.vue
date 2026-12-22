@@ -14,12 +14,17 @@
                 {{ integrationStatus.active ? 'HTTP INTEGRATION ACTIVE' : 'INTEGRATION PENDING' }}
               </span>
             </div>
-            <h3 class="font-bold text-lg text-base-content mt-0.5 flex items-center gap-2">
+            <h3 class="font-bold text-lg text-base-content mt-0.5 flex items-center gap-2 flex-wrap">
               <span>Device Payload Live Telemetry</span>
-              <span class="badge badge-sm badge-outline font-mono text-xs">
-                App: {{ integrationStatus.applicationId }}
-              </span>
             </h3>
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <span class="badge badge-sm badge-outline font-mono text-xs">
+                Testing Unit App: {{ integrationStatus.applicationId }}
+              </span>
+              <span class="badge badge-sm badge-outline font-mono text-xs">
+                Simulation Device App: {{ integrationStatus.simulationApplicationId }}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -76,20 +81,40 @@
           <div class="text-[10px] text-base-content/50">Nguồn: {{ configuredWebhookUrl ? 'TESTING_CHIRPSTACK_WEBHOOK_URL' : 'webhook route đăng ký trong backend' }}</div>
         </div>
         <div class="p-3 rounded-lg border border-base-300 bg-base-100 space-y-2">
-          <div class="text-[11px] uppercase tracking-wider text-base-content/60">APPLICATION ID</div>
+          <div class="text-[11px] uppercase tracking-wider text-base-content/60">TESTING UNIT APPLICATION ID</div>
           <div class="flex items-start justify-between gap-2">
             <code class="text-xs font-mono text-primary break-all select-all">{{ integrationStatus.applicationId }}</code>
             <button
               type="button"
               class="btn btn-ghost btn-xs gap-1 shrink-0"
-              title="Sao chép Application ID"
-              @click="copyText(integrationStatus.applicationId, 'Đã copy Application ID')"
+              title="Sao chép Testing Unit Application ID"
+              @click="copyText(integrationStatus.applicationId, 'Đã copy Testing Unit Application ID')"
             >
               <Copy class="w-3 h-3" />
               <span>Copy</span>
             </button>
           </div>
-          <div class="text-[10px] text-base-content/50">Nguồn: ChirpStack active server (status API)</div>
+          <div class="text-[10px] text-base-content/50">Nguồn: activeServer.applicationId (status API)</div>
+        </div>
+        <div class="p-3 rounded-lg border border-base-300 bg-base-100 space-y-2">
+          <div class="text-[11px] uppercase tracking-wider text-base-content/60">SIMULATION DEVICE APPLICATION ID</div>
+          <div class="flex items-start justify-between gap-2">
+            <code class="text-xs font-mono break-all select-all" :class="integrationStatus.simulationApplicationId === '—' ? 'text-base-content/50' : 'text-primary'">{{ integrationStatus.simulationApplicationId }}</code>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs gap-1 shrink-0"
+              title="Sao chép Simulation Device Application ID"
+              :disabled="integrationStatus.simulationApplicationId === '—'"
+              @click="copyText(integrationStatus.simulationApplicationId, 'Đã copy Simulation Device Application ID')"
+            >
+              <Copy class="w-3 h-3" />
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="text-[10px] text-base-content/50">
+            Nguồn: activeServer.simulationApplicationId (status API)
+            <span v-if="integrationStatus.simulationApplicationId === '—'"> — cần backend bổ sung field này vào response status API</span>
+          </div>
         </div>
       </div>
     </div>
@@ -562,6 +587,8 @@ async function fetchIntegrationStatus() {
       } else if (data.applicationId) {
         integrationStatus.applicationId = data.applicationId;
       }
+      const simAppId = data.activeServer?.simulationApplicationId ?? data.simulationApplicationId;
+      integrationStatus.simulationApplicationId = typeof simAppId === 'string' && simAppId.trim() ? simAppId.trim() : '—';
     }
   } catch (err: any) {
     console.debug('[DevicePayloadPanel] fetchIntegrationStatus error:', err?.message);
@@ -571,6 +598,7 @@ async function fetchIntegrationStatus() {
 const integrationStatus = reactive({
   active: true,
   applicationId: 'itest-default-app',
+  simulationApplicationId: '—',
   endpointUrl: '/api/plugins/testing/integrations/chirpstack/uplink',
 });
 
