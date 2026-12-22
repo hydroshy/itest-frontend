@@ -9,7 +9,8 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 # Copy package manifests & configuration
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* tsconfig*.json vite.config.ts index.html ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* tsconfig*.json vite.config.ts tailwind.config.js postcss.config.js index.html ./
+COPY public/ ./public/
 COPY packages/ ./packages/
 COPY scripts/ ./scripts/
 COPY src/ ./src/
@@ -19,7 +20,7 @@ COPY plugins/ ./plugins/
 RUN pnpm install --frozen-lockfile=false
 
 # Build SDK and generate plugin registry
-RUN pnpm run sdk:build
+RUN pnpm --filter @itest/frontend-sdk build
 RUN pnpm run plugins:generate
 
 # Build production assets

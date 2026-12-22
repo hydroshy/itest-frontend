@@ -13,8 +13,6 @@ services:
       - BACKEND_API_URL=${BACKEND_API_URL:-http://itest_core_backend:3000/api}
     networks:
       - itest-network
-    depends_on:
-      - backend
     healthcheck:
       test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost/health || exit 1"]
       interval: 30s
@@ -23,6 +21,8 @@ services:
       start_period: 5s
 
 networks:
+  # Pre-created shared network (docker network create itest-network).
+  # Frontend reaches backend via BACKEND_API_URL on this network.
   itest-network:
     name: itest-network
     external: true
