@@ -41,20 +41,11 @@
       <button
         role="tab"
         class="tab font-semibold transition-all flex items-center gap-2 rounded-lg"
-        :class="{ 'tab-active !bg-primary !text-primary-content shadow-sm': activeTab === 'sale-orders' || activeTab === 'so-wa' }"
+        :class="{ 'tab-active !bg-primary !text-primary-content shadow-sm': isSoTreeTab }"
         @click="switchTab('sale-orders')"
       >
-        <FolderOpen class="w-4 h-4" />
-        SO &rarr; WA (Sale Order &amp; Work Authorization)
-      </button>
-      <button
-        role="tab"
-        class="tab font-semibold transition-all flex items-center gap-2 rounded-lg"
-        :class="{ 'tab-active !bg-primary !text-primary-content shadow-sm': activeTab === 'so-item-device' }"
-        @click="switchTab('so-item-device')"
-      >
         <FolderTree class="w-4 h-4" />
-        SO &rarr; ITEMCODE &rarr; TESTED DEVICE
+        SO &rarr; WA / ITEMCODE &rarr; TESTED DEVICE
       </button>
       <button
         role="tab"
@@ -78,7 +69,7 @@
 
     <!-- Unified Tab Content Panels (v-show preserves Tabulator DOM elements) -->
     <div class="tab-panels space-y-4">
-      <!-- TAB 1 & 2: SALE ORDERS & HIERARCHY TREE -->
+      <!-- TAB 1: MERGED SO TRACEABILITY TREE (SO -> WA / ITEMCODE -> TESTED DEVICE) -->
       <div v-show="isSoTreeTab" class="trace-tab-pane">
         <div class="card bg-base-200/60 border border-base-300 rounded-xl shadow-sm backdrop-blur-md p-4 space-y-4">
           <div class="filter-bar flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-base-content/10">
@@ -1027,7 +1018,6 @@ import {
   List,
   Plus,
   RefreshCw,
-  FolderOpen,
   FolderTree,
   Upload,
   Download,
@@ -1078,8 +1068,7 @@ const isSoTreeTab = computed(() => activeTab.value === 'sale-orders' || activeTa
 const isolatedTitle = computed(() => {
   if (normalizedActiveTab.value === 'device-testing') return 'Tested Device Lookup (Testing Devices)';
   if (normalizedActiveTab.value === 'device-final-config') return 'Final Config Lookup (Final Config Devices)';
-  if (normalizedActiveTab.value === 'so-item-device') return 'SO -> ITEMCODE -> TESTED DEVICE Hierarchy';
-  return 'Sale Order Management & Data Tree (Traceability)';
+  return 'SO → WA / ITEMCODE → TESTED DEVICE Traceability Tree';
 });
 
 function goBackToMenu() {
