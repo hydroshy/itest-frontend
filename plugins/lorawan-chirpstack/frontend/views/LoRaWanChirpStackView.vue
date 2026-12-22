@@ -49,7 +49,6 @@
       <div class="card bg-base-200/60 border border-base-300 rounded-xl shadow-sm p-4 backdrop-blur-md flex flex-col justify-between min-h-[110px]">
         <span class="text-xs font-mono text-base-content/60 uppercase tracking-wider">NETWORK SERVER ONLINE</span>
         <strong class="text-3xl font-mono font-bold my-1 text-emerald-400">{{ onlineServerCount }}</strong>
-        <small class="text-[11px] text-base-content/50">{{ servers.length }} server configured</small>
       </div>
     </div>
 
