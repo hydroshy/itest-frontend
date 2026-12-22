@@ -56,47 +56,28 @@
     <!-- Network Servers Panel -->
     <div class="card bg-base-200/50 border border-base-content/10 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-base-content/10 flex items-center justify-between">
-        <div class="font-bold text-base flex items-baseline gap-2">
-          Network Servers
-          <span class="text-xs font-normal text-base-content/60 font-mono">{{ servers.length }} configured</span>
-        </div>
+        <div class="font-bold text-base">Network Servers</div>
       </div>
       <div class="overflow-x-auto">
         <table class="table table-zebra table-sm w-full">
           <thead class="bg-base-300/60 font-mono text-xs uppercase text-base-content/70">
             <tr>
               <th>Tên Server</th>
-              <th>API URL</th>
-              <th>Tenant ID</th>
-              <th>Application ID</th>
               <th>Trạng thái</th>
               <th class="text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading && servers.length === 0">
-              <td colspan="6" class="text-center py-8 text-base-content/50">
+              <td colspan="3" class="text-center py-8 text-base-content/50">
                 <span class="loading loading-spinner loading-md text-primary mr-2"></span> Đang tải danh sách server...
               </td>
             </tr>
             <tr v-else-if="servers.length === 0">
-              <td colspan="6" class="text-center py-8 text-base-content/40 font-mono text-sm">Chưa có Network Server</td>
+              <td colspan="3" class="text-center py-8 text-base-content/40 font-mono text-sm">Chưa có Network Server</td>
             </tr>
             <tr v-for="row in servers" :key="row.id">
               <td class="font-medium text-base-content">{{ row.name }}</td>
-              <td class="font-mono text-xs text-base-content/70">{{ row.apiUrl }}</td>
-              <td class="align-middle max-w-[240px]">
-                <div class="flex items-center gap-1.5">
-                  <code class="server-id" :title="row.tenantId || '—'">{{ row.tenantId || '—' }}</code>
-                  <span v-if="row.tenantId" class="badge badge-xs badge-success/20 text-success font-mono shrink-0">Default</span>
-                </div>
-              </td>
-              <td class="align-middle max-w-[240px]">
-                <div class="flex items-center gap-1.5">
-                  <code class="server-id" :title="row.applicationId || '—'">{{ row.applicationId || '—' }}</code>
-                  <span v-if="row.applicationId" class="badge badge-xs badge-primary/20 text-primary font-mono shrink-0">Default</span>
-                </div>
-              </td>
               <td>
                 <span class="badge badge-sm font-mono text-xs" :class="statusBadgeClass(row.status)">
                   {{ statusText(row.status) }}
@@ -104,9 +85,35 @@
               </td>
               <td class="align-middle text-right">
                 <div class="server-actions flex items-center justify-end gap-1.5 whitespace-nowrap">
-                  <button type="button" class="btn btn-ghost btn-xs text-info hover:bg-info/10 font-mono min-h-[32px]" title="Sửa / Mặc định" aria-label="Sửa / Mặc định" @click="openEditServerModal(row)">Sửa / Mặc định</button>
-                  <button type="button" class="btn btn-ghost btn-xs text-primary hover:bg-primary/10 font-mono min-h-[32px]" :disabled="testingId === row.id" title="Kiểm tra" aria-label="Kiểm tra" @click="testServer(row.id)"><span v-if="testingId === row.id" class="loading loading-spinner loading-xs mr-1"></span>Kiểm tra</button>
-                  <button type="button" class="btn btn-ghost btn-xs text-error hover:bg-error/10 font-mono min-h-[32px]" title="Xóa" aria-label="Xóa" @click="confirmRemoveServer(row.id)">Xóa</button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
+                    title="Sửa"
+                    aria-label="Sửa"
+                    @click="openEditServerModal(row)"
+                  >
+                    <Pencil class="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-primary hover:bg-primary/10"
+                    :disabled="testingId === row.id"
+                    title="Kiểm tra"
+                    aria-label="Kiểm tra"
+                    @click="testServer(row.id)"
+                  >
+                    <span v-if="testingId === row.id" class="loading loading-spinner loading-xs"></span>
+                    <Play v-else class="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                    title="Xóa"
+                    aria-label="Xóa"
+                    @click="confirmRemoveServer(row.id)"
+                  >
+                    <Trash2 class="w-4 h-4" />
+                  </button>
                 </div>
               </td>
             </tr>
@@ -197,7 +204,10 @@ import {
   AlertTriangle,
   Server,
   Cpu,
-  Radio
+  Radio,
+  Pencil,
+  Play,
+  Trash2
 } from 'lucide-vue-next';
 import { cyberToast, cyberConfirm } from '@/cyber/hud';
 
