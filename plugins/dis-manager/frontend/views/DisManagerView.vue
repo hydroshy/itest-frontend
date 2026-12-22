@@ -332,7 +332,8 @@ DIS_MOCK_MODE=false</code></pre>
               <button
                 type="button"
                 class="inline-flex min-h-9 items-center gap-2 rounded-md bg-[var(--owl-primary)] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--owl-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--owl-border-focus)]"
-                :disabled="syncingOrder"
+                :disabled="syncingOrder || !hasWa"
+                :title="!hasWa ? 'SO chưa sẵn sàng để đồng bộ: Chưa có Work Authorization cho đơn hàng này' : 'Đồng bộ vào iTest'"
                 @click="syncCurrentOrder"
               >
                 <Download class="h-4 w-4" :class="{ 'animate-spin': syncingOrder }" /> Đồng bộ vào iTest
@@ -345,7 +346,8 @@ DIS_MOCK_MODE=false</code></pre>
 
             <div v-else-if="!hasWaDetail" class="space-y-2 p-8 text-center">
               <ShieldAlert class="mx-auto h-10 w-10 text-[var(--owl-amber)]" />
-              <div class="text-sm font-semibold text-[var(--owl-text-bright)]">No Work Authorization for this Sales Order</div>
+              <div class="text-sm font-semibold text-[var(--owl-text-bright)]">SO chưa sẵn sàng để đồng bộ</div>
+              <div class="text-xs text-[var(--owl-text-secondary)]">Chưa có Work Authorization cho đơn hàng này</div>
               <div class="text-xs text-[var(--owl-text-secondary)]">
                 Đơn này chưa có WA hợp lệ. Các dòng phí/sản phẩm của SO không được hiển thị làm thiết bị.
               </div>
@@ -468,7 +470,8 @@ const loadingLines = ref(false);
 const syncingOrder = ref(false);
 const detailFallbackNotice = ref('');
 
-const hasWaDetail = computed(() => orderWaList.value.length > 0 && orderLineList.value.length > 0);
+const hasWa = computed(() => orderWaList.value.length > 0);
+const hasWaDetail = computed(() => hasWa.value && orderLineList.value.length > 0);
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('token') || localStorage.getItem('access_token');
