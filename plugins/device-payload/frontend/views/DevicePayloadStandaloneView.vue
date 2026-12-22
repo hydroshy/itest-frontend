@@ -20,16 +20,6 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <router-link to="/plugins/rd-testing" class="btn btn-sm btn-ghost gap-1.5 font-mono text-xs">
-          <Cpu class="w-4 h-4 text-primary" />
-          <span>RD Testing</span>
-        </router-link>
-        <router-link to="/plugins/testing" class="btn btn-sm btn-ghost gap-1.5 font-mono text-xs">
-          <Gauge class="w-4 h-4 text-info" />
-          <span>Testing Suite</span>
-        </router-link>
-      </div>
     </header>
 
     <!-- Core Device Payload Ingestion & Telemetry Panel -->
@@ -38,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { Monitor, Cpu, Gauge } from 'lucide-vue-next';
+import { Monitor } from 'lucide-vue-next';
 import DevicePayloadPanel from '../../../testing/frontend/components/DevicePayloadPanel.vue';
 </script>
 

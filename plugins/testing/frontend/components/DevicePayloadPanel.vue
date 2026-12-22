@@ -20,14 +20,81 @@
                 App: {{ integrationStatus.applicationId }}
               </span>
             </h3>
-            <p class="text-xs text-base-content/70">
-              Tiếp nhận webhook HTTP Integration từ ChirpStack, trích xuất 6 thông số RF chuẩn hóa và tự động giải mã thuộc tính cảm biến động qua Plugin Decoder.
-            </p>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Admin-only Management tab -->
+    <div v-if="isAdmin" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Device Payload tabs">
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'telemetry'"
+        class="h-9 px-3 rounded-lg border text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
+        :class="activeTab === 'telemetry'
+          ? 'bg-[var(--owl-primary)] border-[var(--owl-primary)] text-[var(--owl-text-bright)]'
+          : 'bg-[var(--owl-bg-surface)] border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)]'"
+        @click="activeTab = 'telemetry'"
+      >
+        Telemetry
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'management'"
+        class="h-9 px-3 rounded-lg border text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
+        :class="activeTab === 'management'
+          ? 'bg-[var(--owl-primary)] border-[var(--owl-primary)] text-[var(--owl-text-bright)]'
+          : 'bg-[var(--owl-bg-surface)] border-[var(--owl-border)] text-[var(--owl-text-secondary)] hover:bg-[var(--owl-bg-card-hover)]'"
+        @click="activeTab = 'management'"
+      >
+        Management
+      </button>
+    </div>
+
+    <div v-if="activeTab === 'management' && isAdmin" class="card bg-base-200/60 border border-base-300 rounded-xl shadow-sm backdrop-blur-md p-4 space-y-3">
+      <div class="flex items-center gap-2">
+        <Settings2 class="w-4 h-4 text-primary" />
+        <h4 class="font-bold text-xs uppercase tracking-wider text-base-content">HTTP Integration Management</h4>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="p-3 rounded-lg border border-base-300 bg-base-100 space-y-2">
+          <div class="text-[11px] uppercase tracking-wider text-base-content/60">HTTP API URL</div>
+          <div class="flex items-start justify-between gap-2">
+            <code class="text-xs font-mono text-primary break-all select-all">{{ activeWebhookUrl }}</code>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs gap-1 shrink-0"
+              title="Sao chép HTTP API URL"
+              @click="copyText(activeWebhookUrl, 'Đã copy HTTP API URL')"
+            >
+              <Copy class="w-3 h-3" />
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="text-[10px] text-base-content/50">Nguồn: {{ configuredWebhookUrl ? 'TESTING_CHIRPSTACK_WEBHOOK_URL' : 'webhook route đăng ký trong backend' }}</div>
+        </div>
+        <div class="p-3 rounded-lg border border-base-300 bg-base-100 space-y-2">
+          <div class="text-[11px] uppercase tracking-wider text-base-content/60">APPLICATION ID</div>
+          <div class="flex items-start justify-between gap-2">
+            <code class="text-xs font-mono text-primary break-all select-all">{{ integrationStatus.applicationId }}</code>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs gap-1 shrink-0"
+              title="Sao chép Application ID"
+              @click="copyText(integrationStatus.applicationId, 'Đã copy Application ID')"
+            >
+              <Copy class="w-3 h-3" />
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="text-[10px] text-base-content/50">Nguồn: ChirpStack active server (status API)</div>
+        </div>
+      </div>
+    </div>
+
+    <template v-if="activeTab === 'telemetry' || !isAdmin">
     <!-- Quick Stats Summary -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
       <div class="card bg-base-200/50 border border-base-300 p-3 rounded-lg text-center">
@@ -294,6 +361,7 @@
         </table>
       </div>
     </div>
+    </template>
 
     <!-- DUAL PAYLOAD INSPECTOR MODAL -->
     <dialog class="modal" :class="{ 'modal-open': modalVisible }">
@@ -429,14 +497,19 @@ import {
   Eye,
   Binary,
   CheckCircle2,
+  Settings2,
   X,
 } from 'lucide-vue-next';
 import { httpClient } from '@/api/httpClient';
+import { useAuthStore } from '@/stores/auth';
 import { cyberToast } from '@/services/cyberToast';
 
 const loading = ref(false);
 const router = useRouter();
 const route = useRoute();
+const authStore = useAuthStore();
+const isAdmin = computed(() => authStore.isAdmin);
+const activeTab = ref<'telemetry' | 'management'>('telemetry');
 
 watch(
   () => route.query.devEui,
