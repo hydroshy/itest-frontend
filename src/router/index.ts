@@ -23,6 +23,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Bảng điều khiển', icon: 'Odometer', requiresAuth: true },
       },
       {
+        path: 'launcher-view',
+        name: 'LauncherView',
+        component: () => import('@/views/dashboard/LauncherView.vue'),
+        meta: { title: 'Launcher View', icon: 'FolderOpened', requiresAuth: true, requiresAdmin: true },
+      },
+      {
         path: 'users',
         name: 'Users',
         component: () => import('@/views/users/UserListView.vue'),
@@ -91,6 +97,10 @@ router.beforeEach((to, from) => {
   // Match the sidebar permission before mounting Dashboard and calling its APIs.
   if (to.name === 'Dashboard' && !authStore.canAccessDashboard) {
     return { name: 'MenuLauncher' };
+  }
+
+  if (to.meta.requiresAdmin && !authStore.isAdmin) {
+    return { name: authStore.canAccessDashboard ? 'Dashboard' : 'MenuLauncher' };
   }
 
   return true;

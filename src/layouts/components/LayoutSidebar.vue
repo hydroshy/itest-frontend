@@ -118,6 +118,20 @@
               <span v-show="!isCollapse" class="truncate">Plugin Management</span>
             </a>
           </li>
+
+          <li>
+            <a
+              class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-xs tracking-wide"
+              :class="activeRoute === '/launcher-view'
+                ? 'active font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30'
+                : 'font-semibold text-[var(--owl-text-secondary)] hover:text-[var(--owl-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'"
+              :title="isCollapse ? 'Launcher View' : undefined"
+              @click="router.push('/launcher-view')"
+            >
+              <CyberIcon name="folder-open" :size="18" :color="activeRoute === '/launcher-view' ? '#2563eb' : 'currentColor'" />
+              <span v-show="!isCollapse" class="truncate">Launcher View</span>
+            </a>
+          </li>
         </template>
 
         <!-- Dynamic Plugin Navigation Items -->
