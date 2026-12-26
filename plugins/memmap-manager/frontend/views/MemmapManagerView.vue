@@ -403,7 +403,7 @@ watch(() => route?.query?.tab, (t) => {
   }
 });
 
-interface GlobalPlanRow { status: string; connectivity: string; itemCode: string; sheet: string; shortFw: string | null; hwVersion: string | null; itemCodeAliases: string[]; registerCount: number; reason?: string; }
+interface GlobalPlanRow { status: string; connectivity: string; itemCode: string; sheet: string; shortFw: string | null; fwVersion: string | null; fwReleaseDate: string | null; fwReleaseDateStatus: string | null; hwVersion: string | null; itemCodeAliases: string[]; registerCount: number; reason?: string; }
 interface GlobalResult {
   mode: string;
   blocked: boolean;
@@ -431,8 +431,8 @@ const canCommitGlobal = computed(() => canManageGlobal.value
   && (!globalSkipConflicts.value || globalConfirmSkip.value)
   && ((globalResult.value?.counts?.conflict ?? 0) === 0
     || (globalSkipConflicts.value && globalConfirmSkip.value))
-  && ((globalResult.value?.counts?.error ?? 0) === 0
-    || (globalSkipConflicts.value && globalConfirmSkip.value)));
+  && ((globalResult.value?.counts?.error ?? 0) === 0)
+  && (globalResult.value?.plans || []).every((p) => !p.fwReleaseDateStatus || p.fwReleaseDateStatus === 'PASS'));
 
 function globalPayload() {
   return {
@@ -458,6 +458,9 @@ function renderGlobalPlanTable() {
       { title: 'Item Code', field: 'itemCode', minWidth: 150 },
       { title: 'Sheet', field: 'sheet', minWidth: 100 },
       { title: 'FW (short)', field: 'shortFw', minWidth: 90 },
+      { title: 'FW_VERSION', field: 'fwVersion', minWidth: 110 },
+      { title: 'Released Date', field: 'fwReleaseDate', minWidth: 115 },
+      { title: 'Date Status', field: 'fwReleaseDateStatus', minWidth: 115 },
       { title: 'HW', field: 'hwVersion', minWidth: 90 },
       { title: 'Aliases', field: 'itemCodeAliases', minWidth: 200, formatter: (c: any) => (c.getValue() || []).join(', ') },
       { title: 'Registers', field: 'registerCount', width: 100, hozAlign: 'right' },
