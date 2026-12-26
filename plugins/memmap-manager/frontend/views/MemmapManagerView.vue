@@ -246,7 +246,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-base-content/10 mb-3">
           <div>
             <span class="font-bold text-sm text-base-content">Import Global Memmap (PostgreSQL memmap_global)</span>
-            <p class="text-xs text-base-content/60 mt-0.5">Source is SELECT-only. Preview / diff first, then commit insert-only on a confirmed DEV database.</p>
+            <p class="text-xs text-base-content/60 mt-0.5">Source is SELECT-only. Preview-only by default; commit requires server env opt-in, target DB verification and insert-only privileges.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" class="btn btn-sm btn-outline btn-secondary gap-2" :disabled="globalLoading" @click="runGlobalPreview">
@@ -271,13 +271,13 @@
             <span class="label-text text-xs font-medium mb-1 block">Expected candidate profiles (optional)</span>
             <input v-model.number="globalExpected" type="number" min="0" class="input input-sm input-bordered bg-base-100 w-48 font-mono" placeholder="dynamic" />
           </label>
-          <label class="form-control">
-            <span class="label-text text-xs font-medium mb-1 block">Confirmed DEV database</span>
-            <input v-model="globalDevDb" type="text" class="input input-sm input-bordered bg-base-100 w-48 font-mono" placeholder="itest_dev" />
-          </label>
           <label class="flex items-center gap-2 text-xs mt-4">
-            <input v-model="globalRequireDev" type="checkbox" class="checkbox checkbox-sm checkbox-primary" />
-            <span>Require DEV confirmation before commit</span>
+            <input v-model="globalSkipConflicts" type="checkbox" class="checkbox checkbox-sm checkbox-warning" />
+            <span>Skip conflicts and insert only clean profiles</span>
+          </label>
+          <label v-if="globalSkipConflicts" class="flex items-center gap-2 text-xs mt-4">
+            <input v-model="globalConfirmSkip" type="checkbox" class="checkbox checkbox-sm checkbox-error" />
+            <span>Confirm skipping conflicts (existing data untouched)</span>
           </label>
         </div>
 
@@ -408,22 +408,24 @@ const canManageGlobal = computed(() => authStore.isAdmin || authStore.hasPermiss
 const globalLoading = ref(false);
 const globalResult = ref<GlobalResult | null>(null);
 const globalExpected = ref<number | undefined>(undefined);
-const globalDevDb = ref('');
-const globalRequireDev = ref(true);
+const globalSkipConflicts = ref(false);
+const globalConfirmSkip = ref(false);
 const globalPlanTableEl = ref<HTMLElement>();
 let globalPlanTable: Tabulator | undefined;
 const canCommitGlobal = computed(() => canManageGlobal.value
   && globalResult.value?.blocked === false
   && (globalResult.value?.counts?.inserted ?? 0) > 0
-  && (globalResult.value?.counts?.conflict ?? 0) === 0
-  && (globalResult.value?.counts?.error ?? 0) === 0
-  && (!globalRequireDev.value || globalDevDb.value.trim() === 'itest_dev'));
+  && (!globalSkipConflicts.value || globalConfirmSkip.value)
+  && ((globalResult.value?.counts?.conflict ?? 0) === 0
+    || (globalSkipConflicts.value && globalConfirmSkip.value))
+  && ((globalResult.value?.counts?.error ?? 0) === 0
+    || (globalSkipConflicts.value && globalConfirmSkip.value)));
 
 function globalPayload() {
   return {
     expectedCandidateProfiles: globalExpected.value || undefined,
-    requireDevDatabase: globalRequireDev.value,
-    databaseName: globalDevDb.value.trim() || undefined,
+    skipConflicts: globalSkipConflicts.value,
+    confirmSkipConflicts: globalSkipConflicts.value && globalConfirmSkip.value,
   };
 }
 
