@@ -406,6 +406,7 @@ interface GlobalResult {
 }
 const canManageGlobal = computed(() => authStore.isAdmin || authStore.hasPermission('memmap:profiles:manage'));
 const globalLoading = ref(false);
+const globalCapability = ref<{ commitEnabled: boolean; targetDbConfigured: boolean; importerUserConfigured: boolean } | null>(null);
 const globalResult = ref<GlobalResult | null>(null);
 const globalExpected = ref<number | undefined>(undefined);
 const globalSkipConflicts = ref(false);
@@ -413,6 +414,9 @@ const globalConfirmSkip = ref(false);
 const globalPlanTableEl = ref<HTMLElement>();
 let globalPlanTable: Tabulator | undefined;
 const canCommitGlobal = computed(() => canManageGlobal.value
+  && globalCapability.value?.commitEnabled === true
+  && globalCapability.value?.targetDbConfigured === true
+  && globalCapability.value?.importerUserConfigured === true
   && globalResult.value?.blocked === false
   && (globalResult.value?.counts?.inserted ?? 0) > 0
   && (!globalSkipConflicts.value || globalConfirmSkip.value)
@@ -448,6 +452,14 @@ function renderGlobalPlanTable() {
       { title: 'Reason', field: 'reason', minWidth: 240 },
     ],
   });
+}
+
+async function loadGlobalCapability() {
+  try {
+    globalCapability.value = await request<{ commitEnabled: boolean; targetDbConfigured: boolean; importerUserConfigured: boolean }>('/global/config');
+  } catch {
+    globalCapability.value = { commitEnabled: false, targetDbConfigured: false, importerUserConfigured: false };
+  }
 }
 
 async function runGlobalPreview() {
@@ -833,6 +845,7 @@ async function submitImport() {
 
 async function handleTabChange(tab: string | number) {
   if (tab === 'global' && !canManageGlobal.value) return;
+  if (tab === 'global') await loadGlobalCapability();
   if (tab === 'manager') {
     if (profiles.value.length === 0) {
       await fetchProfiles();
