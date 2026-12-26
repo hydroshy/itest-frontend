@@ -403,7 +403,7 @@ watch(() => route?.query?.tab, (t) => {
   }
 });
 
-interface GlobalPlanRow { status: string; connectivity: string; itemCode: string; itemCodeAliases: string[]; registerCount: number; reason?: string; }
+interface GlobalPlanRow { status: string; connectivity: string; itemCode: string; sheet: string; shortFw: string | null; hwVersion: string | null; itemCodeAliases: string[]; registerCount: number; reason?: string; }
 interface GlobalResult {
   mode: string;
   blocked: boolean;
@@ -455,8 +455,11 @@ function renderGlobalPlanTable() {
     columns: [
       { title: 'Status', field: 'status', minWidth: 140 },
       { title: 'Connectivity', field: 'connectivity', minWidth: 110 },
-      { title: 'Item Code', field: 'itemCode', minWidth: 180 },
-      { title: 'Aliases', field: 'itemCodeAliases', minWidth: 220, formatter: (c: any) => (c.getValue() || []).join(', ') },
+      { title: 'Item Code', field: 'itemCode', minWidth: 150 },
+      { title: 'Sheet', field: 'sheet', minWidth: 100 },
+      { title: 'FW (short)', field: 'shortFw', minWidth: 90 },
+      { title: 'HW', field: 'hwVersion', minWidth: 90 },
+      { title: 'Aliases', field: 'itemCodeAliases', minWidth: 200, formatter: (c: any) => (c.getValue() || []).join(', ') },
       { title: 'Registers', field: 'registerCount', width: 100, hozAlign: 'right' },
       { title: 'Reason', field: 'reason', minWidth: 240 },
     ],
