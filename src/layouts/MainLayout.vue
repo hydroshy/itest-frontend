@@ -250,7 +250,20 @@ const filteredPluginMenus = computed(() => {
 
   // Gộp mọi menu con Testing còn sót lại thành đúng 2 mục theo vai trò.
   // Link ?tab=... cũ vẫn mở được qua thanh điều hướng bên trong TestingView.
-  const canTesting = (permission: string) => authStore.isAdmin || authStore.hasPermission(permission);
+  // Legacy JWT tokens issued before migration 037 may lack the testing menu keys.
+  // Fall back to the role menu matrix only when the key is absent from the token.
+  const roleFallbackPermissions: Record<string, string[]> = {
+    'MENU:TESTING-OPERATION:VIEW': ['SUPER_ADMIN', 'ADMIN', 'SUB_ADMIN', 'ENGINEERING', 'OPERATOR', 'QC'],
+    'MENU:TESTING-DEV:VIEW': ['SUPER_ADMIN', 'ADMIN', 'SUB_ADMIN', 'ENGINEERING'],
+    'MENU:DEVICE-PAYLOAD:VIEW': ['SUPER_ADMIN', 'ADMIN', 'SUB_ADMIN', 'ENGINEERING', 'OPERATOR', 'QC'],
+  };
+  const canTesting = (permission: string) => {
+    if (authStore.isAdmin || authStore.hasPermission(permission)) return true;
+    if (authStore.permissions.includes(permission)) return false;
+    const upperRoles = authStore.roles.map((r: string) => String(r).toUpperCase().trim());
+    const allowed = roleFallbackPermissions[permission.toUpperCase()] || [];
+    return upperRoles.some((r) => allowed.includes(r));
+  };
   list = list.filter((m: any) => {
     const id = String(m.id || '').toLowerCase();
     const path = String(m.path || '').toLowerCase();
