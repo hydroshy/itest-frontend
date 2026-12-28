@@ -29,9 +29,19 @@
           <Layers class="w-4 h-4" />
           <span>Danh sách Profile</span>
         </button>
+        <button
+          v-if="canManageGlobal"
+          type="button"
+          class="btn btn-sm btn-outline btn-info gap-2"
+          :disabled="loading"
+          @click="changeTab('global')"
+        >
+          <Database class="w-4 h-4" />
+          <span>Import Global Memmap</span>
+        </button>
         <button class="btn btn-sm btn-outline btn-info gap-2" :disabled="loading" @click="fetchProfiles">
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
-          <span>Làm mới</span>
+          <span>Refresh</span>
         </button>
       </div>
     </header>
@@ -65,6 +75,17 @@
       >
         <Upload class="w-4 h-4" />
         <span>Tải Lên Memmap (Upload)</span>
+      </button>
+      <button
+        v-if="canManageGlobal"
+        role="tab"
+        type="button"
+        class="tab font-semibold transition-all flex items-center gap-2 rounded-lg"
+        :class="{ 'tab-active !bg-primary !text-primary-content shadow-sm': activeTab === 'global' }"
+        @click="changeTab('global')"
+      >
+        <Database class="w-4 h-4" />
+        <span>Import Global Memmap</span>
       </button>
     </div>
 
@@ -219,6 +240,66 @@
       </div>
     </div>
 
+    <!-- TAB 3: Import Global Memmap -->
+    <div v-show="activeTab === 'global' && canManageGlobal" class="memmap-tab-pane">
+      <div class="card bg-base-200/60 border border-base-300 rounded-xl shadow-sm backdrop-blur-md p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-base-content/10 mb-3">
+          <div>
+            <span class="font-bold text-sm text-base-content">Import Global Memmap (PostgreSQL memmap_global)</span>
+            <p class="text-xs text-base-content/60 mt-0.5">Source is SELECT-only. Preview-only by default; commit requires server env opt-in, target DB verification and insert-only privileges.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline btn-secondary gap-2" :disabled="globalLoading" @click="runGlobalPreview">
+              <span v-if="globalLoading" class="loading loading-spinner loading-xs" />
+              <Database v-else class="w-4 h-4" />
+              <span>Preview / Dry-run</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary gap-2"
+              :disabled="!canCommitGlobal || globalLoading"
+              @click="runGlobalCommit"
+            >
+              <Upload class="w-4 h-4" />
+              <span>Import Qualified Profiles</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 mb-3">
+          <label class="form-control">
+            <span class="label-text text-xs font-medium mb-1 block">Expected candidate profiles (optional)</span>
+            <input v-model.number="globalExpected" type="number" min="0" class="input input-sm input-bordered bg-base-100 w-48 font-mono" placeholder="dynamic" />
+          </label>
+          <label class="flex items-center gap-2 text-xs mt-4">
+            <input v-model="globalSkipConflicts" type="checkbox" class="checkbox checkbox-sm checkbox-warning" />
+            <span>Skip conflicts and insert only clean profiles</span>
+          </label>
+          <label v-if="globalSkipConflicts" class="flex items-center gap-2 text-xs mt-4">
+            <input v-model="globalConfirmSkip" type="checkbox" class="checkbox checkbox-sm checkbox-error" />
+            <span>Confirm skipping conflicts (existing data untouched)</span>
+          </label>
+        </div>
+
+        <div v-if="globalResult" class="space-y-3">
+          <div role="alert" class="alert text-xs py-2.5" :class="globalResult.blocked ? 'alert-error' : 'alert-info'">
+            <span>{{ globalResult.message }}</span>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-mono">
+            <span class="badge badge-neutral">Candidates: {{ globalResult.snapshot?.candidateProfiles ?? 0 }}</span>
+            <span class="badge badge-neutral">LoRaWAN: {{ globalResult.snapshot?.loraProfiles ?? 0 }}</span>
+            <span class="badge badge-neutral">Sigfox: {{ globalResult.snapshot?.sigfoxProfiles ?? 0 }}</span>
+            <span class="badge badge-success">Inserted: {{ globalResult.counts?.inserted ?? 0 }}</span>
+            <span class="badge badge-ghost">Skipped: {{ globalResult.counts?.skipped ?? 0 }}</span>
+            <span class="badge badge-warning">Conflict: {{ globalResult.counts?.conflict ?? 0 }}</span>
+            <span class="badge badge-error">Error: {{ globalResult.counts?.error ?? 0 }}</span>
+          </div>
+          <div ref="globalPlanTableEl" class="tabulator-host register-table-host" />
+        </div>
+        <div v-else class="text-xs text-base-content/60 py-6 text-center">Click Preview / Dry-run to inspect snapshot and diff before importing.</div>
+      </div>
+    </div>
+
     <!-- MODAL CHI TIẾT PROFILE -->
     <dialog class="modal" :class="{ 'modal-open': detailDialogVisible }">
       <div class="modal-box w-11/12 max-w-7xl bg-base-200 border border-base-content/10 shadow-2xl p-6">
@@ -283,7 +364,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { RefreshCw, Upload, FileText, AlertTriangle, Layers, Plus } from 'lucide-vue-next';
+import { RefreshCw, Upload, FileText, AlertTriangle, Layers, Plus, Database } from 'lucide-vue-next';
 import { cyberToast as ElMessage } from '@/services/cyberToast';
 import { cyberConfirm as ElMessageBox } from '@/services/cyberConfirm';
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
@@ -309,13 +390,126 @@ const profiles = ref<RecordRow[]>([]);
 const searchQuery = ref('');
 
 watch(() => route?.query?.tab, (t) => {
-  if (t === 'upload' || t === 'manager') {
+  if (t === 'upload' || t === 'manager' || t === 'global') {
     activeTab.value = t;
     handleTabChange(t);
   }
 });
 
-function changeTab(tab: 'manager' | 'upload') {
+interface GlobalPlanRow { status: string; connectivity: string; itemCode: string; itemCodeAliases: string[]; registerCount: number; reason?: string; }
+interface GlobalResult {
+  blocked: boolean;
+  message: string;
+  snapshot: { candidateProfiles: number; loraProfiles: number; sigfoxProfiles: number };
+  counts: { inserted: number; skipped: number; conflict: number; error: number };
+  plans: GlobalPlanRow[];
+}
+const canManageGlobal = computed(() => authStore.isAdmin || authStore.hasPermission('memmap:profiles:manage'));
+const globalLoading = ref(false);
+const globalCapability = ref<{ commitEnabled: boolean; targetDbConfigured: boolean; importerUserConfigured: boolean } | null>(null);
+const globalResult = ref<GlobalResult | null>(null);
+const globalExpected = ref<number | undefined>(undefined);
+const globalSkipConflicts = ref(false);
+const globalConfirmSkip = ref(false);
+const globalPlanTableEl = ref<HTMLElement>();
+let globalPlanTable: Tabulator | undefined;
+const canCommitGlobal = computed(() => canManageGlobal.value
+  && globalCapability.value?.commitEnabled === true
+  && globalCapability.value?.targetDbConfigured === true
+  && globalCapability.value?.importerUserConfigured === true
+  && globalResult.value?.blocked === false
+  && (globalResult.value?.counts?.inserted ?? 0) > 0
+  && (!globalSkipConflicts.value || globalConfirmSkip.value)
+  && ((globalResult.value?.counts?.conflict ?? 0) === 0
+    || (globalSkipConflicts.value && globalConfirmSkip.value))
+  && ((globalResult.value?.counts?.error ?? 0) === 0
+    || (globalSkipConflicts.value && globalConfirmSkip.value)));
+
+function globalPayload() {
+  return {
+    expectedCandidateProfiles: globalExpected.value || undefined,
+    skipConflicts: globalSkipConflicts.value,
+    confirmSkipConflicts: globalSkipConflicts.value && globalConfirmSkip.value,
+  };
+}
+
+function renderGlobalPlanTable() {
+  destroyTable(globalPlanTable);
+  globalPlanTable = undefined;
+  if (!globalPlanTableEl.value || !globalResult.value?.plans?.length) return;
+  globalPlanTable = new Tabulator(globalPlanTableEl.value, {
+    data: globalResult.value.plans,
+    layout: 'fitDataFill',
+    height: '360px',
+    pagination: true,
+    paginationSize: 25,
+    columns: [
+      { title: 'Status', field: 'status', minWidth: 140 },
+      { title: 'Connectivity', field: 'connectivity', minWidth: 110 },
+      { title: 'Item Code', field: 'itemCode', minWidth: 180 },
+      { title: 'Aliases', field: 'itemCodeAliases', minWidth: 220, formatter: (c: any) => (c.getValue() || []).join(', ') },
+      { title: 'Registers', field: 'registerCount', width: 100, hozAlign: 'right' },
+      { title: 'Reason', field: 'reason', minWidth: 240 },
+    ],
+  });
+}
+
+async function loadGlobalCapability() {
+  try {
+    globalCapability.value = await request<{ commitEnabled: boolean; targetDbConfigured: boolean; importerUserConfigured: boolean }>('/global/config');
+  } catch {
+    globalCapability.value = { commitEnabled: false, targetDbConfigured: false, importerUserConfigured: false };
+  }
+}
+
+async function runGlobalPreview() {
+  globalLoading.value = true;
+  try {
+    globalResult.value = await request<GlobalResult>('/global/import/preview', {
+      method: 'POST',
+      body: JSON.stringify(globalPayload()),
+    });
+    await nextTick();
+    renderGlobalPlanTable();
+    ElMessage.success('Global memmap preview completed');
+  } catch (e) {
+    globalResult.value = null;
+    ElMessage.error(e instanceof Error ? e.message : 'Preview failed');
+  } finally {
+    globalLoading.value = false;
+  }
+}
+
+async function runGlobalCommit() {
+  if (!canCommitGlobal.value) return;
+  try {
+    await ElMessageBox.confirm(
+      'Insert-only import into memmap_manager. Existing profiles and registers are never updated or deleted.',
+      'Confirm Global Memmap Import',
+      { confirmButtonText: 'Import', cancelButtonText: 'Cancel', type: 'warning' },
+    );
+  } catch {
+    return;
+  }
+  globalLoading.value = true;
+  try {
+    globalResult.value = await request<GlobalResult>('/global/import', {
+      method: 'POST',
+      body: JSON.stringify(globalPayload()),
+    });
+    await nextTick();
+    renderGlobalPlanTable();
+    ElMessage.success('Global memmap import completed');
+    await fetchProfiles();
+  } catch (e) {
+    ElMessage.error(e instanceof Error ? e.message : 'Global memmap import failed');
+  } finally {
+    globalLoading.value = false;
+  }
+}
+
+function changeTab(tab: 'manager' | 'upload' | 'global') {
+  if (tab === 'global' && !canManageGlobal.value) return;
   activeTab.value = tab;
   router?.replace({ query: { ...route.query, tab } }).catch(() => {});
   handleTabChange(tab);
@@ -650,6 +844,8 @@ async function submitImport() {
 }
 
 async function handleTabChange(tab: string | number) {
+  if (tab === 'global' && !canManageGlobal.value) return;
+  if (tab === 'global') await loadGlobalCapability();
   if (tab === 'manager') {
     if (profiles.value.length === 0) {
       await fetchProfiles();
@@ -674,6 +870,8 @@ onBeforeUnmount(() => {
   destroyTable(profileTable);
   destroyTable(previewTable);
   destroyDetailTable();
+  destroyTable(globalPlanTable);
+  globalPlanTable = undefined;
 });
 </script>
 
