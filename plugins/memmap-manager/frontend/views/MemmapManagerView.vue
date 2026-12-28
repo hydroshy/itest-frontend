@@ -282,19 +282,26 @@
         </div>
 
         <div v-if="globalResult" class="space-y-3">
-          <div role="alert" class="alert text-xs py-2.5" :class="globalResult.blocked ? 'alert-error' : 'alert-info'">
+        <div role="alert" class="alert text-xs py-2.5" :class="globalResult.blocked ? 'alert-error' : 'alert-warning'">
+          <div>
+            <span class="font-bold">{{ globalResult.mode === 'dry-run' && !globalResult.blocked ? 'Preview only (0 rows written):' : '' }}</span>
             <span>{{ globalResult.message }}</span>
           </div>
-          <div class="flex flex-wrap gap-2 text-xs font-mono">
-            <span class="badge badge-neutral">Candidates: {{ globalResult.snapshot?.candidateProfiles ?? 0 }}</span>
-            <span class="badge badge-neutral">LoRaWAN: {{ globalResult.snapshot?.loraProfiles ?? 0 }}</span>
-            <span class="badge badge-neutral">Sigfox: {{ globalResult.snapshot?.sigfoxProfiles ?? 0 }}</span>
-            <span class="badge badge-success">Inserted: {{ globalResult.counts?.inserted ?? 0 }}</span>
-            <span class="badge badge-ghost">Skipped: {{ globalResult.counts?.skipped ?? 0 }}</span>
-            <span class="badge badge-warning">Conflict: {{ globalResult.counts?.conflict ?? 0 }}</span>
-            <span class="badge badge-error">Error: {{ globalResult.counts?.error ?? 0 }}</span>
-          </div>
-          <div ref="globalPlanTableEl" class="tabulator-host register-table-host" />
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-mono">
+          <span class="badge badge-neutral">Candidates: {{ globalResult.snapshot?.candidateProfiles ?? 0 }}</span>
+          <span class="badge badge-neutral">LoRaWAN: {{ globalResult.snapshot?.loraProfiles ?? 0 }}</span>
+          <span class="badge badge-neutral">Sigfox: {{ globalResult.snapshot?.sigfoxProfiles ?? 0 }}</span>
+          <span class="badge badge-success">Would insert: {{ globalResult.counts?.inserted ?? 0 }}</span>
+          <span class="badge badge-ghost">Skipped: {{ globalResult.counts?.skipped ?? 0 }}</span>
+          <span class="badge badge-warning">Conflict: {{ globalResult.counts?.conflict ?? 0 }}</span>
+          <span class="badge badge-error">Error: {{ globalResult.counts?.error ?? 0 }}</span>
+          <span class="badge badge-neutral">Written: {{ globalResult.transactionCommitted ? (globalResult.counts?.inserted ?? 0) : 0 }}</span>
+        </div>
+        <div v-if="globalResult.plans?.length" class="text-xs text-base-content/70">
+          Plan rows: {{ globalResult.plans.length }} / Candidates: {{ globalResult.snapshot?.candidateProfiles ?? 0 }}
+        </div>
+        <div ref="globalPlanTableEl" class="tabulator-host register-table-host" />
         </div>
         <div v-else class="text-xs text-base-content/60 py-6 text-center">Click Preview / Dry-run to inspect snapshot and diff before importing.</div>
       </div>
@@ -396,9 +403,11 @@ watch(() => route?.query?.tab, (t) => {
   }
 });
 
-interface GlobalPlanRow { status: string; connectivity: string; itemCode: string; itemCodeAliases: string[]; registerCount: number; reason?: string; }
+interface GlobalPlanRow { status: string; connectivity: string; itemCode: string; sheet: string; shortFw: string | null; fwVersion: string | null; fwReleaseDate: string | null; fwReleaseDateStatus: string | null; hwVersion: string | null; itemCodeAliases: string[]; registerCount: number; reason?: string; }
 interface GlobalResult {
+  mode: string;
   blocked: boolean;
+  transactionCommitted: boolean;
   message: string;
   snapshot: { candidateProfiles: number; loraProfiles: number; sigfoxProfiles: number };
   counts: { inserted: number; skipped: number; conflict: number; error: number };
@@ -422,8 +431,8 @@ const canCommitGlobal = computed(() => canManageGlobal.value
   && (!globalSkipConflicts.value || globalConfirmSkip.value)
   && ((globalResult.value?.counts?.conflict ?? 0) === 0
     || (globalSkipConflicts.value && globalConfirmSkip.value))
-  && ((globalResult.value?.counts?.error ?? 0) === 0
-    || (globalSkipConflicts.value && globalConfirmSkip.value)));
+  && ((globalResult.value?.counts?.error ?? 0) === 0)
+  && (globalResult.value?.plans || []).every((p) => !p.fwReleaseDateStatus || p.fwReleaseDateStatus === 'PASS'));
 
 function globalPayload() {
   return {
@@ -446,8 +455,14 @@ function renderGlobalPlanTable() {
     columns: [
       { title: 'Status', field: 'status', minWidth: 140 },
       { title: 'Connectivity', field: 'connectivity', minWidth: 110 },
-      { title: 'Item Code', field: 'itemCode', minWidth: 180 },
-      { title: 'Aliases', field: 'itemCodeAliases', minWidth: 220, formatter: (c: any) => (c.getValue() || []).join(', ') },
+      { title: 'Item Code', field: 'itemCode', minWidth: 150 },
+      { title: 'Sheet', field: 'sheet', minWidth: 100 },
+      { title: 'FW (short)', field: 'shortFw', minWidth: 90 },
+      { title: 'FW_VERSION', field: 'fwVersion', minWidth: 110 },
+      { title: 'Released Date', field: 'fwReleaseDate', minWidth: 115 },
+      { title: 'Date Status', field: 'fwReleaseDateStatus', minWidth: 115 },
+      { title: 'HW', field: 'hwVersion', minWidth: 90 },
+      { title: 'Aliases', field: 'itemCodeAliases', minWidth: 200, formatter: (c: any) => (c.getValue() || []).join(', ') },
       { title: 'Registers', field: 'registerCount', width: 100, hozAlign: 'right' },
       { title: 'Reason', field: 'reason', minWidth: 240 },
     ],
