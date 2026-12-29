@@ -255,6 +255,7 @@ function removeFolder(folder: MenuFolder) {
 
 onMounted(async () => {
   loading.value = true;
+  void store.loadFromServer();
   try {
     const res: any = await httpClient.get('/menu/my-cards');
     const list = Array.isArray(res) ? res : (res?.data || res?.items || []);

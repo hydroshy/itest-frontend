@@ -1,4 +1,5 @@
 import { ref, computed, watch } from 'vue';
+import { httpClient } from '@/api/client';
 
 type FolderStorage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -93,6 +94,35 @@ export function getMenuFolderContext(storage: FolderStorage, userId: string) {
   return contextCache.get(key)!;
 }
 
+function normalizeRemoteState(payload: any): FolderState | null {
+  const raw = payload?.data && !Array.isArray(payload) && !Array.isArray(payload?.folders) ? payload.data : payload;
+  const foldersRaw = Array.isArray(raw?.folders)
+    ? raw.folders
+    : Array.isArray(raw)
+      ? raw
+      : null;
+  if (!foldersRaw) return null;
+  const folders: MenuFolder[] = foldersRaw
+    .filter((f: any) => f && typeof f.id === 'string' && typeof f.name === 'string')
+    .map((f: any) => ({
+      id: f.id,
+      name: f.name,
+      createdAt: typeof f.createdAt === 'number' ? f.createdAt : 0,
+      ...(typeof f.viewPermission === 'string' && f.viewPermission ? { viewPermission: f.viewPermission } : {}),
+    }));
+  const cardFolderIds =
+    raw?.cardFolderIds && typeof raw.cardFolderIds === 'object' && !Array.isArray(raw.cardFolderIds)
+      ? raw.cardFolderIds
+      : {};
+  return { folders, cardFolderIds };
+}
+
+function syncServer(method: 'post' | 'put' | 'delete', url: string, data?: unknown) {
+  return Promise.resolve()
+    .then(() => httpClient({ method, url, data }))
+    .catch(() => { /* server unavailable: localStorage remains source */ });
+}
+
 export function createMenuFolderStore(storage: FolderStorage, userId: string, selection?: ReturnType<typeof createFolderSelection>) {
   const key = `${FOLDER_STORAGE_KEY}:${userId || 'anonymous'}`;
   const state = ref<FolderState>(readState(storage, key));
@@ -107,6 +137,22 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
 
   const folders = computed(() => state.value.folders);
 
+  /** Server is authoritative when available; localStorage is fallback only. */
+  async function loadFromServer(): Promise<boolean> {
+    try {
+      const res: any = await httpClient.get('/menu/folders');
+      const remote = normalizeRemoteState(res);
+      if (!remote || (remote.folders.length === 0 && Object.keys(remote.cardFolderIds).length === 0)) {
+        return false;
+      }
+      state.value = remote;
+      persist();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function createFolder(name: string): MenuFolder {
     const trimmed = String(name || '').trim();
     if (!trimmed) throw new Error('Tên folder không được rỗng');
@@ -117,6 +163,7 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
     };
     state.value.folders.push(folder);
     persist();
+    void syncServer('post', '/menu/folders', folder);
     return folder;
   }
 
@@ -127,6 +174,7 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
     if (!folder) return;
     folder.name = trimmed;
     persist();
+    void syncServer('put', `/menu/folders/${encodeURIComponent(id)}`, { name: trimmed });
   }
 
   function setViewPermission(id: string, permission: string | null) {
@@ -135,6 +183,7 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
     if (permission && permission.trim()) folder.viewPermission = permission.trim();
     else delete folder.viewPermission;
     persist();
+    void syncServer('put', `/menu/folders/${encodeURIComponent(id)}`, { viewPermission: folder.viewPermission || null });
   }
 
   function removeFolder(id: string) {
@@ -144,6 +193,7 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
     }
     if (selection?.value === id) selection.value = null;
     persist();
+    void syncServer('delete', `/menu/folders/${encodeURIComponent(id)}`);
   }
 
   function assignCard(cardId: string, folderId: string | null) {
@@ -154,6 +204,10 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
       state.value.cardFolderIds[cardId] = folderId;
     }
     persist();
+    void syncServer('put', `/menu/folders/${encodeURIComponent(folderId || cardId)}/cards`, {
+      cardId,
+      folderId,
+    });
   }
 
   function cardFolderId(cardId: string): string | null {
@@ -164,5 +218,5 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
     return Object.keys(state.value.cardFolderIds).filter((id) => state.value.cardFolderIds[id] === folderId);
   }
 
-  return { folders, createFolder, renameFolder, removeFolder, setViewPermission, assignCard, cardFolderId, cardsInFolder };
+  return { folders, loadFromServer, createFolder, renameFolder, removeFolder, setViewPermission, assignCard, cardFolderId, cardsInFolder };
 }

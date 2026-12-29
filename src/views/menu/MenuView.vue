@@ -550,6 +550,8 @@ const folderSelection = folderContext.selection;
 
 async function initCardsForUser() {
   loading.value = true;
+  // Server folders are authoritative; localStorage only serves as offline fallback.
+  void folderStore.loadFromServer();
   try {
     const res: any = await httpClient.get('/menu/my-cards');
     const myCards = Array.isArray(res) ? res : (res?.data || res?.items || []);
