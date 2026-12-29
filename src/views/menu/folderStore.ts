@@ -110,10 +110,18 @@ function normalizeRemoteState(payload: any): FolderState | null {
       createdAt: typeof f.createdAt === 'number' ? f.createdAt : 0,
       ...(typeof f.viewPermission === 'string' && f.viewPermission ? { viewPermission: f.viewPermission } : {}),
     }));
-  const cardFolderIds =
+  const cardFolderIds: Record<string, string> =
     raw?.cardFolderIds && typeof raw.cardFolderIds === 'object' && !Array.isArray(raw.cardFolderIds)
-      ? raw.cardFolderIds
+      ? { ...raw.cardFolderIds }
       : {};
+  // Backend /menu/folders trả mỗi folder kèm cardIds[] → đảo thành cardFolderIds map.
+  for (const f of foldersRaw) {
+    if (Array.isArray(f?.cardIds)) {
+      for (const cardId of f.cardIds) {
+        if (typeof cardId === 'string' && cardId) cardFolderIds[cardId] = f.id;
+      }
+    }
+  }
   return { folders, cardFolderIds };
 }
 
@@ -197,6 +205,7 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
   }
 
   function assignCard(cardId: string, folderId: string | null) {
+    const previousFolder = state.value.cardFolderIds[cardId];
     if (!folderId) {
       delete state.value.cardFolderIds[cardId];
     } else {
@@ -204,10 +213,13 @@ export function createMenuFolderStore(storage: FolderStorage, userId: string, se
       state.value.cardFolderIds[cardId] = folderId;
     }
     persist();
-    void syncServer('put', `/menu/folders/${encodeURIComponent(folderId || cardId)}/cards`, {
-      cardId,
-      folderId,
-    });
+    const targetFolder = folderId || previousFolder;
+    if (targetFolder) {
+      const cardIds = Object.keys(state.value.cardFolderIds).filter(
+        (id) => state.value.cardFolderIds[id] === targetFolder,
+      );
+      void syncServer('put', `/menu/folders/${encodeURIComponent(targetFolder)}/cards`, { cardIds });
+    }
   }
 
   function cardFolderId(cardId: string): string | null {
