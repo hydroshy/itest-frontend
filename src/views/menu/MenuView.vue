@@ -41,87 +41,57 @@
             </button>
           </div>
 
-          <!-- Folder overview: only permitted folder cards. Read-only. -->
-          <div v-else class="w-full h-full min-w-0 overflow-y-auto max-w-[1560px] mx-auto py-3 px-2 sm:px-4">
-            <!-- Folder child view -->
-            <template v-if="hasFolders && selectedFolder">
-              <div class="flex items-center gap-3 mb-4 px-1">
-                <button
-                  type="button"
-                  class="h-9 px-3 rounded-lg border border-[var(--owl-border)] bg-[var(--owl-bg-surface)] text-[var(--owl-text-primary)] text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
-                  aria-label="Back to all folders"
-                  @click="backToFolders"
-                >
-                  <font-awesome-icon :icon="['fas', 'arrow-left']" />
-                  All folders
-                </button>
-                <h2 class="text-sm font-bold font-display text-[var(--owl-text-primary)] flex items-center gap-2">
-                  <font-awesome-icon :icon="['fas', 'folder-open']" class="text-[var(--owl-teal)]" />
-                  {{ selectedFolder.name }}
-                  <span class="text-[10px] font-mono font-semibold text-[var(--owl-text-secondary)]">({{ selectedFolderCards.length }})</span>
-                </h2>
-              </div>
-
-              <div
-                v-if="selectedFolderCards.length === 0"
-                class="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-[var(--owl-bg-surface)] border border-dashed border-[var(--owl-border)]"
+          <!-- Main launcher: all permitted cards; folders act as quick filters only -->
+          <div class="w-full h-full min-w-0 overflow-y-auto max-w-[1560px] mx-auto py-3 px-2 sm:px-4">
+            <!-- Folder quick-filter bar (never hides cards; "All" restores full grid) -->
+            <div v-if="visibleFolders.length > 0" class="flex flex-wrap items-center gap-2 mb-4 px-1">
+              <button
+                type="button"
+                class="h-9 px-3 rounded-lg border text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
+                :class="folderSelection ? 'border-[var(--owl-border)] bg-[var(--owl-bg-surface)] text-[var(--owl-text-primary)]' : 'border-blue-600 bg-blue-600 text-white'"
+                :aria-pressed="!folderSelection"
+                @click="backToFolders"
               >
-                <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-[var(--owl-teal)] mb-3" />
-                <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">This folder has no cards</h3>
-                <p class="text-xs text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
-                  Assign cards to this folder from the Folder Launcher tab on the Dashboard.
-                </p>
-              </div>
-              <div
-                v-else
-                class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full auto-rows-fr"
+                <font-awesome-icon :icon="['fas', 'border-all']" />
+                All
+              </button>
+              <button
+                v-for="folder in visibleFolders"
+                :key="folder.id"
+                type="button"
+                class="h-9 px-3 rounded-lg border text-xs font-bold flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)]"
+                :class="folderSelection === folder.id ? 'border-blue-600 bg-blue-600 text-white' : 'border-[var(--owl-border)] bg-[var(--owl-bg-surface)] text-[var(--owl-text-primary)] hover:border-[var(--owl-border-focus)]'"
+                :aria-pressed="folderSelection === folder.id"
+                :aria-label="`Filter by folder ${folder.name}, ${folderCardCount(folder.id)} cards`"
+                @click="toggleFolder(folder.id)"
               >
-                <MenuCardItem
-                  v-for="card in selectedFolderCards"
-                  :key="card.id"
-                  :card="card"
-                  @navigate="navigateTo"
-                  @contextmenu="handleContextMenu"
-                />
-              </div>
-            </template>
+                <font-awesome-icon :icon="['fas', 'folder-open']" />
+                {{ folder.name }}
+                <span class="text-[10px] font-mono opacity-80">{{ folderCardCount(folder.id) }}</span>
+              </button>
+            </div>
 
-            <!-- Folder overview -->
-            <template v-else-if="hasFolders">
-              <div
-                v-if="visibleFolders.length === 0"
-                class="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-[var(--owl-bg-surface)] border border-dashed border-[var(--owl-border)]"
+            <div
+              v-if="selectedFolder && selectedFolderCards.length === 0"
+              class="flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-[var(--owl-bg-surface)] border border-dashed border-[var(--owl-border)]"
+            >
+              <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-[var(--owl-teal)] mb-3" />
+              <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">This folder has no cards</h3>
+              <p class="text-xs text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
+                Assign cards to this folder from the Folder Launcher tab on the Dashboard.
+              </p>
+              <button
+                type="button"
+                class="btn btn-xs mt-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white border-none font-bold text-xs px-3 py-1.5"
+                @click="backToFolders"
               >
-                <font-awesome-icon :icon="['fas', 'folder-open']" class="text-2xl text-[var(--owl-teal)] mb-3" />
-                <h3 class="text-sm font-bold font-display text-[var(--owl-text-primary)]">No folders to display</h3>
-                <p class="text-xs text-[var(--owl-text-secondary)] mt-1 max-w-sm leading-relaxed">
-                  An admin must grant your account view access to a folder.
-                </p>
-              </div>
-              <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full auto-rows-fr">
-                <button
-                  v-for="folder in visibleFolders"
-                  :key="folder.id"
-                  type="button"
-                  class="bg-[var(--owl-bg-surface)] hover:bg-[var(--owl-bg-card-hover)] border border-[var(--owl-border)] hover:border-[var(--owl-border-focus)] rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--owl-border-focus)] min-h-[112px] w-full max-w-[360px] mx-auto"
-                  :aria-label="`Open folder ${folder.name}, ${folderCardCount(folder.id)} cards`"
-                  @click="openFolder(folder.id)"
-                >
-                  <div class="w-11 h-11 rounded-2xl bg-[var(--owl-primary-soft)] border border-[var(--owl-border)] text-[var(--owl-teal)] flex items-center justify-center text-xl mb-2.5 shrink-0">
-                    <font-awesome-icon :icon="['fas', 'folder-open']" />
-                  </div>
-                  <h3 class="text-xs sm:text-sm font-semibold font-display text-[var(--owl-text-primary)] line-clamp-2 px-2 leading-snug">
-                    {{ folder.name }}
-                  </h3>
-                  <span class="text-[10px] font-mono font-semibold text-[var(--owl-text-secondary)] mt-1">
-                    {{ folderCardCount(folder.id) }} cards
-                  </span>
-                </button>
-              </div>
-            </template>
-
-            <!-- No folders: flat-grid fallback -->
-            <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full h-full auto-rows-fr">
+                All
+              </button>
+            </div>
+            <div
+              v-else
+              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full auto-rows-fr"
+            >
               <MenuCardItem
                 v-for="card in paginatedCards"
                 :key="card.id"
@@ -136,11 +106,11 @@
 
     <!-- Pagination Controls - Compact Bar fixed at bottom -->
     <div
-      v-if="!loading && !hasFolders && totalPages > 1"
+      v-if="!loading && totalPages > 1"
       class="flex flex-wrap items-center justify-between gap-3 py-2 px-4 sm:px-6 bg-[var(--owl-bg-surface)] border border-[var(--owl-border)] rounded-xl shrink-0 mt-1"
     >
       <div class="text-xs font-semibold text-[var(--owl-text-secondary)]">
-        Trang <span class="font-bold text-[var(--owl-text-primary)] font-mono">{{ currentPage }}</span> / {{ totalPages }}
+        Page <span class="font-bold text-[var(--owl-text-primary)] font-mono">{{ currentPage }}</span> / {{ totalPages }}
         (Total {{ filteredCards.length }} subsystems)
       </div>
 
@@ -174,7 +144,7 @@
           :disabled="currentPage >= totalPages"
           @click="nextPage"
         >
-          Sau
+          Next
           <font-awesome-icon :icon="['fas', 'chevron-right']" class="ml-1" />
         </button>
       </div>
@@ -542,6 +512,31 @@ const defaultStaticCards: MenuCardItemDef[] = [
   },
 ];
 
+/** Testing sub-tabs removed from /menu/my-cards by migration 037 (LEGACY_TESTING_MENU_IDS).
+ *  Restored here with RBAC so the launcher shows the real testing views again. */
+const supplementalTestingCards: Array<MenuCardItemDef & { requiredPermission: string }> = [
+  { id: 'testing:test-batch', title: 'Device Test Batch', description: 'Run device test batches by SO with Pass/Fail results.', icon: 'boxes-stacked', route: '/plugins/testing?tab=test-batch', pluginId: 'testing', tab: 'test-batch', category: 'plugin', order: 40, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:list-device-testing', title: 'List Device Testing', description: 'Inspect registered test devices and ChirpStack status.', icon: 'list-check', route: '/plugins/testing?tab=list-device-testing', pluginId: 'testing', tab: 'list-device-testing', category: 'plugin', order: 41, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:so-test-batch', title: 'SO Test Batch', description: 'Link Sales Orders to configured Test Batches.', icon: 'link', route: '/plugins/testing?tab=so-test-batch', pluginId: 'testing', tab: 'so-test-batch', category: 'plugin', order: 42, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:list-test-batch', title: 'Test Batch List', description: 'Search and manage configured Test Batches.', icon: 'list', route: '/plugins/testing?tab=list-test-batch', pluginId: 'testing', tab: 'list-test-batch', category: 'plugin', order: 43, requiredPermission: 'menu:testing-dev:view' },
+  { id: 'testing:list-gateway-testing', title: 'Gateway Testing', description: 'Registered LoRaWAN gateways and test sessions.', icon: 'tower-broadcast', route: '/plugins/testing?tab=list-gateway-testing', pluginId: 'testing', tab: 'list-gateway-testing', category: 'plugin', order: 44, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:gateway-test-batch', title: 'Gateway Test Batch', description: '12-hour gateway connectivity measurement batches.', icon: 'tower-broadcast', route: '/plugins/testing?tab=gateway-test-batch', pluginId: 'testing', tab: 'gateway-test-batch', category: 'plugin', order: 45, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:create-device-testing', title: 'Create Device Testing', description: 'Register a device for testing via Web Serial.', icon: 'circle-plus', route: '/plugins/testing?tab=create-device-testing', pluginId: 'testing', tab: 'create-device-testing', category: 'plugin', order: 46, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:create-test-batch', title: 'Create Test Batch', description: 'Configure a new device test batch.', icon: 'circle-plus', route: '/plugins/testing?tab=create-test-batch', pluginId: 'testing', tab: 'create-test-batch', category: 'plugin', order: 47, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:create-gateway-testing', title: 'Create Gateway Testing', description: 'Register a gateway and start a test session.', icon: 'circle-plus', route: '/plugins/testing?tab=create-gateway-testing', pluginId: 'testing', tab: 'create-gateway-testing', category: 'plugin', order: 48, requiredPermission: 'menu:testing-operation:view' },
+  { id: 'testing:list-preconfig', title: 'Preconfig', description: 'Manage device preconfig profiles from MemMap.', icon: 'sliders', route: '/plugins/testing?tab=list-preconfig', pluginId: 'testing', tab: 'list-preconfig', category: 'plugin', order: 49, requiredPermission: 'menu:testing-dev:view' },
+  { id: 'testing:list-flow-simulation', title: 'Flow Simulation', description: 'Manage simulation flow profiles.', icon: 'diagram-project', route: '/plugins/testing?tab=list-flow-simulation', pluginId: 'testing', tab: 'list-flow-simulation', category: 'plugin', order: 50, requiredPermission: 'menu:testing-dev:view' },
+  { id: 'testing:list-device-simulation', title: 'Device Simulation', description: 'Manage simulated devices for ChirpStack.', icon: 'microchip', route: '/plugins/testing?tab=list-device-simulation', pluginId: 'testing', tab: 'list-device-simulation', category: 'plugin', order: 51, requiredPermission: 'menu:testing-dev:view' },
+  { id: 'testing:device-auto-check', title: 'Simulation', description: 'Simulation flow and Auto Check configuration.', icon: 'play', route: '/plugins/testing?tab=device-auto-check', pluginId: 'testing', tab: 'device-auto-check', category: 'plugin', order: 52, requiredPermission: 'menu:testing-dev:view' },
+  { id: 'testing:create-preconfig', title: 'Create Preconfig', description: 'Create a device preconfig from MemMap.', icon: 'circle-plus', route: '/plugins/testing?tab=create-preconfig', pluginId: 'testing', tab: 'create-preconfig', category: 'plugin', order: 53, requiredPermission: 'menu:testing-dev:view' },
+];
+
+function allowedSupplementalCards(): MenuCardItemDef[] {
+  return supplementalTestingCards
+    .filter((c) => authStore.isAdmin || authStore.hasPermission(c.requiredPermission))
+    .map(({ requiredPermission: _perm, ...card }) => ({ ...card, group: resolveCardGroup(card) }));
+}
+
 const cards = ref<MenuCardItemDef[]>([]);
 
 const folderContext = getMenuFolderContext(window.localStorage, String(authStore.user?.id || authStore.user?.username || 'anonymous'));
@@ -580,6 +575,18 @@ async function initCardsForUser() {
       }
 
       list.sort((a, b) => (a.order || 0) - (b.order || 0));
+      for (const c of allowedSupplementalCards()) {
+        const key = (c.route || c.path || c.id || '').toLowerCase().trim();
+        const dup = list.some((existing) => {
+          const ekey = (existing.route || existing.path || existing.id || '').toLowerCase().trim();
+          return ekey === key && existing.title.toLowerCase() === c.title.toLowerCase();
+        });
+        if (key && !dup) {
+          seen.add(key);
+          list.push(c);
+        }
+      }
+      list.sort((a, b) => (a.order || 0) - (b.order || 0));
       cards.value = list;
       return;
     }
@@ -600,11 +607,31 @@ async function initCardsForUser() {
       list.push({ ...c, group });
     }
   }
+  for (const c of allowedSupplementalCards()) {
+    const key = (c.route || c.path || c.id || '').toLowerCase().trim();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      list.push(c);
+    }
+  }
   cards.value = list;
+}
+
+const FOLDER_CARD_ALIASES: Record<string, string> = {
+  'device:devices': 'device:manage',
+};
+
+function cardBelongsToFolder(cardId: string, folderId: string): boolean {
+  const direct = folderStore.cardFolderId(cardId) === folderId;
+  const alias = FOLDER_CARD_ALIASES[cardId];
+  return direct || (!!alias && folderStore.cardFolderId(alias) === folderId);
 }
 
 const filteredCards = computed(() => {
   let list = cards.value;
+  if (selectedFolder.value) {
+    list = list.filter((c) => cardBelongsToFolder(c.id, selectedFolder.value!.id));
+  }
   if (selectedCategory.value !== 'all') {
     list = list.filter((c) => c.group === selectedCategory.value);
   }
@@ -655,15 +682,21 @@ const selectedFolderCards = computed(() => {
 });
 
 function folderCardCount(folderId: string): number {
-  return filteredCards.value.filter((c) => folderStore.cardFolderId(c.id) === folderId).length;
+  return cards.value.filter((c) => cardBelongsToFolder(c.id, folderId)).length;
 }
 
 function openFolder(folderId: string) {
   folderSelection.value = folderId;
 }
 
+function toggleFolder(folderId: string) {
+  folderSelection.value = folderSelection.value === folderId ? null : folderId;
+  currentPage.value = 1;
+}
+
 function backToFolders() {
   folderSelection.value = null;
+  currentPage.value = 1;
 }
 
 const categoryCounts = computed(() => {
@@ -678,8 +711,13 @@ const categoryCounts = computed(() => {
 function resetFilters() {
   searchQuery.value = '';
   selectedCategory.value = 'all';
+  folderSelection.value = null;
   currentPage.value = 1;
 }
+
+watch(folderSelection, () => {
+  currentPage.value = 1;
+});
 
 watch(selectedCategory, () => {
   currentPage.value = 1;
