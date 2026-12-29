@@ -944,7 +944,9 @@ async function loadSosWithBatches() {
       selectedSoNumber.value = props.initialBatchPayload.soNumber;
       onSoChange();
     } else if (!selectedSoNumber.value && items.length > 0) {
-      const withBatch = items.find((s: any) => Array.isArray(s.testBatches) && s.testBatches.length > 0);
+      const withBatch = items.find((s: any) =>
+        Array.isArray(s.testBatches) && s.testBatches.some(isActiveBatch)
+      );
       if (withBatch) {
         selectedSoNumber.value = withBatch.soNumber;
         onSoChange();
@@ -968,6 +970,12 @@ function onSoInput() {
   }, 400);
 }
 
+const COMPLETED_BATCH_STATUSES = new Set(['COMPLETED', 'DONE', 'CANCELLED', 'STOPPED']);
+function isActiveBatch(b: any): boolean {
+  const status = String(b?.status || b?.batchStatus || '').toUpperCase().trim();
+  return !!b && !COMPLETED_BATCH_STATUSES.has(status);
+}
+
 async function onSoChange() {
   if (!selectedSoNumber.value || !selectedSoNumber.value.trim()) {
     selectedBatchConfig.value = null;
@@ -982,7 +990,7 @@ async function onSoChange() {
 
   const cleanSo = selectedSoNumber.value.trim();
   const so = sosList.value.find((s) => (s.soNumber || '').trim().toLowerCase() === cleanSo.toLowerCase());
-  const batches = Array.isArray(so?.testBatches) ? so.testBatches : [];
+  const batches = (Array.isArray(so?.testBatches) ? so.testBatches : []).filter(isActiveBatch);
 
   if (batches.length > 0) {
     const b = batches[0];
@@ -1012,7 +1020,7 @@ async function onItemCodeChange() {
   if (isTesting.value) return;
   const cleanSo = selectedSoNumber.value.trim();
   const so = sosList.value.find((s) => (s.soNumber || '').trim().toLowerCase() === cleanSo.toLowerCase());
-  const batches = Array.isArray(so?.testBatches) ? so.testBatches : [];
+  const batches = (Array.isArray(so?.testBatches) ? so.testBatches : []).filter(isActiveBatch);
   const itemCode = filterItemCode.value.trim().toUpperCase();
   const batch = batches.find((candidate: any) =>
     String(candidate.itemCode || candidate.item_code || '').trim().toUpperCase() === itemCode
@@ -2076,9 +2084,12 @@ async function confirmCompleteBatch() {
     showCompleteModal.value = false;
     confirmOkText.value = '';
 
+    const completedSo = selectedSoNumber.value;
     resetBatchInterface();
     await loadRunningBatches();
     await loadSosWithBatches();
+    // Force fresh device list after completion; selectedBatchId is already cleared.
+    if (completedSo) await loadAvailableDevicesForSo(completedSo);
   } catch (err: any) {
     cyberToast.error(err?.response?.data?.message || 'Unable to complete Test Batch');
   } finally {
