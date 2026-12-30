@@ -127,68 +127,84 @@
           </div>
         </div>
 
-        <!-- 3 PRESSURE_REF window averages -->
-        <div v-if="activeResultSummary.pressureRefs.length" class="space-y-1.5">
-          <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">PRESSURE REF Windows (PPS_REF average PRESSURE)</div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div
-              v-for="ref in activeResultSummary.pressureRefs"
-              :key="ref.windowId"
-              class="rounded border p-2 flex flex-col gap-0.5"
-              :class="ref.passed === false ? 'border-error/40 bg-error/5' : 'border-success/40 bg-success/5'"
-            >
-              <div class="flex items-center justify-between font-mono font-bold">
-                <span>{{ ref.windowId }}</span>
-                <span :class="ref.passed === false ? 'text-error' : 'text-success'">{{ ref.passed === false ? 'FAIL' : 'PASS' }}</span>
+        <!-- Per-DUT results: serial/DevEUI keeps REF windows, rules and packets isolated -->
+        <div
+          v-for="dut in activeResultSummary.perDut"
+          :key="dut.key"
+          class="rounded border border-base-300 bg-base-100/60 p-2.5 space-y-2"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            <span class="font-bold text-primary">{{ dut.label }}</span>
+            <span class="flex items-center gap-1.5">
+              <span class="badge badge-success badge-xs">PASS: {{ dut.totalPassed }}</span>
+              <span class="badge badge-error badge-xs">FAIL: {{ dut.totalFailed }}</span>
+              <span class="badge badge-ghost badge-xs">Packets: {{ dut.dutPackets.length }}</span>
+            </span>
+          </div>
+
+          <!-- 3 PRESSURE_REF window averages for this DUT -->
+          <div v-if="dut.pressureRefs.length" class="space-y-1.5">
+            <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">PRESSURE REF Windows (PPS_REF average PRESSURE)</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div
+                v-for="ref in dut.pressureRefs"
+                :key="ref.windowId"
+                class="rounded border p-2 flex flex-col gap-0.5"
+                :class="ref.passed === false ? 'border-error/40 bg-error/5' : 'border-success/40 bg-success/5'"
+              >
+                <div class="flex items-center justify-between font-mono font-bold">
+                  <span>{{ ref.windowId }}</span>
+                  <span :class="ref.passed === false ? 'text-error' : 'text-success'">{{ ref.passed === false ? 'FAIL' : 'PASS' }}</span>
+                </div>
+                <div class="font-mono">Average PRESSURE: <strong>{{ ref.average ?? ref.actual ?? '—' }}</strong></div>
+                <div class="text-[10px] text-base-content/60 truncate" :title="String(ref.expected ?? '')">Expected: {{ ref.expected ?? '—' }}</div>
               </div>
-              <div class="font-mono">Average PRESSURE: <strong>{{ ref.average ?? ref.actual ?? '—' }}</strong></div>
-              <div class="text-[10px] text-base-content/60 truncate" :title="String(ref.expected ?? '')">Expected: {{ ref.expected ?? '—' }}</div>
             </div>
           </div>
-        </div>
 
-        <!-- Per-rule results -->
-        <div v-if="activeResultSummary.ruleResults.length" class="space-y-1.5">
-          <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">Rule Results</div>
-          <div class="overflow-x-auto max-h-48 overflow-y-auto rounded border border-base-300">
-            <table class="table table-xs w-full">
-              <thead class="text-[10px] uppercase text-base-content/60">
-                <tr><th>Status</th><th>Rule</th><th>Expected</th><th>Actual</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="(r, i) in activeResultSummary.ruleResults" :key="i">
-                  <td>
-                    <span class="badge badge-xs" :class="r.passed === false ? 'badge-error' : 'badge-success'">
-                      {{ r.passed === false ? 'FAIL' : 'PASS' }}
-                    </span>
-                  </td>
-                  <td class="font-mono">{{ r.rule || r.functionName || r.parameter || 'Rule' }}</td>
-                  <td class="font-mono">{{ r.expected ?? '—' }}</td>
-                  <td class="font-mono">{{ r.actual ?? '—' }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <!-- Per-rule results for this DUT -->
+          <div v-if="dut.ruleResults.length" class="space-y-1.5">
+            <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">Rule Results</div>
+            <div class="overflow-x-auto max-h-48 overflow-y-auto rounded border border-base-300">
+              <table class="table table-xs w-full">
+                <thead class="text-[10px] uppercase text-base-content/60">
+                  <tr><th>Status</th><th>Rule</th><th>Expected</th><th>Actual</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(r, i) in dut.ruleResults" :key="i">
+                    <td>
+                      <span class="badge badge-xs" :class="r.passed === false ? 'badge-error' : 'badge-success'">
+                        {{ r.passed === false ? 'FAIL' : 'PASS' }}
+                      </span>
+                    </td>
+                    <td class="font-mono">{{ r.rule || r.functionName || r.parameter || 'Rule' }}</td>
+                    <td class="font-mono">{{ stringifyField(r.expected) }}</td>
+                    <td class="font-mono">{{ stringifyField(r.actual) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        <!-- 19 DUT packets by timestamp/FCnt with decoded fields (separate from REF) -->
-        <div v-if="activeResultSummary.dutPackets.length" class="space-y-1.5">
-          <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">
-            DUT Uplink Packets ({{ activeResultSummary.dutPackets.length }}, REF excluded)
-          </div>
-          <div class="overflow-x-auto max-h-56 overflow-y-auto rounded border border-base-300">
-            <table class="table table-xs w-full">
-              <thead class="text-[10px] uppercase text-base-content/60">
-                <tr><th>Timestamp</th><th>FCnt</th><th>Decoded Fields</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="(pkt, i) in activeResultSummary.dutPackets" :key="i" class="text-[10px]">
-                  <td class="font-mono whitespace-nowrap">{{ pkt.timestamp ?? pkt.created_at ?? pkt.createdAt ?? '—' }}</td>
-                  <td class="font-mono">{{ pkt.f_cnt ?? pkt.fCnt ?? '—' }}</td>
-                  <td class="font-mono break-all">{{ formatDecodedPacket(pkt) }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <!-- DUT packets by timestamp/FCnt with full decoded fields (separate from REF) -->
+          <div v-if="dut.dutPackets.length" class="space-y-1.5">
+            <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">
+              DUT Uplink Packets ({{ dut.dutPackets.length }}, REF excluded)
+            </div>
+            <div class="overflow-x-auto max-h-56 overflow-y-auto rounded border border-base-300">
+              <table class="table table-xs w-full">
+                <thead class="text-[10px] uppercase text-base-content/60">
+                  <tr><th>Timestamp</th><th>FCnt</th><th>Decoded Fields</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(pkt, i) in dut.dutPackets" :key="i" class="text-[10px]">
+                    <td class="font-mono whitespace-nowrap">{{ pkt.timestamp ?? pkt.created_at ?? pkt.createdAt ?? '—' }}</td>
+                    <td class="font-mono">{{ pkt.f_cnt ?? pkt.fCnt ?? '—' }}</td>
+                    <td class="font-mono break-all">{{ formatDecodedPacket(pkt) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -715,55 +731,74 @@ const availableDevicesDisplayCount = computed(() => getFilteredAvailableDevices(
 // Preserve auto-completion results after manual confirmation so totals never become 0/0.
 const completionSummary = ref<any>(null);
 
+function stringifyField(v: any): string {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'object') {
+    try { return JSON.stringify(v); } catch { return String(v); }
+  }
+  return String(v);
+}
+
 function formatDecodedPacket(pkt: any): string {
-  const decoded = pkt?.decoded_payload || pkt?.decodedPayload || pkt?.decoded || pkt?.fields || pkt;
+  // Schema thật từ backend: { timestamp, f_cnt, data: {EVENT_ID:3, ...}, snr, rssi }
+  const decoded = pkt?.data || pkt?.decoded_payload || pkt?.decodedPayload || pkt?.decoded || pkt?.fields;
   if (!decoded || typeof decoded !== 'object') return '—';
   const entries = Object.entries(decoded).filter(([k]) => !/^(created_at|createdAt|timestamp|f_cnt|fCnt|raw_payload|rawPayload)$/i.test(k));
-  return entries.length ? entries.map(([k, v]) => `${k}=${v}`).join(' · ') : '—';
+  return entries.length ? entries.map(([k, v]) => `${k}=${stringifyField(v)}`).join(' · ') : '—';
 }
 
 function buildResultSummary(devices: any[]) {
-  const ruleResults: any[] = [];
-  const dutPackets: any[] = [];
-  let totalPassed = 0;
-  let totalFailed = 0;
+  const perDut: Array<{
+    key: string; label: string; serialNumber: string; devEui: string;
+    ruleResults: any[]; dutPackets: any[]; pressureRefs: any[];
+    totalPassed: number; totalFailed: number;
+  }> = [];
 
   for (const d of devices || []) {
     const comp = d?.comparisonResult || d?.comparison_result || {};
     const rules = Array.isArray(comp.rule_results) ? comp.rule_results : [];
-    for (const r of rules) {
-      ruleResults.push(r);
-      if (r?.passed === false) totalFailed++;
-      else totalPassed++;
-    }
     const packets = Array.isArray(comp.dut_packets) ? comp.dut_packets : [];
-    dutPackets.push(...packets);
+    const serialNumber = String(d?.serialNumber || d?.serial_number || '');
+    const devEui = String(d?.devEui || d?.dev_eui || d?.networkId || d?.network_id || '');
+    // Stable sort by timestamp/FCnt for display only; never mutate packets_received.
+    const sortedPackets = [...packets].sort((a, b) => {
+      const t = String(a?.created_at ?? a?.timestamp ?? a?.createdAt ?? '').localeCompare(String(b?.created_at ?? b?.timestamp ?? b?.createdAt ?? ''));
+      return t || Number(a?.f_cnt ?? a?.fCnt ?? 0) - Number(b?.f_cnt ?? b?.fCnt ?? 0);
+    });
+    const pressureRefs = ['PRESSURE_REF_1', 'PRESSURE_REF_2', 'PRESSURE_REF_3'].map((windowId) => {
+      const match = rules.find((r) =>
+        String(r?.window_id || '').toUpperCase() === windowId ||
+        String(r?.rule || '').toUpperCase().includes(windowId) ||
+        String(r?.parameter || '').toUpperCase() === windowId
+      );
+      const numericActual = typeof match?.actual === 'number' ? match.actual : Number(match?.actual);
+      const average = Number.isFinite(numericActual) ? numericActual : (match?.average ?? null);
+      return {
+        windowId,
+        average,
+        passed: match?.passed,
+        expected: match?.expected,
+        actual: match?.actual,
+        rule: match?.rule,
+      };
+    }).filter((r) => r.rule || r.average != null || r.expected != null);
+    const totalPassed = rules.filter((r: any) => r?.passed !== false).length;
+    const totalFailed = rules.filter((r: any) => r?.passed === false).length;
+    perDut.push({
+      key: serialNumber || devEui || `DUT-${perDut.length + 1}`,
+      label: [serialNumber, devEui].filter(Boolean).join(' · ') || `DUT-${perDut.length + 1}`,
+      serialNumber, devEui,
+      ruleResults: rules, dutPackets: sortedPackets, pressureRefs,
+      totalPassed, totalFailed,
+    });
   }
 
-  // Stable sort by timestamp/FCnt for display only; never mutate packets_received.
-  dutPackets.sort((a, b) => {
-    const t = String(a?.created_at ?? a?.timestamp ?? a?.createdAt ?? '').localeCompare(String(b?.created_at ?? b?.timestamp ?? b?.createdAt ?? ''));
-    return t || Number(a?.f_cnt ?? a?.fCnt ?? 0) - Number(b?.f_cnt ?? b?.fCnt ?? 0);
-  });
-
-  const pressureRefs = ['PRESSURE_REF_1', 'PRESSURE_REF_2', 'PRESSURE_REF_3'].map((windowId) => {
-    const match = ruleResults.find((r) =>
-      String(r?.window_id || '').toUpperCase() === windowId ||
-      String(r?.rule || '').toUpperCase().includes(windowId)
-    );
-    const numericActual = typeof match?.actual === 'number' ? match.actual : Number(match?.actual);
-    const average = Number.isFinite(numericActual) ? numericActual : (match?.average ?? null);
-    return {
-      windowId,
-      average,
-      passed: match?.passed,
-      expected: match?.expected,
-      actual: match?.actual,
-      rule: match?.rule,
-    };
-  }).filter((r) => r.rule || r.average != null || r.expected != null);
-
-  return { ruleResults, dutPackets, pressureRefs, totalPassed, totalFailed };
+  const ruleResults = perDut.flatMap((d) => d.ruleResults.map((r) => ({ ...r, dut: d.label })));
+  const dutPackets = perDut.flatMap((d) => d.dutPackets.map((p) => ({ ...p, dut: d.label })));
+  const pressureRefs = perDut.flatMap((d) => d.pressureRefs.map((r) => ({ ...r, dut: d.label })));
+  const totalPassed = perDut.reduce((n, d) => n + d.totalPassed, 0);
+  const totalFailed = perDut.reduce((n, d) => n + d.totalFailed, 0);
+  return { perDut, ruleResults, dutPackets, pressureRefs, totalPassed, totalFailed };
 }
 
 const activeResultSummary = computed(() => {
