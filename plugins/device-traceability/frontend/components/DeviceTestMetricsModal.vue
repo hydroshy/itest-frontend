@@ -157,6 +157,13 @@
           </button>
           <button
             class="tab tab-sm font-bold text-xs"
+            :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'ref-charts' }"
+            @click="activeTab = 'ref-charts'"
+          >
+            REF Charts ({{ selectedRefChart?.fields.length || 0 }})
+          </button>
+          <button
+            class="tab tab-sm font-bold text-xs"
             :class="{ 'tab-active !bg-primary !text-primary-content': activeTab === 'variables' }"
             @click="activeTab = 'variables'"
           >
@@ -315,6 +322,97 @@
           <p v-else class="text-center py-6 text-sm text-base-content">No numeric field in DUT packets to chart.</p>
         </div>
 
+        <!-- PANEL: REF Charts (per selected REF, PPS_REF window shading + 3 cards) -->
+        <div v-show="activeTab === 'ref-charts'" class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] uppercase tracking-wide font-bold text-base-content/70">Select REF</span>
+            <select
+              v-model="selectedRefKey"
+              class="select select-bordered select-xs font-mono max-w-full"
+              aria-label="Select reference device for charts"
+            >
+              <option v-for="ref in refChartOptions" :key="ref.key" :value="ref.key">
+                {{ ref.name || 'REF' }} · {{ ref.devEui || '—' }} · {{ ref.packetCount }} packets
+              </option>
+            </select>
+          </div>
+
+          <p v-if="!selectedRefChart || selectedRefChart.packets.length === 0" class="text-center py-6 text-sm text-base-content/60">
+            No packets for selected REF.
+          </p>
+
+          <template v-else>
+            <!-- PPS_REF: 3 PRESSURE_REF window cards + shaded PRESSURE chart -->
+            <div v-if="selectedRefChart.isPpsRef && ppsRefWindows.length" class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                <span class="font-bold">PPS_REF window origin:</span>
+                <span>{{ ppsRefOriginLabel }}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div
+                  v-for="win in ppsRefWindows"
+                  :key="win.windowId"
+                  class="rounded border p-2.5 bg-base-200/50 border-base-300 space-y-1"
+                >
+                  <div class="flex items-center justify-between font-mono font-bold text-xs">
+                    <span>{{ win.windowId }}</span>
+                    <span class="text-[10px] text-base-content/60">{{ win.sampleCount }} samples</span>
+                  </div>
+                  <div class="font-mono text-lg font-bold text-primary">{{ win.average ?? '—' }}</div>
+                  <div class="text-[10px] font-mono text-base-content/70">
+                    {{ formatPacketTime(win.startTime) }} → {{ formatPacketTime(win.endTime) }}
+                  </div>
+                  <div class="text-[10px] font-mono text-base-content/60 break-all" :title="win.samples.join(', ')">
+                    Samples: {{ win.samples.join(', ') || '—' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="selectedRefChart.fields.length" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div
+                v-for="chart in selectedRefChart.fields"
+                :key="chart.name"
+                class="card bg-base-200/50 border border-base-300 p-3 space-y-2 min-w-0"
+              >
+                <h4 class="font-semibold text-sm text-base-content break-all">{{ chart.name }}</h4>
+                <svg viewBox="0 0 360 150" class="w-full h-40" role="img" :aria-label="`Chart of ${chart.name} over time, ${chart.points.length} REF packets`">
+                  <!-- 3 shaded PRESSURE_REF windows on PPS_REF PRESSURE chart -->
+                  <template v-if="selectedRefChart.isPpsRef && chart.name.toUpperCase() === 'PRESSURE'">
+                    <rect
+                      v-for="win in ppsRefWindows"
+                      :key="win.windowId"
+                      :x="win.chartX"
+                      y="12"
+                      :width="win.chartWidth"
+                      height="112"
+                      :fill="win.passed === false ? 'rgba(239,68,68,0.12)' : 'rgba(34,197,94,0.12)'"
+                    />
+                    <text
+                      v-for="win in ppsRefWindows"
+                      :key="win.windowId + '-label'"
+                      :x="win.chartX + 2"
+                      y="22"
+                      class="fill-base-content/70 text-[8px] font-mono"
+                    >{{ win.windowId }}</text>
+                  </template>
+                  <line x1="38" y1="12" x2="38" y2="124" stroke="currentColor" class="text-base-content/50" />
+                  <line x1="38" y1="124" x2="350" y2="124" stroke="currentColor" class="text-base-content/50" />
+                  <text x="34" y="15" text-anchor="end" class="fill-base-content text-[10px]">{{ chart.max }}</text>
+                  <text x="34" y="124" text-anchor="end" class="fill-base-content text-[10px]">{{ chart.min }}</text>
+                  <polyline v-if="chart.points.length > 1" :points="chart.line" fill="none" stroke="currentColor" stroke-width="2" class="text-info" />
+                  <circle v-for="(point, index) in chart.points" :key="index" :cx="point.x" :cy="point.y" r="3" fill="currentColor" class="text-info">
+                    <title>{{ formatPacketTime(point.timestamp) }}: {{ point.value }}</title>
+                  </circle>
+                  <text x="38" y="143" class="fill-base-content text-[10px]">{{ formatPacketTime(chart.firstTime) }}</text>
+                  <text x="350" y="143" text-anchor="end" class="fill-base-content text-[10px]">{{ formatPacketTime(chart.lastTime) }}</text>
+                </svg>
+                <div class="text-xs text-base-content">{{ chart.points.length }} REF packets · Latest value: {{ chart.points[chart.points.length - 1]?.value }}</div>
+              </div>
+            </div>
+          </template>
+        </div>
+
         <!-- PANEL: Simulation Variables (Simulation Flow Variables & Metadata) -->
         <div v-show="activeTab === 'variables'" class="space-y-3">
           <div v-if="flowVariablesList.length > 0" class="overflow-x-auto rounded-xl border border-base-300">
@@ -397,7 +495,8 @@ const emit = defineEmits<{
   (e: 'close'): void;
 }>();
 
-const activeTab = ref<'tolerance' | 'timeline-dut' | 'timeline-ref' | 'charts' | 'variables' | 'raw'>('timeline-dut');
+const activeTab = ref<'tolerance' | 'timeline-dut' | 'timeline-ref' | 'charts' | 'ref-charts' | 'variables' | 'raw'>('timeline-dut');
+const selectedRefKey = ref<string>('');
 
 // Raw parsed test metrics
 const rawMetrics = computed(() => {
@@ -595,6 +694,158 @@ const dutFieldCharts = computed(() => {
     }));
     return { name, min, max, points, line: points.map((point) => `${point.x},${point.y}`).join(' '), firstTime: values[0].timestamp, lastTime: values[values.length - 1].timestamp };
   });
+});
+
+function parsePackets(raw: any): any[] {
+  const obj = asObject(raw);
+  return Array.isArray(obj) ? obj : [];
+}
+
+// REF Charts: selector từng REF (tên + DevEUI + số gói), mặc định PPS_REF.
+const refChartOptions = computed(() => {
+  const refs = referenceDevices.value.map((device: any, index: number) => {
+    const name = String(device?.name || device?.referenceName || 'REF');
+    const devEui = String(device?.devEui || device?.dev_eui || device?.networkId || '');
+    const isPpsRef = /\bPPS_REF\b/i.test(name) || /\bPPS_REF\b/i.test(devEui);
+    return {
+      key: `${name}::${devEui}::${index}`,
+      name, devEui, isPpsRef,
+      packets: parsePackets(device?.packets || device?.dut_packets),
+      packetCount: parsePackets(device?.packets || device?.dut_packets).length,
+    };
+  });
+  return refs;
+});
+
+watch(refChartOptions, (refs) => {
+  if (!refs.some((r: any) => r.key === selectedRefKey.value)) {
+    selectedRefKey.value = (refs.find((r: any) => r.isPpsRef) || refs[0])?.key || '';
+  }
+}, { immediate: true });
+
+const selectedRefChart = computed(() => {
+  const ref = refChartOptions.value.find((r: any) => r.key === selectedRefKey.value) || refChartOptions.value[0];
+  if (!ref) return null;
+  const samples = new Map<string, Array<{ timestamp: string; time: number; value: number }>>();
+  ref.packets.forEach((packet: any, index: number) => {
+    const raw = packet?.data ?? packet?.decoded_payload ?? packet?.decodedPayload;
+    const data = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw;
+    const fields = data?.field_data && typeof data.field_data === 'object' ? data.field_data : data;
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return;
+    const timestamp = packet.timestamp || packet.createdAt || packet.created_at;
+    const parsedTime = new Date(timestamp).getTime();
+    const time = Number.isFinite(parsedTime) ? parsedTime : index;
+    Object.entries(fields).forEach(([name, value]) => {
+      const numeric = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
+      if (!Number.isFinite(numeric)) return;
+      if (!samples.has(name)) samples.set(name, []);
+      samples.get(name)!.push({ timestamp, time, value: numeric });
+    });
+  });
+  const fields = Array.from(samples, ([name, values]) => {
+    values.sort((a, b) => a.time - b.time);
+    const min = Math.min(...values.map((point) => point.value));
+    const max = Math.max(...values.map((point) => point.value));
+    const minTime = values[0].time;
+    const maxTime = values[values.length - 1].time;
+    const points = values.map((point, index) => ({
+      ...point,
+      x: maxTime === minTime ? 38 + (index / Math.max(1, values.length - 1)) * 312 : 38 + ((point.time - minTime) / (maxTime - minTime)) * 312,
+      y: max === min ? 68 : 124 - ((point.value - min) / (max - min)) * 112,
+    }));
+    return { name, min, max, points, line: points.map((point) => `${point.x},${point.y}`).join(' '), firstTime: values[0].timestamp, lastTime: values[values.length - 1].timestamp };
+  });
+  return { ...ref, fields };
+});
+
+// PPS_REF 3 cửa sổ đo: cộng dồn delaySeconds từ simulation_flow (start_measurement/stop_measurement).
+const ppsRefTiming = computed(() => {
+  const flowRaw = rawMetrics.value?.simulation_flow ?? rawMetrics.value?.simulationFlow
+    ?? props.device?.simulation_flow ?? props.device?.simulationFlow;
+  const flow = parsePackets(flowRaw);
+  const totalDelay = flow.reduce((sum: number, b: any) => sum + (Number(b?.delaySeconds ?? b?.delay_seconds) || 0), 0);
+  const startedAtRaw = rawMetrics.value?.started_at ?? rawMetrics.value?.startedAt
+    ?? props.device?.started_at ?? props.device?.startedAt;
+  const finishedAtRaw = rawMetrics.value?.finished_at ?? rawMetrics.value?.finishedAt
+    ?? props.device?.finished_at ?? props.device?.finishedAt;
+  const startedMs = startedAtRaw ? new Date(startedAtRaw).getTime() : NaN;
+  const finishedMs = finishedAtRaw ? new Date(finishedAtRaw).getTime() : NaN;
+  if (Number.isFinite(startedMs)) {
+    return { originMs: startedMs, estimated: false, label: `started_at (${formatPacketTime(startedAtRaw)})`, totalDelay };
+  }
+  if (Number.isFinite(finishedMs) && totalDelay > 0) {
+    const estimatedMs = finishedMs - totalDelay * 1000;
+    return { originMs: estimatedMs, estimated: true, label: `estimated from finished_at - ${totalDelay}s flow (${formatPacketTime(new Date(estimatedMs).toISOString())})`, totalDelay };
+  }
+  return { originMs: NaN, estimated: false, label: 'no valid origin', totalDelay };
+});
+
+const ppsRefOriginLabel = computed(() => ppsRefTiming.value.label);
+
+const ppsRefWindows = computed(() => {
+  const ref = selectedRefChart.value;
+  if (!ref?.isPpsRef || !Number.isFinite(ppsRefTiming.value.originMs)) return [];
+  const flow = parsePackets(rawMetrics.value?.simulation_flow ?? rawMetrics.value?.simulationFlow
+    ?? props.device?.simulation_flow ?? props.device?.simulationFlow);
+  const originMs = ppsRefTiming.value.originMs;
+  const toMs = (offset: number) => originMs + Number(offset) * 1000;
+  const windows = ['PRESSURE_REF_1', 'PRESSURE_REF_2', 'PRESSURE_REF_3'].map((windowId, idx) => {
+    const matching = flow.filter((b: any) =>
+      String(b?.windowId || b?.window_id || '').toUpperCase() === windowId
+      && String(b?.targetDevice || b?.device_target || '').toUpperCase().includes('PPS_REF'));
+    const startBlock = matching.find((b: any) => String(b?.functionType || b?.type || '').toLowerCase() === 'start_measurement');
+    const stopBlock = matching.find((b: any) => String(b?.functionType || b?.type || '').toLowerCase() === 'stop_measurement');
+    // Cộng dồn delaySeconds từ đầu flow tới block tương ứng.
+    let acc = 0;
+    let startOffset: number | null = null;
+    let stopOffset: number | null = null;
+    for (const b of flow) {
+      const d = Number(b?.delaySeconds ?? b?.delay_seconds) || 0;
+      acc += d;
+      if (b === startBlock) startOffset = acc;
+      if (b === stopBlock) stopOffset = acc;
+    }
+    const fallback = [[90, 270], [330, 510], [570, 750]][idx];
+    const sOffset = startOffset ?? fallback[0];
+    const eOffset = stopOffset ?? fallback[1];
+    const startTime = new Date(toMs(sOffset));
+    const endTime = new Date(toMs(eOffset));
+    const samples: number[] = [];
+    for (const p of ref.packets) {
+      const ts = new Date(p?.timestamp || p?.created_at || p?.createdAt).getTime();
+      if (!Number.isFinite(ts) || ts < toMs(sOffset) || ts > toMs(eOffset)) continue;
+      const raw = p?.data ?? p?.decoded_payload ?? p?.decodedPayload;
+      const data = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw;
+      const entry = data && typeof data === 'object'
+        ? Object.entries(data).find(([k]) => k.toUpperCase() === 'PRESSURE') : null;
+      if (entry && entry[1] !== null && entry[1] !== undefined && Number.isFinite(Number(entry[1]))) {
+        samples.push(Number(entry[1]));
+      }
+    }
+    const average = samples.length ? +(samples.reduce((a, b) => a + b, 0) / samples.length).toFixed(6) : null;
+    const rule = comparisonData.value?.rule_results?.find((r: any) =>
+      String(r?.parameter || r?.rule || '').toUpperCase().includes(windowId));
+    const pressureChart = ref.fields.find((f: any) => f.name.toUpperCase() === 'PRESSURE');
+    const chartMin = pressureChart?.points[0]?.time
+      ?? Math.min(...ref.packets.map((p: any) => new Date(p?.timestamp || 0).getTime()).filter(Number.isFinite));
+    const chartMax = pressureChart?.points[pressureChart.points.length - 1]?.time
+      ?? Math.max(...ref.packets.map((p: any) => new Date(p?.timestamp || 0).getTime()).filter(Number.isFinite));
+    const chartSpan = Math.max(1, chartMax - chartMin);
+    const chartX = 38 + Math.max(0, Math.min(1, (toMs(sOffset) - chartMin) / chartSpan)) * 312;
+    const chartEndX = 38 + Math.max(0, Math.min(1, (toMs(eOffset) - chartMin) / chartSpan)) * 312;
+    return {
+      windowId, startTime, endTime, sampleCount: samples.length, samples, average,
+      passed: rule?.passed,
+      chartX, chartWidth: Math.max(1, chartEndX - chartX),
+    };
+  });
+  return windows;
+});
+
+// Reset REF chart selection khi đổi DUT.
+watch(() => props.device?.serialNumber || props.device?.serial_number || props.device?.id, () => {
+  selectedRefKey.value = '';
+  activeTab.value = 'timeline-dut';
 });
 
 function newestFirst(packets: any[]) {
