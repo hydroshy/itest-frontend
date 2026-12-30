@@ -455,8 +455,30 @@ const referenceDevices = computed<any[]>(() =>
   Array.isArray(rawMetrics.value?.referenceDevices) ? rawMetrics.value.referenceDevices : []
 );
 
+function asObject(value: any): any {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try { return JSON.parse(value); } catch { return null; }
+  }
+  return typeof value === 'object' ? value : null;
+}
+
 const comparisonData = computed(() => {
-  return rawMetrics.value?.comparisonResult || props.device?.comparisonResult || null;
+  // DB thật lưu snake_case trong test_raw_data.comparison_result (có thể là JSON string).
+  // Hỗ trợ cả camelCase và snake_case ở rawMetrics lẫn props.device, không lẫn REF.
+  const sources = [
+    rawMetrics.value?.comparisonResult,
+    rawMetrics.value?.comparison_result,
+    props.device?.comparisonResult,
+    props.device?.comparison_result,
+    props.device?.metadata?.comparisonResult,
+    props.device?.metadata?.comparison_result,
+  ];
+  for (const s of sources) {
+    const obj = asObject(s);
+    if (obj && typeof obj === 'object') return obj;
+  }
+  return null;
 });
 
 // Only show the legacy tolerance panel when an actual comparison result exists.
@@ -521,10 +543,27 @@ const totalUplinks = computed(() => {
   return rawMetrics.value?.packetsReceived ?? comparisonData.value?.packets_received ?? dutPackets.value.length;
 });
 
-// Packets Timeline List
-const dutPackets = computed<any[]>(() => Array.isArray(rawMetrics.value?.dutPackets)
-  ? rawMetrics.value.dutPackets
-  : Array.isArray(comparisonData.value?.dut_packets) ? comparisonData.value.dut_packets : []);
+function asArray(value: any): any[] {
+  const obj = asObject(value);
+  return Array.isArray(obj) ? obj : [];
+}
+
+// Packets Timeline List — CHỈ DUT, không lẫn REF (reference_packets / referenceDevices).
+const dutPackets = computed<any[]>(() => {
+  const candidates = [
+    rawMetrics.value?.dutPackets,
+    rawMetrics.value?.dut_packets,
+    comparisonData.value?.dutPackets,
+    comparisonData.value?.dut_packets,
+    props.device?.dutPackets,
+    props.device?.dut_packets,
+  ];
+  for (const c of candidates) {
+    const arr = asArray(c);
+    if (arr.length > 0) return arr;
+  }
+  return [];
+});
 
 const dutFieldCharts = computed(() => {
   const samples = new Map<string, Array<{ timestamp: string; time: number; value: number }>>();
