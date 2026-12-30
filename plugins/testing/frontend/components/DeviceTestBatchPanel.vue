@@ -111,6 +111,88 @@
         ></progress>
       </div>
 
+      <!-- Live / final result details: PRESSURE_REF windows, rule results, DUT uplink packets -->
+      <div
+        v-if="(isTesting || testFinished || completionSummary) && activeResultSummary"
+        class="rounded-lg border border-base-300 bg-base-100/80 p-3 space-y-3 text-xs"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-base-content flex items-center gap-2">
+            <CheckCircle2 class="w-4 h-4 text-primary" /> Uplink &amp; Rule Results
+          </h3>
+          <div class="flex items-center gap-2 font-mono">
+            <span class="badge badge-success badge-sm">Total PASS: {{ activeResultSummary.totalPassed }}</span>
+            <span class="badge badge-error badge-sm">Total FAIL: {{ activeResultSummary.totalFailed }}</span>
+            <span class="badge badge-ghost badge-sm">DUT Packets: {{ activeResultSummary.dutPackets.length }}</span>
+          </div>
+        </div>
+
+        <!-- 3 PRESSURE_REF window averages -->
+        <div v-if="activeResultSummary.pressureRefs.length" class="space-y-1.5">
+          <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">PRESSURE REF Windows (PPS_REF average PRESSURE)</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div
+              v-for="ref in activeResultSummary.pressureRefs"
+              :key="ref.windowId"
+              class="rounded border p-2 flex flex-col gap-0.5"
+              :class="ref.passed === false ? 'border-error/40 bg-error/5' : 'border-success/40 bg-success/5'"
+            >
+              <div class="flex items-center justify-between font-mono font-bold">
+                <span>{{ ref.windowId }}</span>
+                <span :class="ref.passed === false ? 'text-error' : 'text-success'">{{ ref.passed === false ? 'FAIL' : 'PASS' }}</span>
+              </div>
+              <div class="font-mono">Average PRESSURE: <strong>{{ ref.average ?? ref.actual ?? '—' }}</strong></div>
+              <div class="text-[10px] text-base-content/60 truncate" :title="String(ref.expected ?? '')">Expected: {{ ref.expected ?? '—' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-rule results -->
+        <div v-if="activeResultSummary.ruleResults.length" class="space-y-1.5">
+          <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">Rule Results</div>
+          <div class="overflow-x-auto max-h-48 overflow-y-auto rounded border border-base-300">
+            <table class="table table-xs w-full">
+              <thead class="text-[10px] uppercase text-base-content/60">
+                <tr><th>Status</th><th>Rule</th><th>Expected</th><th>Actual</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="(r, i) in activeResultSummary.ruleResults" :key="i">
+                  <td>
+                    <span class="badge badge-xs" :class="r.passed === false ? 'badge-error' : 'badge-success'">
+                      {{ r.passed === false ? 'FAIL' : 'PASS' }}
+                    </span>
+                  </td>
+                  <td class="font-mono">{{ r.rule || r.functionName || r.parameter || 'Rule' }}</td>
+                  <td class="font-mono">{{ r.expected ?? '—' }}</td>
+                  <td class="font-mono">{{ r.actual ?? '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 19 DUT packets by timestamp/FCnt with decoded fields (separate from REF) -->
+        <div v-if="activeResultSummary.dutPackets.length" class="space-y-1.5">
+          <div class="font-bold text-[11px] uppercase tracking-wide text-base-content/70">
+            DUT Uplink Packets ({{ activeResultSummary.dutPackets.length }}, REF excluded)
+          </div>
+          <div class="overflow-x-auto max-h-56 overflow-y-auto rounded border border-base-300">
+            <table class="table table-xs w-full">
+              <thead class="text-[10px] uppercase text-base-content/60">
+                <tr><th>Timestamp</th><th>FCnt</th><th>Decoded Fields</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="(pkt, i) in activeResultSummary.dutPackets" :key="i" class="text-[10px]">
+                  <td class="font-mono whitespace-nowrap">{{ pkt.timestamp ?? pkt.created_at ?? pkt.createdAt ?? '—' }}</td>
+                  <td class="font-mono">{{ pkt.f_cnt ?? pkt.fCnt ?? '—' }}</td>
+                  <td class="font-mono break-all">{{ formatDecodedPacket(pkt) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- 3. Main controls: SO_NUMBER, ITEM_CODE, FW_VERSION, TEST BATCH -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-base-100/50 p-3 rounded-lg border border-base-300/60">
         <!-- SO_NUMBER: searchable input - 3 cols -->
@@ -629,6 +711,67 @@ const selectedAvailableRows = ref<any[]>([]);
 const availableDevicesDisplayCount = computed(() => getFilteredAvailableDevices().length);
 
 // Selected Batch Devices
+
+// Preserve auto-completion results after manual confirmation so totals never become 0/0.
+const completionSummary = ref<any>(null);
+
+function formatDecodedPacket(pkt: any): string {
+  const decoded = pkt?.decoded_payload || pkt?.decodedPayload || pkt?.decoded || pkt?.fields || pkt;
+  if (!decoded || typeof decoded !== 'object') return '—';
+  const entries = Object.entries(decoded).filter(([k]) => !/^(created_at|createdAt|timestamp|f_cnt|fCnt|raw_payload|rawPayload)$/i.test(k));
+  return entries.length ? entries.map(([k, v]) => `${k}=${v}`).join(' · ') : '—';
+}
+
+function buildResultSummary(devices: any[]) {
+  const ruleResults: any[] = [];
+  const dutPackets: any[] = [];
+  let totalPassed = 0;
+  let totalFailed = 0;
+
+  for (const d of devices || []) {
+    const comp = d?.comparisonResult || d?.comparison_result || {};
+    const rules = Array.isArray(comp.rule_results) ? comp.rule_results : [];
+    for (const r of rules) {
+      ruleResults.push(r);
+      if (r?.passed === false) totalFailed++;
+      else totalPassed++;
+    }
+    const packets = Array.isArray(comp.dut_packets) ? comp.dut_packets : [];
+    dutPackets.push(...packets);
+  }
+
+  // Stable sort by timestamp/FCnt for display only; never mutate packets_received.
+  dutPackets.sort((a, b) => {
+    const t = String(a?.created_at ?? a?.timestamp ?? a?.createdAt ?? '').localeCompare(String(b?.created_at ?? b?.timestamp ?? b?.createdAt ?? ''));
+    return t || Number(a?.f_cnt ?? a?.fCnt ?? 0) - Number(b?.f_cnt ?? b?.fCnt ?? 0);
+  });
+
+  const pressureRefs = ['PRESSURE_REF_1', 'PRESSURE_REF_2', 'PRESSURE_REF_3'].map((windowId) => {
+    const match = ruleResults.find((r) =>
+      String(r?.window_id || '').toUpperCase() === windowId ||
+      String(r?.rule || '').toUpperCase().includes(windowId)
+    );
+    const numericActual = typeof match?.actual === 'number' ? match.actual : Number(match?.actual);
+    const average = Number.isFinite(numericActual) ? numericActual : (match?.average ?? null);
+    return {
+      windowId,
+      average,
+      passed: match?.passed,
+      expected: match?.expected,
+      actual: match?.actual,
+      rule: match?.rule,
+    };
+  }).filter((r) => r.rule || r.average != null || r.expected != null);
+
+  return { ruleResults, dutPackets, pressureRefs, totalPassed, totalFailed };
+}
+
+const activeResultSummary = computed(() => {
+  const source = completionSummary.value && selectedDevices.value.length === 0
+    ? completionSummary.value.devices
+    : selectedDevices.value;
+  return buildResultSummary(source);
+});
 const selectedDevices = ref<any[]>([]);
 const selectedBatchRows = ref<any[]>([]);
 const goldenReferenceDevices = ref<any[]>([]);
@@ -2073,11 +2216,18 @@ async function confirmCompleteBatch() {
       if (d.devEui) classifications[d.devEui] = 'FAIL';
     });
 
-    await httpClient.post(`/plugins/testing/test-batches/${id}/complete`, {
-      classifications,
-      passDeviceIds,
-      failDeviceIds,
-    });
+    // Snapshot live/auto results before clearing so totals stay visible after confirmation.
+    const autoResultSnapshot = [...selectedDevices.value];
+
+    // Auto-completion already persisted session.result; calling /complete again would
+    // overwrite it with an empty items array. Only POST when the run is still active.
+    if (isTesting.value) {
+      await httpClient.post(`/plugins/testing/test-batches/${id}/complete`, {
+        classifications,
+        passDeviceIds,
+        failDeviceIds,
+      });
+    }
 
     cyberToast.success('Test batch confirmation completed.');
 
@@ -2086,6 +2236,7 @@ async function confirmCompleteBatch() {
 
     const completedSo = selectedSoNumber.value;
     resetBatchInterface();
+    completionSummary.value = { devices: autoResultSnapshot };
     await loadRunningBatches();
     await loadSosWithBatches();
     // Force fresh device list after completion; selectedBatchId is already cleared.
@@ -2102,6 +2253,7 @@ async function completeSelectedBatch() {
 }
 
 function resetBatchInterface() {
+  completionSummary.value = null;
   clearInterval(timerInterval);
   clearInterval(simulationInterval);
   timerInterval = null;
